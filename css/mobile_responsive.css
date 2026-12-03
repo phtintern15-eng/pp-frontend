@@ -1553,14 +1553,6 @@ img, video, iframe, svg {
   .mobile-action-bar {
     display: none !important;
   }
-
-  .mobile-menu-toggle {
-    display: none !important;
-  }
-
-  .mobile-drawer-auth {
-    display: none !important;
-  }
 }
 
 

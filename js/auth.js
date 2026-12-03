@@ -48,6 +48,21 @@ class AuthManager {
         localStorage.removeItem('user');
     }
 
+    // Parse API error responses cleanly without misreporting 500/HTML errors
+    async _parseErrorMessage(response, fallbackMsg) {
+        let errorMsg = response.status >= 500
+            ? `Server error (HTTP ${response.status}). Please check backend logs.`
+            : fallbackMsg;
+        try {
+            const text = await response.text();
+            const errorData = JSON.parse(text);
+            if (errorData && (errorData.detail || errorData.error)) {
+                errorMsg = errorData.detail || errorData.error;
+            }
+        } catch (e) {}
+        return errorMsg;
+    }
+
     // Login user
     async login(email, password) {
         try {
@@ -60,14 +75,10 @@ class AuthManager {
             });
 
             if (!response.ok) {
-                let errorMsg = 'Incorrect email or password. Please try again.';
-                try {
-                    const errorData = await response.json();
-                    if (errorData.detail) {
-                        errorMsg = errorData.detail;
-                    }
-                } catch (e) {}
-                throw new Error(errorMsg);
+                const fallback = response.status === 401
+                    ? 'Incorrect email or password. Please try again.'
+                    : `Login failed (HTTP ${response.status})`;
+                throw new Error(await this._parseErrorMessage(response, fallback));
             }
 
             const data = await response.json();
@@ -80,7 +91,7 @@ class AuthManager {
             });
 
             if (!userResponse.ok) {
-                throw new Error('Failed to get user information');
+                throw new Error(await this._parseErrorMessage(userResponse, 'Failed to get user information'));
             }
 
             const user = await userResponse.json();
@@ -107,8 +118,7 @@ class AuthManager {
             });
 
             if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(errorData.detail || 'Registration failed');
+                throw new Error(await this._parseErrorMessage(response, `Registration failed (HTTP ${response.status})`));
             }
 
             const user = await response.json();
