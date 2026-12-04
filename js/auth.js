@@ -451,9 +451,12 @@ function syncAuthUI() {
     const dashboardLink = getDashboardLink(user);
     const displayName = user ? (user.first_name || (user.email ? user.email.split('@')[0] : 'My Account')) : 'My Account';
 
-    // 1. Desktop Nav Auth Container (#navAuthContainer)
+    // 1. Desktop Nav Auth Container (#navAuthContainer) - skip if page already has .user-profile pill
     const navAuth = document.getElementById('navAuthContainer');
-    if (navAuth) {
+    if (navAuth && document.querySelector('.user-profile')) {
+        navAuth.innerHTML = '';
+        navAuth.style.display = 'none';
+    } else if (navAuth) {
         if (isAuthed && user) {
             navAuth.innerHTML = `
                 <a href="${dashboardLink}" class="nav-link" style="font-weight: 700; color: #D4AF37; display: inline-flex; align-items: center; gap: 0.45rem;">

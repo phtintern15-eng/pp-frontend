@@ -244,12 +244,12 @@
         }
 
         .outline-pill-btn {
-            background: rgba(212, 175, 55, 0.08);
-            border: 1px solid var(--obsidian-border);
-            color: var(--text-pure);
+            background: rgba(194, 139, 82, 0.14);
+            border: 1.5px solid #9C6C38;
+            color: #232C22;
             padding: 0.65rem 1.4rem;
             border-radius: 9999px;
-            font-weight: 600;
+            font-weight: 700;
             font-size: 0.85rem;
             text-decoration: none;
             display: inline-flex;
@@ -260,8 +260,9 @@
         }
 
         .outline-pill-btn:hover {
-            background: rgba(212, 175, 55, 0.16);
-            border-color: var(--gold-primary);
+            background: rgba(194, 139, 82, 0.24);
+            border-color: #232C22;
+            color: #182C22;
         }
 
         /* Overview Metric Highlights */
@@ -572,12 +573,12 @@
         .concierge-details h3 {
             font-family: var(--font-display);
             font-size: 1.45rem;
-            color: var(--text-pure);
+            color: #FFFFFF !important;
             margin-bottom: 0.4rem;
         }
 
         .concierge-details p {
-            color: var(--text-muted);
+            color: #E2E8F0 !important;
             font-size: 0.9rem;
             max-width: 580px;
             line-height: 1.6;

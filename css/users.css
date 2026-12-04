@@ -698,9 +698,27 @@
         }
 
         .table-container {
-            max-height: 500px;
-            overflow-y: auto;
-            overflow-x: auto;
+            max-height: 500px !important;
+            overflow-y: scroll !important;
+            overflow-x: auto !important;
+            scrollbar-width: thin !important;
+            scrollbar-color: #D4AF37 rgba(14, 19, 24, 0.85) !important;
+        }
+        .table-container::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+            display: block !important;
+        }
+        .table-container::-webkit-scrollbar-track {
+            background: rgba(14, 19, 24, 0.85);
+            border-radius: 8px;
+        }
+        .table-container::-webkit-scrollbar-thumb {
+            background: rgba(212, 175, 55, 0.65);
+            border-radius: 8px;
+        }
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: #D4AF37;
         }
 
         .user-table {

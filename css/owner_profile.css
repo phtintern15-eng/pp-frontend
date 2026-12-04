@@ -232,6 +232,11 @@
             transform: rotate(180deg);
         }
 
+        /* Hide duplicate navAuthContainer on owner_profile where .user-profile is used */
+        #navAuthContainer {
+            display: none !important;
+        }
+
         /* Direct Top Nav Logout Button */
         .direct-logout-btn {
             display: inline-flex;
