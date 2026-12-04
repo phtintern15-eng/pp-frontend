@@ -414,7 +414,7 @@ function setupNavbarScroll() {
 // User auth state in header
 function setupAuthHeader() {
   const container = document.getElementById('navAuthContainer');
-  if (!container) return;
+  if (!container || typeof AuthManager === 'undefined') return;
 
   const authManager = new AuthManager();
   const user = authManager.getUser();
@@ -449,8 +449,10 @@ async function handleLogout() {
   try {
     await fetch('/api/auth/logout', { method: 'POST' });
   } catch(e) {}
-  const authManager = new AuthManager();
-  authManager.clearAuthData();
+  if (typeof AuthManager !== 'undefined') {
+    const authManager = new AuthManager();
+    authManager.clearAuthData();
+  }
   showToast('Logged out successfully');
   setTimeout(() => window.location.reload(), 600);
 }
