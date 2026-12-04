@@ -121,6 +121,33 @@
             border-color: #D4AF37;
             box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
         }
+        .owner-table .action-buttons {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 0.5rem !important;
+            flex-wrap: nowrap !important;
+            white-space: nowrap !important;
+        }
+        .owner-table .action-buttons .table-action-btn {
+            width: auto !important;
+            height: auto !important;
+            min-width: max-content !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 0.38rem !important;
+            padding: 0.4rem 0.75rem !important;
+            font-size: 0.8rem !important;
+            font-weight: 600 !important;
+            line-height: 1.2 !important;
+            border-radius: 8px !important;
+            white-space: nowrap !important;
+            flex-shrink: 0 !important;
+        }
+        .owner-table .action-buttons .table-action-btn:hover {
+            transform: translateY(-1px) !important;
+            filter: brightness(1.15);
+        }
     
 
 /* ==========================================================================
@@ -1191,7 +1218,7 @@ body.dark-dashboard {
     </div>
 
     <!-- JavaScript Application -->
-    <script src="/js/admin_properties.js?v=20261120_v02"></script>
+    <script src="/js/admin_properties.js?v=20261204_actions_fix"></script>
 
     <script>
     (function initAdminPropertiesHeroSlider() {
