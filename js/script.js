@@ -411,6 +411,16 @@ function setupNavbarScroll() {
   });
 }
 
+function getAuthManagerInstance() {
+  if (window.authManager) return window.authManager;
+  if (typeof authManager !== 'undefined') return authManager;
+  if (typeof AuthManager !== 'undefined') {
+    window.authManager = new AuthManager();
+    return window.authManager;
+  }
+  return null;
+}
+
 // User auth state in header
 function setupAuthHeader() {
   const container = document.getElementById('navAuthContainer');
@@ -1397,8 +1407,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       try {
-        if (typeof authManager !== 'undefined') {
-          const res = await authManager.login(email, password);
+        const auth = getAuthManagerInstance();
+        if (auth) {
+          const res = await auth.login(email, password);
           if (res.success) {
             if (remember) {
               localStorage.setItem('prime_property_remember_email', email);
@@ -1499,8 +1510,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
       try {
         console.log('[Register Consultant] Submitting payload:', payload);
-        if (typeof authManager !== 'undefined') {
-          const res = await authManager.register(payload);
+        const auth = getAuthManagerInstance();
+        if (auth) {
+          const res = await auth.register(payload);
           console.log('[Register Consultant] Response received:', res);
           if (res.success) {
             const successMsg = 'Consultant account registered! Please log in.';
@@ -1576,8 +1588,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
       try {
         console.log('[Register] Submitting registration payload:', payload);
-        if (typeof authManager !== 'undefined') {
-          const res = await authManager.register(payload);
+        const auth = getAuthManagerInstance();
+        if (auth) {
+          const res = await auth.register(payload);
           console.log('[Register] Response received:', res);
           if (res.success) {
             const successMsg = 'Account registered successfully! Please log in.';
@@ -1651,8 +1664,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
       try {
         console.log('[Register Buyer] Submitting payload:', payload);
-        if (typeof authManager !== 'undefined') {
-          const res = await authManager.register(payload);
+        const auth = getAuthManagerInstance();
+        if (auth) {
+          const res = await auth.register(payload);
           console.log('[Register Buyer] Response received:', res);
           if (res.success) {
             const successMsg = 'Buyer account registered successfully! Please log in.';

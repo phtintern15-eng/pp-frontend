@@ -214,6 +214,7 @@ class AuthManager {
 
 // Global auth manager instance
 const authManager = new AuthManager();
+window.AuthManager = AuthManager;
 window.authManager = authManager;
 
 // Utility functions for templates
