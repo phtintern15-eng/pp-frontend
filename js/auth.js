@@ -46,6 +46,10 @@ class AuthManager {
         localStorage.removeItem(this.userKey);
         localStorage.removeItem('token');
         localStorage.removeItem('user');
+        try {
+            sessionStorage.removeItem('prime_in_account_portal');
+            document.cookie = 'access_token=; Max-Age=0; path=/';
+        } catch (e) {}
     }
 
     // Parse API error responses cleanly without misreporting 500/HTML errors
@@ -134,14 +138,15 @@ class AuthManager {
         try {
             await fetch(`${this.apiBaseUrl}/auth/logout`, {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: this.getAuthHeaders()
             });
         } catch (e) {
             console.warn('Backend logout request note:', e);
         }
         this.clearAuthData();
-        // Redirect to home page
-        window.location.href = '/';
+        // Replace history entry so Back button does not return to an authenticated state
+        window.location.replace('/');
     }
 
     // Verify session status with backend
@@ -209,6 +214,7 @@ class AuthManager {
 
 // Global auth manager instance
 const authManager = new AuthManager();
+window.authManager = authManager;
 
 // Utility functions for templates
 function showNotification(message, type = 'success') {
@@ -361,6 +367,67 @@ window.openSettings = function() {
 
 
 
+const ACCOUNT_PORTAL_PATHS = new Set([
+    '/admin-dashboard', '/admin_dashboard',
+    '/user-dashboard', '/user_dashboard',
+    '/owner-profile', '/owner_profile', '/owner-properties', '/owner-tenants',
+    '/consultant-profile', '/consultant_profile',
+    '/analytics', '/notifications', '/users', '/owners',
+    '/admin-properties', '/admin_properties', '/admin/properties',
+    '/revenue', '/invoices', '/reports', '/maintenance',
+    '/settings', '/security', '/backup',
+    '/service-requests', '/service_requests'
+]);
+
+function isAccountPortalPath(pathname = window.location.pathname) {
+    const normalized = (pathname || '/').toLowerCase().replace(/\.html$/, '').replace(/\/+$/, '') || '/';
+    return ACCOUNT_PORTAL_PATHS.has(normalized);
+}
+
+function enforceAccountExitLogout() {
+    const auth = window.authManager || new AuthManager();
+    const onPortal = isAccountPortalPath();
+    let cameFromPortal = false;
+    try {
+        cameFromPortal = sessionStorage.getItem('prime_in_account_portal') === '1';
+    } catch (e) {}
+
+    if (onPortal) {
+        if (!auth.isAuthenticated() || !auth.getUser()) {
+            auth.clearAuthData();
+            window.location.replace('/');
+            return true;
+        }
+        try {
+            sessionStorage.setItem('prime_in_account_portal', '1');
+        } catch (e) {}
+        return false;
+    }
+
+    if (cameFromPortal) {
+        auth.clearAuthData();
+        window._sessionChecked = true;
+        try {
+            fetch(`${auth.apiBaseUrl}/auth/logout`, {
+                method: 'POST',
+                credentials: 'same-origin',
+                keepalive: true
+            }).catch(() => {});
+        } catch (e) {}
+        return true;
+    }
+
+    return false;
+}
+
+function getDashboardLink(user) {
+    if (!user) return '/';
+    if (user.user_type === 'owner') return '/owner-profile';
+    if (user.user_type === 'consultant') return '/consultant-profile';
+    if (user.user_type === 'buyer' || !user.is_admin) return '/user-dashboard';
+    return '/admin-dashboard';
+}
+
 // ==============================================================================
 // Universal Navbar & Drawer Authentication State Synchronizer
 // ==============================================================================
@@ -380,16 +447,13 @@ function syncAuthUI() {
         }
     }
 
+    const dashboardLink = getDashboardLink(user);
+    const displayName = user ? (user.first_name || (user.email ? user.email.split('@')[0] : 'My Account')) : 'My Account';
+
     // 1. Desktop Nav Auth Container (#navAuthContainer)
     const navAuth = document.getElementById('navAuthContainer');
     if (navAuth) {
         if (isAuthed && user) {
-            let dashboardLink = '/admin-dashboard';
-            if (user.user_type === 'owner') dashboardLink = '/owner-profile';
-            else if (user.user_type === 'consultant') dashboardLink = '/consultant-profile';
-            else if (user.user_type === 'buyer' || !user.is_admin) dashboardLink = '/user-dashboard';
-
-            const displayName = user.first_name || (user.email ? user.email.split('@')[0] : 'My Account');
             navAuth.innerHTML = `
                 <a href="${dashboardLink}" class="nav-link" style="font-weight: 700; color: #D4AF37; display: inline-flex; align-items: center; gap: 0.45rem;">
                     <i class="fas fa-user-circle" style="color: #FFDF73; font-size: 1.1rem;"></i> 
@@ -397,6 +461,17 @@ function syncAuthUI() {
                 </a>
                 <button type="button" onclick="logout()" class="direct-logout-btn" title="Logout of your account">
                     <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                </button>
+            `;
+        } else {
+            navAuth.innerHTML = `
+                <button onclick="openLoginModal()" class="nav-link"
+                    style="font-weight: 600; background: none; border: none; cursor: pointer;">
+                    <i class="fas fa-user"></i> Login
+                </button>
+                <button onclick="openRegisterModal()" class="btn-primary"
+                    style="padding: 0.55rem 1.35rem; font-size: 0.85rem;">
+                    Register
                 </button>
             `;
         }
@@ -407,18 +482,21 @@ function syncAuthUI() {
     if (drawerAuthItems.length > 0) {
         drawerAuthItems.forEach(drawer => {
             if (isAuthed && user) {
-                let dashboardLink = '/admin-dashboard';
-                if (user.user_type === 'owner') dashboardLink = '/owner-profile';
-                else if (user.user_type === 'consultant') dashboardLink = '/consultant-profile';
-                else if (user.user_type === 'buyer' || !user.is_admin) dashboardLink = '/user-dashboard';
-
-                const displayName = user.first_name || (user.email ? user.email.split('@')[0] : 'My Account');
                 drawer.innerHTML = `
                     <a href="${dashboardLink}" class="btn-drawer-login" style="text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
                         <i class="fas fa-user-circle"></i> <span>${displayName}</span>
                     </a>
                     <button type="button" onclick="logout()" class="btn-drawer-logout">
                         <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                    </button>
+                `;
+            } else {
+                drawer.innerHTML = `
+                    <button type="button" onclick="openLoginModal()" class="btn-drawer-login">
+                        <i class="fas fa-user"></i> Login
+                    </button>
+                    <button type="button" onclick="openRegisterModal()" class="btn-drawer-register">
+                        <i class="fas fa-user-plus"></i> Register
                     </button>
                 `;
             }
@@ -526,6 +604,13 @@ function syncAuthUI() {
         }
     }
 }
+
+// Run account exit / bfcache guard immediately and on browser Back/Forward restoration
+enforceAccountExitLogout();
+window.addEventListener('pageshow', () => {
+    enforceAccountExitLogout();
+    syncAuthUI();
+});
 
 // Auto-run when DOM is ready
 if (document.readyState === 'loading') {

@@ -255,15 +255,15 @@ function renderPropertiesTable(props) {
                     ${statusBadge}
                 </td>
                 <td>
-                    <div class="action-buttons" style="display: flex; gap: 0.45rem;">
-                        <button class="table-action-btn view-btn" title="View Property" onclick="viewPropertyDetails(${p.id})" style="color: #38BDF8; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.3); padding: 0.35rem 0.65rem; border-radius: 6px; cursor: pointer;">
-                            <i class="fas fa-eye"></i> View
+                    <div class="action-buttons">
+                        <button class="table-action-btn view-btn" title="View Property" onclick="viewPropertyDetails(${p.id})" style="color: #38BDF8; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.35);">
+                            <i class="fas fa-eye"></i><span>View</span>
                         </button>
-                        <button class="table-action-btn edit-btn" title="Edit Property" onclick="editPropertyPrompt(${p.id})" style="color: #FBBF24; background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.3); padding: 0.35rem 0.65rem; border-radius: 6px; cursor: pointer;">
-                            <i class="fas fa-edit"></i> Edit
+                        <button class="table-action-btn edit-btn" title="Edit Property" onclick="editPropertyPrompt(${p.id})" style="color: #FBBF24; background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.35);">
+                            <i class="fas fa-edit"></i><span>Edit</span>
                         </button>
-                        <button class="table-action-btn delete-btn" title="Delete Property" onclick="deleteProperty(${p.id})" style="color: #F87171; background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.3); padding: 0.35rem 0.65rem; border-radius: 6px; cursor: pointer;">
-                            <i class="fas fa-trash"></i> Delete
+                        <button class="table-action-btn delete-btn" title="Delete Property" onclick="deleteProperty(${p.id})" style="color: #F87171; background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.35);">
+                            <i class="fas fa-trash"></i><span>Delete</span>
                         </button>
                     </div>
                 </td>
