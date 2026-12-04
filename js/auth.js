@@ -46,6 +46,25 @@ class AuthManager {
         localStorage.removeItem(this.userKey);
         localStorage.removeItem('token');
         localStorage.removeItem('user');
+        try {
+            sessionStorage.removeItem('prime_in_account_portal');
+            document.cookie = 'access_token=; Max-Age=0; path=/';
+        } catch (e) {}
+    }
+
+    // Parse API error responses cleanly without misreporting 500/HTML errors
+    async _parseErrorMessage(response, fallbackMsg) {
+        let errorMsg = response.status >= 500
+            ? `Server error (HTTP ${response.status}). Please check backend logs.`
+            : fallbackMsg;
+        try {
+            const text = await response.text();
+            const errorData = JSON.parse(text);
+            if (errorData && (errorData.detail || errorData.error)) {
+                errorMsg = errorData.detail || errorData.error;
+            }
+        } catch (e) {}
+        return errorMsg;
     }
 
     // Login user
@@ -60,14 +79,10 @@ class AuthManager {
             });
 
             if (!response.ok) {
-                let errorMsg = 'Incorrect email or password. Please try again.';
-                try {
-                    const errorData = await response.json();
-                    if (errorData.detail) {
-                        errorMsg = errorData.detail;
-                    }
-                } catch (e) {}
-                throw new Error(errorMsg);
+                const fallback = response.status === 401
+                    ? 'Incorrect email or password. Please try again.'
+                    : `Login failed (HTTP ${response.status})`;
+                throw new Error(await this._parseErrorMessage(response, fallback));
             }
 
             const data = await response.json();
@@ -80,58 +95,34 @@ class AuthManager {
             });
 
             if (!userResponse.ok) {
-                throw new Error('Failed to get user information');
+                throw new Error(await this._parseErrorMessage(userResponse, 'Failed to get user information'));
             }
 
-            const user = await userResponse.json();
-            
-            // Store auth data
-            this.setAuthData(data.access_token, user);
-            
-            return { success: true, user, token: data.access_token };
-        } catch (error) {
-            console.error('Login error:', error);
-            return { success: false, error: error.message };
-        }
-    }
-
-    // Register user
-    async register(userData) {
-        try {
             const response = await fetch(`${this.apiBaseUrl}/auth/register`, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
                 body: JSON.stringify(userData)
             });
 
             if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(errorData.detail || 'Registration failed');
+                throw new Error(await this._parseErrorMessage(response, `Registration failed (HTTP ${response.status})`));
             }
 
             const user = await response.json();
             return { success: true, user };
         } catch (error) {
-            console.error('Registration error:', error);
-            return { success: false, error: error.message };
-        }
-    }
-
-    // Logout user
     async logout() {
         try {
             await fetch(`${this.apiBaseUrl}/auth/logout`, {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: this.getAuthHeaders()
             });
         } catch (e) {
             console.warn('Backend logout request note:', e);
         }
         this.clearAuthData();
-        // Redirect to home page
-        window.location.href = '/';
+        // Replace history entry so Back button does not return to an authenticated state
+        window.location.replace('/');
     }
 
     // Verify session status with backend
@@ -153,15 +144,30 @@ class AuthManager {
         }
         return { authenticated: false, user: null };
     }
+    }
+
+    // Logout user
 
     // Get authenticated headers for API requests
+            console.error('Registration error:', error);
+            return { success: false, error: error.message };
+        }
     getAuthHeaders() {
         const token = this.getToken();
+                headers: {
+                    'Content-Type': 'application/json',
+                },
         return {
             'Content-Type': 'application/json',
+    // Register user
+    async register(userData) {
+        try {
             'Authorization': token ? `Bearer ${token}` : ''
         };
     }
+
+            const user = await userResponse.json();
+            
 
     // Make authenticated API request
     async authenticatedRequest(url, options = {}) {
@@ -199,6 +205,7 @@ class AuthManager {
 
 // Global auth manager instance
 const authManager = new AuthManager();
+window.authManager = authManager;
 
 // Utility functions for templates
 function showNotification(message, type = 'success') {
@@ -351,6 +358,67 @@ window.openSettings = function() {
 
 
 
+const ACCOUNT_PORTAL_PATHS = new Set([
+    '/admin-dashboard', '/admin_dashboard',
+    '/user-dashboard', '/user_dashboard',
+    '/owner-profile', '/owner_profile', '/owner-properties', '/owner-tenants',
+    '/consultant-profile', '/consultant_profile',
+    '/analytics', '/notifications', '/users', '/owners',
+    '/admin-properties', '/admin_properties', '/admin/properties',
+    '/revenue', '/invoices', '/reports', '/maintenance',
+    '/settings', '/security', '/backup',
+    '/service-requests', '/service_requests'
+]);
+
+function isAccountPortalPath(pathname = window.location.pathname) {
+    const normalized = (pathname || '/').toLowerCase().replace(/\.html$/, '').replace(/\/+$/, '') || '/';
+    return ACCOUNT_PORTAL_PATHS.has(normalized);
+}
+
+function enforceAccountExitLogout() {
+    const auth = window.authManager || new AuthManager();
+    const onPortal = isAccountPortalPath();
+    let cameFromPortal = false;
+    try {
+        cameFromPortal = sessionStorage.getItem('prime_in_account_portal') === '1';
+    } catch (e) {}
+
+    if (onPortal) {
+        if (!auth.isAuthenticated() || !auth.getUser()) {
+            auth.clearAuthData();
+            window.location.replace('/');
+            return true;
+        }
+        try {
+            sessionStorage.setItem('prime_in_account_portal', '1');
+        } catch (e) {}
+        return false;
+    }
+
+    if (cameFromPortal) {
+        auth.clearAuthData();
+        window._sessionChecked = true;
+        try {
+            fetch(`${auth.apiBaseUrl}/auth/logout`, {
+                method: 'POST',
+                credentials: 'same-origin',
+                keepalive: true
+            }).catch(() => {});
+        } catch (e) {}
+        return true;
+    }
+
+    return false;
+}
+
+function getDashboardLink(user) {
+    if (!user) return '/';
+    if (user.user_type === 'owner') return '/owner-profile';
+    if (user.user_type === 'consultant') return '/consultant-profile';
+    if (user.user_type === 'buyer' || !user.is_admin) return '/user-dashboard';
+    return '/admin-dashboard';
+}
+
 // ==============================================================================
 // Universal Navbar & Drawer Authentication State Synchronizer
 // ==============================================================================
@@ -370,16 +438,13 @@ function syncAuthUI() {
         }
     }
 
+    const dashboardLink = getDashboardLink(user);
+    const displayName = user ? (user.first_name || (user.email ? user.email.split('@')[0] : 'My Account')) : 'My Account';
+
     // 1. Desktop Nav Auth Container (#navAuthContainer)
     const navAuth = document.getElementById('navAuthContainer');
     if (navAuth) {
         if (isAuthed && user) {
-            let dashboardLink = '/admin-dashboard';
-            if (user.user_type === 'owner') dashboardLink = '/owner-profile';
-            else if (user.user_type === 'consultant') dashboardLink = '/consultant-profile';
-            else if (user.user_type === 'buyer' || !user.is_admin) dashboardLink = '/user-dashboard';
-
-            const displayName = user.first_name || (user.email ? user.email.split('@')[0] : 'My Account');
             navAuth.innerHTML = `
                 <a href="${dashboardLink}" class="nav-link" style="font-weight: 700; color: #D4AF37; display: inline-flex; align-items: center; gap: 0.45rem;">
                     <i class="fas fa-user-circle" style="color: #FFDF73; font-size: 1.1rem;"></i> 
@@ -387,6 +452,17 @@ function syncAuthUI() {
                 </a>
                 <button type="button" onclick="logout()" class="direct-logout-btn" title="Logout of your account">
                     <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                </button>
+            `;
+        } else {
+            navAuth.innerHTML = `
+                <button onclick="openLoginModal()" class="nav-link"
+                    style="font-weight: 600; background: none; border: none; cursor: pointer;">
+                    <i class="fas fa-user"></i> Login
+                </button>
+                <button onclick="openRegisterModal()" class="btn-primary"
+                    style="padding: 0.55rem 1.35rem; font-size: 0.85rem;">
+                    Register
                 </button>
             `;
         }
@@ -397,18 +473,21 @@ function syncAuthUI() {
     if (drawerAuthItems.length > 0) {
         drawerAuthItems.forEach(drawer => {
             if (isAuthed && user) {
-                let dashboardLink = '/admin-dashboard';
-                if (user.user_type === 'owner') dashboardLink = '/owner-profile';
-                else if (user.user_type === 'consultant') dashboardLink = '/consultant-profile';
-                else if (user.user_type === 'buyer' || !user.is_admin) dashboardLink = '/user-dashboard';
-
-                const displayName = user.first_name || (user.email ? user.email.split('@')[0] : 'My Account');
                 drawer.innerHTML = `
                     <a href="${dashboardLink}" class="btn-drawer-login" style="text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
                         <i class="fas fa-user-circle"></i> <span>${displayName}</span>
                     </a>
                     <button type="button" onclick="logout()" class="btn-drawer-logout">
                         <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                    </button>
+                `;
+            } else {
+                drawer.innerHTML = `
+                    <button type="button" onclick="openLoginModal()" class="btn-drawer-login">
+                        <i class="fas fa-user"></i> Login
+                    </button>
+                    <button type="button" onclick="openRegisterModal()" class="btn-drawer-register">
+                        <i class="fas fa-user-plus"></i> Register
                     </button>
                 `;
             }
@@ -517,6 +596,13 @@ function syncAuthUI() {
     }
 }
 
+// Run account exit / bfcache guard immediately and on browser Back/Forward restoration
+enforceAccountExitLogout();
+window.addEventListener('pageshow', () => {
+    enforceAccountExitLogout();
+    syncAuthUI();
+});
+
 // Auto-run when DOM is ready
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', syncAuthUI);
@@ -537,10 +623,14 @@ window.handleGoogleAuth = function(action) {
         modal.id = 'googleComingSoonModal';
         modal.className = 'google-coming-soon-overlay';
         modal.innerHTML = `
-            <div class="google-coming-soon-dialog" onclick="event.stopPropagation()" style="background: linear-gradient(160deg, #182C22 0%, #0A130E 100%) !important; border: 2px solid #D4AF37 !important; border-radius: 24px !important; padding: 2.5rem 2rem !important; max-width: 440px !important; width: 100% !important; text-align: center !important; position: relative !important; box-shadow: 0 25px 70px rgba(0, 0, 0, 0.95), 0 0 40px rgba(212, 175, 55, 0.35) !important; color: #FFFFFF !important;">
-                <button type="button" class="google-dialog-close" onclick="closeGoogleComingSoon()" aria-label="Close dialog" style="position: absolute !important; top: 1rem !important; right: 1.25rem !important; background: rgba(255, 255, 255, 0.15) !important; border: 1px solid rgba(255, 255, 255, 0.35) !important; color: #FFFFFF !important; width: 36px !important; height: 36px !important; border-radius: 50% !important; display: flex !important; align-items: center !important; justify-content: center !important; font-size: 1.4rem !important; cursor: pointer !important; line-height: 1 !important; z-index: 5 !important;">&times;</button>
+            <div class="google-coming-soon-dialog" onclick="event.stopPropagation()" style="background: linear-gradient(160deg, #182C22 0%, #0A130E 100%) !important; border: 2px solid #D4AF37 !important; border-radius: 24px !important; padding: 2.5rem 2rem 
+!important; max-width: 440px !important; width: 100% !important; text-align: center !important; position: relative !important; box-shadow: 0 25px 70px rgba(0, 0, 0, 0.95), 0 0 40px rgba(212, 175, 55, 0.35) !important; color: #FFFFFF !important;">
+                <button type="button" class="google-dialog-close" onclick="closeGoogleComingSoon()" aria-label="Close dialog" style="position: absolute !important; top: 1rem !important; right: 1.25rem !important; background: rgba(255, 255, 255, 0.15) !important; 
+border: 1px solid rgba(255, 255, 255, 0.35) !important; color: #FFFFFF !important; width: 36px !important; height: 36px !important; border-radius: 50% !important; display: flex !important; align-items: center !important; justify-content: center !important; 
+font-size: 1.4rem !important; cursor: pointer !important; line-height: 1 !important; z-index: 5 !important;">&times;</button>
                 <div class="google-dialog-icon-wrapper" style="display: flex !important; flex-direction: column !important; align-items: center !important; margin-bottom: 1.25rem !important; gap: 0.65rem !important;">
-                    <div class="google-icon-circle" style="width: 72px !important; height: 72px !important; background: #FFFFFF !important; border-radius: 50% !important; display: flex !important; align-items: center !important; justify-content: center !important; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 20px rgba(212, 175, 55, 0.3) !important; border: 2px solid #D4AF37 !important;">
+                    <div class="google-icon-circle" style="width: 72px !important; height: 72px !important; background: #FFFFFF !important; border-radius: 50% !important; display: flex !important; align-items: center !important; justify-content: center 
+!important; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 20px rgba(212, 175, 55, 0.3) !important; border: 2px solid #D4AF37 !important;">
                         <svg viewBox="0 0 24 24" width="36" height="36">
                             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
                             <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -548,13 +638,17 @@ window.handleGoogleAuth = function(action) {
                             <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
                         </svg>
                     </div>
-                    <span class="google-soon-pill" style="display: inline-block !important; background: linear-gradient(135deg, #D4AF37 0%, #AA7842 100%) !important; color: #04100B !important; font-size: 0.72rem !important; font-weight: 800 !important; letter-spacing: 0.12em !important; padding: 0.3rem 0.95rem !important; border-radius: 9999px !important; text-transform: uppercase !important; box-shadow: 0 4px 12px rgba(212, 175, 55, 0.35) !important;">COMING SOON</span>
+                    <span class="google-soon-pill" style="display: inline-block !important; background: linear-gradient(135deg, #D4AF37 0%, #AA7842 100%) !important; color: #04100B !important; font-size: 0.72rem !important; font-weight: 800 !important; 
+letter-spacing: 0.12em !important; padding: 0.3rem 0.95rem !important; border-radius: 9999px !important; text-transform: uppercase !important; box-shadow: 0 4px 12px rgba(212, 175, 55, 0.35) !important;">COMING SOON</span>
                 </div>
-                <h3 class="google-dialog-title" style="color: #FFFFFF !important; font-family: 'Playfair Display', Georgia, serif !important; font-size: 1.75rem !important; font-weight: 800 !important; margin: 0.85rem 0 0.5rem 0 !important; display: block !important; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95) !important; letter-spacing: 0.01em !important;">Google ${action}</h3>
-                <p class="google-dialog-subtitle" style="color: #F1F5F9 !important; font-size: 0.96rem !important; line-height: 1.6 !important; margin: 0 0 1.4rem 0 !important; font-weight: 500 !important; display: block !important; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8) !important;">
+                <h3 class="google-dialog-title" style="color: #FFFFFF !important; font-family: 'Playfair Display', Georgia, serif !important; font-size: 1.75rem !important; font-weight: 800 !important; margin: 0.85rem 0 0.5rem 0 !important; display: block 
+!important; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95) !important; letter-spacing: 0.01em !important;">Google ${action}</h3>
+                <p class="google-dialog-subtitle" style="color: #F1F5F9 !important; font-size: 0.96rem !important; line-height: 1.6 !important; margin: 0 0 1.4rem 0 !important; font-weight: 500 !important; display: block !important; text-shadow: 0 1px 4px rgba(0, 
+0, 0, 0.8) !important;">
                     Google One-Tap and OAuth 2.0 biometric sign-on will be available soon. Please proceed with standard email credentials in the meantime.
                 </p>
-                <div class="google-dialog-bullets" style="background: rgba(5, 12, 8, 0.75) !important; border: 1.5px solid rgba(194, 139, 82, 0.35) !important; border-radius: 14px !important; padding: 1rem 1.25rem !important; margin-bottom: 1.65rem !important; text-align: left !important; display: flex !important; flex-direction: column !important; gap: 0.75rem !important;">
+                <div class="google-dialog-bullets" style="background: rgba(5, 12, 8, 0.75) !important; border: 1.5px solid rgba(194, 139, 82, 0.35) !important; border-radius: 14px !important; padding: 1rem 1.25rem !important; margin-bottom: 1.65rem !important; 
+text-align: left !important; display: flex !important; flex-direction: column !important; gap: 0.75rem !important;">
                     <div class="google-dialog-bullet" style="display: flex !important; align-items: center !important; gap: 0.85rem !important; font-size: 0.92rem !important; color: #FFFFFF !important; font-weight: 600 !important;">
                         <i class="fas fa-shield-alt" style="color: #34D399 !important; font-size: 1.1rem !important; flex-shrink: 0 !important;"></i>
                         <span style="color: #FFFFFF !important; font-size: 0.92rem !important; font-weight: 600 !important; line-height: 1.4 !important; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9) !important;">High-security 256-bit OAuth 2.0 encryption</span>
@@ -565,7 +659,9 @@ window.handleGoogleAuth = function(action) {
                     </div>
                 </div>
                 <div class="google-dialog-actions" style="display: flex !important; flex-direction: column !important; gap: 0.75rem !important;">
-                    <button type="button" class="google-dialog-btn-primary" onclick="closeGoogleComingSoon()" style="width: 100% !important; background: linear-gradient(135deg, #C28B52 0%, #9C6C38 100%) !important; color: #FFFFFF !important; border: 1.5px solid rgba(255, 255, 255, 0.3) !important; border-radius: 9999px !important; padding: 0.95rem 1.6rem !important; font-size: 1rem !important; font-weight: 700 !important; cursor: pointer !important; display: flex !important; align-items: center !important; justify-content: center !important; gap: 0.65rem !important; transition: all 0.25s ease !important; box-shadow: 0 8px 24px rgba(156, 108, 56, 0.45) !important;">
+                    <button type="button" class="google-dialog-btn-primary" onclick="closeGoogleComingSoon()" style="width: 100% !important; background: linear-gradient(135deg, #C28B52 0%, #9C6C38 100%) !important; color: #FFFFFF !important; border: 1.5px solid 
+rgba(255, 255, 255, 0.3) !important; border-radius: 9999px !important; padding: 0.95rem 1.6rem !important; font-size: 1rem !important; font-weight: 700 !important; cursor: pointer !important; display: flex !important; align-items: center !important; 
+justify-content: center !important; gap: 0.65rem !important; transition: all 0.25s ease !important; box-shadow: 0 8px 24px rgba(156, 108, 56, 0.45) !important;">
                         <span style="color: #FFFFFF !important; font-weight: 700 !important;">Continue with Email & Password</span>
                         <i class="fas fa-arrow-right" style="color: #FFFFFF !important;"></i>
                     </button>
@@ -601,3 +697,13 @@ document.addEventListener('keydown', (e) => {
         window.closeGoogleComingSoon();
     }
 });
+            return { success: false, error: error.message };
+        }
+    }
+            // Store auth data
+        } catch (error) {
+            console.error('Login error:', error);
+            this.setAuthData(data.access_token, user);
+            
+            return { success: true, user, token: data.access_token };
+
