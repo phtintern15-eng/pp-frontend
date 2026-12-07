@@ -1,4 +1,11 @@
+<IfModule mod_rewrite.c>
 RewriteEngine On
+RewriteBase /
+
+# Serve existing files and directories as-is
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
 
 # Clean-URL aliases matching backend/app.py
 RewriteRule ^property/?$ properties.html [L,NC]
@@ -14,15 +21,9 @@ RewriteRule ^user-dashboard/?$ templates/user_dashboard.html [L,NC]
 RewriteRule ^admin-properties/?$ templates/admin_properties.html [L,NC]
 RewriteRule ^admin/properties/?$ templates/admin_properties.html [L,NC]
 
-# Serve existing files and directories as-is
-RewriteCond %{REQUEST_FILENAME} -f [OR]
-RewriteCond %{REQUEST_FILENAME} -d
-RewriteRule ^ - [L]
-
 # Map /page to page.html if it exists
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}.html -f
 RewriteRule ^(.+?)/?$ $1.html [L]
-
-# Map /page to templates/page.html if it exists
-RewriteCond %{DOCUMENT_ROOT}/templates/$1.html -f
-RewriteRule ^(.+?)/?$ templates/$1.html [L]
+</IfModule>
