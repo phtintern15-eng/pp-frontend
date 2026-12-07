@@ -1776,16 +1776,16 @@ body:not(.dark-dashboard) .capsule-navbar .nav-link.active {
 }
 
 /* Text Visibility in Generic Info Modals (Viewing, Inquiry) */
-.modal-content,
-.modal-box,
-.luxury-modal {
+body:not(.dark-dashboard) .modal-content,
+body:not(.dark-dashboard) .modal-box,
+body:not(.dark-dashboard) .luxury-modal {
   background: #FFFFFF !important;
   color: #0F172A !important;
 }
 
-.modal-title:not(.login-modal *):not(.register-modal *):not(#loginModal *):not(#registerModal *),
-.modal-header h2:not(.login-modal *):not(.register-modal *):not(#loginModal *):not(#registerModal *),
-.modal-header h3:not(.login-modal *):not(.register-modal *):not(#loginModal *):not(#registerModal *) {
+body:not(.dark-dashboard) .modal-title:not(.login-modal *):not(.register-modal *):not(#loginModal *):not(#registerModal *),
+body:not(.dark-dashboard) .modal-header h2:not(.login-modal *):not(.register-modal *):not(#loginModal *):not(#registerModal *),
+body:not(.dark-dashboard) .modal-header h3:not(.login-modal *):not(.register-modal *):not(#loginModal *):not(#registerModal *) {
   color: #0F172A !important;
   font-weight: 800 !important;
 }

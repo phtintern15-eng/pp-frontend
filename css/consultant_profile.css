@@ -1445,17 +1445,41 @@
         }
 
         .modal-content {
-            background: #0D1117;
-            border: 1px solid rgba(212, 175, 55, 0.25);
+            background: #FBFBF6 !important;
+            border: 1.5px solid rgba(194, 139, 82, 0.45) !important;
             border-radius: 20px;
             padding: 2.2rem;
             max-width: 500px;
             width: 90%;
             max-height: 85vh;
             overflow-y: auto;
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 30px rgba(212, 175, 55, 0.08);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45), 0 0 25px rgba(194, 139, 82, 0.15);
             animation: modalSlideIn 0.3s ease;
-            color: #CBD3DD;
+            color: #1E293B !important;
+        }
+        .modal-content .modal-header {
+            background: transparent !important;
+            border-bottom: 1.5px solid rgba(194, 139, 82, 0.3) !important;
+        }
+        .modal-content .modal-title,
+        .modal-content .modal-header h3 {
+            color: #232C22 !important;
+            text-shadow: none !important;
+        }
+        .modal-content label {
+            color: #232C22 !important;
+        }
+        .modal-content input,
+        .modal-content select,
+        .modal-content textarea {
+            background: #FFFFFF !important;
+            color: #0F172A !important;
+            border: 1px solid rgba(35, 44, 34, 0.22) !important;
+        }
+        .modal-content .close-btn {
+            background: rgba(35, 44, 34, 0.08);
+            border-color: rgba(35, 44, 34, 0.2);
+            color: #232C22;
         }
 
         @keyframes modalSlideIn {
