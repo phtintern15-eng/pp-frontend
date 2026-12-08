@@ -1,0 +1,29 @@
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Serve existing files and directories directly
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Clean-URL routes
+RewriteRule ^property/?$ properties.html [L,NC]
+RewriteRule ^properties/?$ properties.html [L,NC]
+RewriteRule ^about/?$ about.html [L,NC]
+RewriteRule ^pricing/?$ pricing.html [L,NC]
+RewriteRule ^service/?$ service.html [L,NC]
+RewriteRule ^login/?$ login.html [L,NC]
+RewriteRule ^register/?$ register.html [L,NC]
+RewriteRule ^foreign-investors/?$ foreign_investors.html [L,NC]
+RewriteRule ^foreign-buyers/?$ foreign_investors.html [L,NC]
+RewriteRule ^service-requests/?$ templates/service_requests.html [L,NC]
+RewriteRule ^investment-dashboard/?$ templates/investment_dashboard.html [L,NC]
+RewriteRule ^owner-profile/?$ templates/owner_profile.html [L,NC]
+RewriteRule ^consultant-profile/?$ templates/consultant_profile.html [L,NC]
+RewriteRule ^admin-dashboard/?$ templates/admin_dashboard.html [L,NC]
+RewriteRule ^user-dashboard/?$ templates/user_dashboard.html [L,NC]
+RewriteRule ^admin-properties/?$ templates/admin_properties.html [L,NC]
+RewriteRule ^admin/properties/?$ templates/admin_properties.html [L,NC]
+</IfModule>
