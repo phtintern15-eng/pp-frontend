@@ -3589,37 +3589,14 @@ body:not(.dark-dashboard) details.faq-item p {
 
 /* Universal Selection Highlight */
 ::selection {
-  background-color: #2563EB !important; /* Vibrant royal blue */
+  background-color: #C28B52 !important; /* Warm bronze */
   color: #FFFFFF !important;            /* Pure white text */
   text-shadow: none !important;
 }
 
 ::-moz-selection {
-  background-color: #2563EB !important;
+  background-color: #C28B52 !important;
   color: #FFFFFF !important;
-  text-shadow: none !important;
-}
-
-/* High-Contrast Selection inside Dark Containers */
-.section-compliance-box ::selection,
-.faq-container-box ::selection,
-.dark-dashboard ::selection,
-.hero-international ::selection,
-.hero-section ::selection,
-.foreign-buyer-card ::selection {
-  background-color: #38BDF8 !important; /* Electric cyan-blue */
-  color: #07090C !important;            /* Obsidian bold text */
-  text-shadow: none !important;
-}
-
-.section-compliance-box ::-moz-selection,
-.faq-container-box ::-moz-selection,
-.dark-dashboard ::-moz-selection,
-.hero-international ::-moz-selection,
-.hero-section ::-moz-selection,
-.foreign-buyer-card ::-moz-selection {
-  background-color: #38BDF8 !important;
-  color: #07090C !important;
   text-shadow: none !important;
 }
 
@@ -6684,4 +6661,145 @@ body.dark-dashboard .stat-change.positive {
   body.dark-dashboard .user-role {
     display: none !important;
   }
+}
+
+/* ==========================================================================
+   3D Luxury Pill with High-Contrast Icon Badge (Login & Register)
+   ========================================================================== */
+#navAuthContainer button.nav-link,
+#navAuthContainer button.btn-primary {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.55rem !important;
+  padding: 0.45rem 1.35rem 0.45rem 0.55rem !important;
+  border-radius: 9999px !important;
+  font-weight: 700 !important;
+  font-size: 0.82rem !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background 0.2s ease !important;
+}
+
+#navAuthContainer button.btn-primary {
+  padding: 0.58rem 1.5rem !important;
+}
+
+/* Login: Ivory 3D Pill + High-Contrast Forest Sage Icon Badge */
+#navAuthContainer button.nav-link {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F2EDE3 100%) !important;
+  border: 1.5px solid #D4C8B4 !important;
+  color: #18261E !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 4px 0 #C2B6A0,
+    0 8px 18px rgba(24, 38, 30, 0.14) !important;
+}
+
+#navAuthContainer button.nav-link i {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 50% !important;
+  background: #18261E !important;
+  color: #F6E7B0 !important;
+  font-size: 0.78rem !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(255, 255, 255, 0.6) !important;
+}
+
+#navAuthContainer button.nav-link:hover {
+  transform: translateY(-2px) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 6px 0 #C2B6A0,
+    0 12px 22px rgba(24, 38, 30, 0.2) !important;
+}
+
+#navAuthContainer button.nav-link:active {
+  transform: translateY(2px) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 2px 0 #C2B6A0,
+    0 4px 8px rgba(24, 38, 30, 0.12) !important;
+}
+
+/* Register: Deep Forest Sage 3D Pill + Champagne Gold Rim */
+#navAuthContainer button.btn-primary {
+  background: linear-gradient(180deg, #22352A 0%, #142019 100%) !important;
+  border: 1.5px solid #C28B52 !important;
+  color: #F6E7B0 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(246, 231, 176, 0.35),
+    0 4px 0 #0B120E,
+    0 8px 20px rgba(194, 139, 82, 0.28) !important;
+}
+
+#navAuthContainer button.btn-primary:hover {
+  transform: translateY(-2px) !important;
+  background: linear-gradient(180deg, #C28B52 0%, #9E6C39 100%) !important;
+  border-color: #F6E7B0 !important;
+  color: #FFFFFF !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 6px 0 #6E441B,
+    0 12px 24px rgba(194, 139, 82, 0.4) !important;
+}
+
+#navAuthContainer button.btn-primary:active {
+  transform: translateY(2px) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 2px 0 #6E441B,
+    0 4px 10px rgba(130, 85, 41, 0.25) !important;
+}
+
+/* ==========================================================================
+   Architectural Squircle Crest + Gold Underline Brand Logo
+   ========================================================================== */
+.site-header .brand-logo,
+.brand-logo {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 2px solid rgba(194, 139, 82, 0.45) !important;
+  border-radius: 0 !important;
+  padding: 0.25rem 0.65rem 0.4rem 0.25rem !important;
+  box-shadow: none !important;
+  transition: border-color 0.25s ease, transform 0.22s ease !important;
+}
+
+.site-header .brand-logo:hover,
+.brand-logo:hover {
+  transform: translateY(-1px) !important;
+  border-bottom-color: #C28B52 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.brand-logo .brand-main-logo {
+  height: 44px !important;
+  width: 44px !important;
+  padding: 4px !important;
+  border-radius: 10px !important;
+  background: #FFFFFF !important;
+  border: 1.5px solid #C28B52 !important;
+  object-fit: contain !important;
+  box-shadow: 2px 3px 0 #C28B52, 0 4px 10px rgba(24, 38, 30, 0.14) !important;
+  filter: none !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+.brand-logo:hover .brand-main-logo {
+  transform: translate(-1px, -1px) !important;
+  box-shadow: 3px 4px 0 #9C6C38, 0 6px 14px rgba(194, 139, 82, 0.3) !important;
+}
+
+.brand-logo-text-title {
+  color: #18261E !important;
+}
+
+.brand-logo-text-title span {
+  color: #9C6C38 !important;
 }
