@@ -424,7 +424,7 @@ function getAuthManagerInstance() {
 // User auth state in header
 function setupAuthHeader() {
   const container = document.getElementById('navAuthContainer');
-  if (!container || typeof AuthManager === 'undefined') return;
+  if (!container || typeof AuthManager === 'undefined' || document.querySelector('.user-profile')) return;
 
   const authManager = new AuthManager();
   const user = authManager.getUser();

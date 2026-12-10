@@ -511,7 +511,8 @@ function syncAuthUI() {
     const profileDropdowns = document.querySelectorAll('.user-profile');
     profileDropdowns.forEach(profile => {
         const parent = profile.parentElement;
-        if (parent && !parent.querySelector('.direct-logout-btn')) {
+        const container = profile.closest('header, nav, .navbar') || parent;
+        if (parent && !parent.querySelector('.direct-logout-btn') && !(container && container.querySelector('.direct-logout-btn'))) {
             const logoutBtn = document.createElement('button');
             logoutBtn.type = 'button';
             logoutBtn.className = 'direct-logout-btn';
@@ -605,6 +606,13 @@ function syncAuthUI() {
                     setModalPwdVisibility(modalCheck.checked);
                 });
             }
+        }
+    }
+    // 5. Deduplicate direct logout buttons in the top navigation (keep the last/rightmost one next to user-profile)
+    const navLogoutBtns = document.querySelectorAll('header .direct-logout-btn, nav .direct-logout-btn, .navbar .direct-logout-btn');
+    if (navLogoutBtns.length > 1) {
+        for (let i = 0; i < navLogoutBtns.length - 1; i++) {
+            navLogoutBtns[i].remove();
         }
     }
 }

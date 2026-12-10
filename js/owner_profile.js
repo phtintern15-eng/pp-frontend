@@ -208,10 +208,7 @@
                 contactValues[2].textContent = contactData.mobile_phone;
             }
             
-            // Fax Number
-            if (contactValues.length > 3 && contactData.fax_number) {
-                contactValues[3].textContent = contactData.fax_number;
-            }
+
             
             // Update business information
             const businessItems = document.querySelectorAll('.business-item');
@@ -889,7 +886,7 @@
                 document.getElementById('contactMobilePhone').value = contactValues[2].textContent || '';
             }
             if (contactValues.length > 3) {
-                document.getElementById('contactFaxNumber').value = contactValues[3].textContent || '';
+
             }
         }
 
@@ -902,7 +899,7 @@
                 primary_email: formData.get('primary_email'),
                 primary_phone: formData.get('primary_phone'),
                 mobile_phone: formData.get('mobile_phone'),
-                fax_number: formData.get('fax_number'),
+
                 website: formData.get('website'),
                 business_name: formData.get('business_name'),
                 years_in_business: formData.get('years_in_business') ? parseInt(formData.get('years_in_business')) : null
@@ -1312,3 +1309,40 @@
 
         setInterval(nextSlide, slideDuration);
       })();
+
+// Mobile navigation menu toggle
+(function initMobileNavToggle() {
+  const toggleBtn = document.getElementById('mobileMenuToggle');
+  const navLinks = document.getElementById('navLinks');
+  if (!toggleBtn || !navLinks) return;
+  toggleBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    navLinks.classList.toggle('active');
+  });
+  document.addEventListener('click', function (e) {
+    if (navLinks.classList.contains('active') && !navLinks.contains(e.target) && !toggleBtn.contains(e.target)) {
+      navLinks.classList.remove('active');
+    }
+  });
+})();
+
+// Dynamic Price / Rent Amount label in Add Property modal
+(function initListingPurposePriceLabel() {
+  const listingSelect = document.getElementById('propertyListingType');
+  const priceInput = document.getElementById('propertyPrice');
+  const priceLabel = document.querySelector('label[for="propertyPrice"]');
+  if (!listingSelect || !priceInput || !priceLabel) return;
+
+  function updatePriceLabel() {
+    if (listingSelect.value === 'rent') {
+      priceLabel.textContent = 'Rent (₹/mo) *';
+      priceInput.placeholder = 'e.g. 85000';
+    } else {
+      priceLabel.textContent = 'Price (₹) *';
+      priceInput.placeholder = 'e.g. 48500000';
+    }
+  }
+
+  listingSelect.addEventListener('change', updatePriceLabel);
+  updatePriceLabel();
+})();
