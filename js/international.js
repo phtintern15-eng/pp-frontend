@@ -256,8 +256,78 @@
       heroTitle.innerHTML = dict.heroTitle.replace('.', '. <span>') + '</span>';
     }
 
+    // Trigger full-page translation via Google Translate widget
+    applyFullPageTranslation(currentLanguage);
+
     window.dispatchEvent(new CustomEvent('prime:languageChanged', { detail: { language: currentLanguage } }));
   };
+
+  // --- Full-Page Translation Helper (Google Translate) ---
+  function initGoogleTranslateWidget() {
+    if (document.getElementById('google_translate_element')) return;
+    const div = document.createElement('div');
+    div.id = 'google_translate_element';
+    div.style.cssText = 'display:none !important; visibility:hidden !important; height:0 !important; overflow:hidden !important;';
+    document.body.appendChild(div);
+
+    // Hide Google Translate top banner bar
+    if (!document.getElementById('prime-gt-hide-style')) {
+      const style = document.createElement('style');
+      style.id = 'prime-gt-hide-style';
+      style.textContent = '.goog-te-banner-frame.skiptranslate, .goog-te-gadget-simple, #goog-gt-tt, .goog-te-balloon-frame { display: none !important; } body { top: 0px !important; }';
+      document.head.appendChild(style);
+    }
+
+    window.googleTranslateElementInit = function () {
+      if (window.google && window.google.translate) {
+        new window.google.translate.TranslateElement({
+          pageLanguage: 'en',
+          autoDisplay: false
+        }, 'google_translate_element');
+        const saved = localStorage.getItem('prime_preferred_language');
+        if (saved && saved !== 'en') {
+          setTimeout(() => applyFullPageTranslation(saved), 400);
+        }
+      }
+    };
+
+    const script = document.createElement('script');
+    script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+    script.async = true;
+    document.head.appendChild(script);
+  }
+
+  function applyFullPageTranslation(lang) {
+    initGoogleTranslateWidget();
+    const targetLang = (!lang || lang === 'en') ? 'en' : lang;
+    const combo = document.querySelector('.goog-te-combo');
+    if (combo) {
+      if (combo.value !== targetLang) {
+        combo.value = targetLang;
+        combo.dispatchEvent(new Event('change'));
+      }
+    } else {
+      // Retry briefly until Google Translate widget finishes loading
+      let attempts = 0;
+      const timer = setInterval(() => {
+        attempts++;
+        const c = document.querySelector('.goog-te-combo');
+        if (c) {
+          clearInterval(timer);
+          c.value = targetLang;
+          c.dispatchEvent(new Event('change'));
+        } else if (attempts > 25) {
+          clearInterval(timer);
+        }
+      }, 200);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initGoogleTranslateWidget);
+  } else {
+    initGoogleTranslateWidget();
+  }
 
   // --- Live Advisor & International Concierge Desk ---
   window.openWhatsAppConcierge = function (customMessage) {
