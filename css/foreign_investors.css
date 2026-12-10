@@ -1216,37 +1216,14 @@ select.foreign-select {
 
 /* Universal Selection Highlight */
 ::selection {
-  background-color: #2563EB !important; /* Vibrant royal blue */
+  background-color: #C28B52 !important; /* Warm bronze */
   color: #FFFFFF !important;            /* Pure white text */
   text-shadow: none !important;
 }
 
 ::-moz-selection {
-  background-color: #2563EB !important;
+  background-color: #C28B52 !important;
   color: #FFFFFF !important;
-  text-shadow: none !important;
-}
-
-/* High-Contrast Selection inside Dark Containers */
-.section-compliance-box ::selection,
-.faq-container-box ::selection,
-.dark-dashboard ::selection,
-.hero-international ::selection,
-.hero-section ::selection,
-.foreign-buyer-card ::selection {
-  background-color: #38BDF8 !important; /* Electric cyan-blue */
-  color: #07090C !important;            /* Obsidian bold text */
-  text-shadow: none !important;
-}
-
-.section-compliance-box ::-moz-selection,
-.faq-container-box ::-moz-selection,
-.dark-dashboard ::-moz-selection,
-.hero-international ::-moz-selection,
-.hero-section ::-moz-selection,
-.foreign-buyer-card ::-moz-selection {
-  background-color: #38BDF8 !important;
-  color: #07090C !important;
   text-shadow: none !important;
 }
 

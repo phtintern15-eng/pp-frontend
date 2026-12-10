@@ -265,11 +265,24 @@ body:not(.dark-dashboard) .pillar-card .pillar-icon {
   transition: all 0.3s ease !important;
 }
 
-.pillar-card:hover .pillar-icon {
+.pillar-icon i,
+body:not(.dark-dashboard) .pillar-card .pillar-icon i {
+  color: #C28B52 !important;
+  transition: color 0.3s ease !important;
+}
+
+.pillar-card:hover .pillar-icon,
+body .pillar-card:hover .pillar-icon,
+body:not(.dark-dashboard) .pillar-card:hover .pillar-icon {
   background: #C28B52 !important;
   color: #FFFFFF !important;
   border-color: #C28B52 !important;
   transform: scale(1.08) rotate(4deg) !important;
+}
+
+.pillar-card:hover .pillar-icon i,
+body:not(.dark-dashboard) .pillar-card:hover .pillar-icon i {
+  color: #FFFFFF !important;
 }
 
 .pillar-title,
@@ -435,6 +448,7 @@ body:not(.dark-dashboard) .cta-banner-section .section-tag {
 body .cta-banner-section .section-title,
 body:not(.dark-dashboard) .cta-banner-section .section-title {
   color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
   font-family: 'Playfair Display', Georgia, serif !important;
   font-size: 2.75rem !important;
   font-weight: 700 !important;
@@ -446,12 +460,12 @@ body:not(.dark-dashboard) .cta-banner-section .section-title {
 .cta-banner-section .section-title span,
 body .cta-banner-section .section-title span,
 body:not(.dark-dashboard) .cta-banner-section .section-title span {
-  background: linear-gradient(135deg, #FFFFFF 20%, #F6E7B0 60%, #D4AF37 100%) !important;
-  -webkit-background-clip: text !important;
-  background-clip: text !important;
-  -webkit-text-fill-color: transparent !important;
-  color: #F6E7B0 !important;
-  text-shadow: none !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  color: #FFFFFF !important;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45) !important;
 }
 
 .cta-banner-section .section-subtitle,
