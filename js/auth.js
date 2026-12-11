@@ -709,6 +709,7 @@ document.addEventListener('keydown', (e) => {
         window.closeGoogleComingSoon();
     }
 });
+<<<<<<< HEAD
             return { success: false, error: error.message };
         }
     }
@@ -718,4 +719,6 @@ document.addEventListener('keydown', (e) => {
             this.setAuthData(data.access_token, user);
             
             return { success: true, user, token: data.access_token };
+=======
+>>>>>>> 0fcbd74fedcdcba21469a8e899cd07b0801fc5be
 
