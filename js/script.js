@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Prime Properties - Architectural Real Estate Experience Controller
  * High-performance UI interactions, dynamic database fetching, filters, modals, and auth
  */
@@ -559,9 +559,14 @@ function renderProperties(list) {
     const isSaved = savedPropertyIds.includes(String(prop.id));
     const badgeClass = prop.status === 'For Rent' ? 'badge-for-rent' : (prop.status === 'Featured' ? 'badge-featured' : 'badge-for-sale');
     const isForeignEligible = prop.foreign_buyer_eligible !== false;
+    const isRent = prop.status === 'For Rent' || String(prop.price || '').toLowerCase().includes('/ mo') || String(prop.price || '').toLowerCase().includes('/mo');
+    const rawInr = window.parseINRPrice ? window.parseINRPrice(prop.price) : (prop.priceNumeric || 0);
+    const displayPrice = (rawInr > 0 && window.formatCurrencyAmount)
+      ? window.formatCurrencyAmount(rawInr) + (isRent ? ' / mo' : '')
+      : prop.price;
 
     return `
-      <article class="property-card" data-id="${prop.id}">
+      <article class="property-card" data-id="${prop.id}" data-price-inr="${rawInr}" data-price-rent="${isRent}">
         <div class="property-media">
           <img class="property-image" src="${prop.image}" alt="${prop.title}" loading="lazy">
           <div class="property-badges">
@@ -575,7 +580,7 @@ function renderProperties(list) {
           <button class="saved-heart-btn ${isSaved ? 'is-saved' : ''}" onclick="toggleSaveProperty(${prop.id}, event)" aria-label="Save property" title="${isSaved ? 'Remove from saved' : 'Save property'}">
             <i class="${isSaved ? 'fas' : 'far'} fa-heart"></i>
           </button>
-          <div class="property-price-tag">${prop.price}</div>
+          <div class="property-price-tag">${displayPrice}</div>
         </div>
 
         <div class="property-content">
@@ -767,9 +772,15 @@ function openPropertyModal(id) {
   const modalMedia = document.getElementById('modalMedia');
   const modalDetails = document.getElementById('modalDetails');
 
+  const isRent = prop.status === 'For Rent' || String(prop.price || '').toLowerCase().includes('/ mo') || String(prop.price || '').toLowerCase().includes('/mo');
+  const rawInr = window.parseINRPrice ? window.parseINRPrice(prop.price) : (prop.priceNumeric || 0);
+  const displayPrice = (rawInr > 0 && window.formatCurrencyAmount)
+    ? window.formatCurrencyAmount(rawInr) + (isRent ? ' / mo' : '')
+    : prop.price;
+
   modalMedia.innerHTML = `
     <img src="${prop.image}" alt="${prop.title}">
-    <div class="property-price-tag" style="bottom: 1.5rem; left: 1.5rem; font-size: 1.65rem;">${prop.price}</div>
+    <div class="property-price-tag" data-price-inr="${rawInr}" data-price-suffix="${isRent ? ' / mo' : ''}" style="bottom: 1.5rem; left: 1.5rem; font-size: 1.65rem;">${displayPrice}</div>
   `;
 
   modalDetails.innerHTML = `
