@@ -5,8 +5,8 @@
 
 /* 1. Global Reset & Typography */
 html, body {
-  background-color: #FBFBF9 !important;
-  background: #FBFBF9 !important;
+  background-color: #EBF0EC !important;
+  background: linear-gradient(135deg, #EBF0EC 0%, #DFE7E1 100%) !important;
   color: #232C22 !important;
   font-family: 'Plus Jakarta Sans', -apple-system, sans-serif !important;
 }
