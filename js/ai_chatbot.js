@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Prime Properties Luxury AI Concierge Chatbot
  * Floating interactive chatbot with quick responses, SR valuation lookup,
  * NRI compliance assistance, virtual tour launcher, and WhatsApp escalation.
@@ -603,7 +603,7 @@ How may I assist your portfolio today?`;
     // Seed Initial Welcome Message
     appendMessage('bot', INITIAL_MESSAGE, [
       { label: "🏛️ Check SR Value", action: "navigate", url: "/investment-dashboard#sr-valuation-tool" },
-      { label: "🏰 Explore Estates", action: "navigate", url: "/property" },
+      { label: "🏰 Explore Estates", action: "navigate", url: "/properties.html" },
       { label: "🎥 360° VR Tour", action: "launch_tour", title: "Bel-Air Architectural Trophy Estate" }
     ]);
   }
@@ -676,7 +676,7 @@ How may I assist your portfolio today?`;
               return `<button type="button" class="chat-action-btn chat-wa-btn" data-text="${waText}"><i class="fab fa-whatsapp"></i> ${act.label}</button>`;
             } else if (act.action === 'search') {
               const q = encodeURIComponent(act.query || '');
-              return `<a href="/property?search=${q}&location=${q}" class="chat-action-btn chat-search-link" data-query="${q}">${act.label}</a>`;
+              return `<a href="/properties.html?search=${q}&location=${q}" class="chat-action-btn chat-search-link" data-query="${q}">${act.label}</a>`;
             }
             return '';
           }).join('')}
@@ -759,7 +759,7 @@ How may I assist your portfolio today?`;
       removeTypingIndicator();
       console.error('Chatbot error:', err);
       appendMessage('bot', "Connection temporarily offline. Please reach our global client desk or explore our listings directly.", [
-        { label: "🏰 View All Properties", action: "navigate", url: "/property" },
+        { label: "🏰 View All Properties", action: "navigate", url: "/properties.html" },
         { label: "🏛️ SR Guidance Tool", action: "navigate", url: "/investment-dashboard#sr-valuation-tool" }
       ]);
     } finally {

@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    GLOBAL SUITE FOR INTERNATIONAL & FOREIGN BUYERS
    Multi-Language (EN, AR, FR, ES, DE, ZH), Real-Time Currency Conversion,
    Interactive ROI & Rental Yield Calculator, WhatsApp Concierge, Virtual Tours
@@ -242,7 +242,7 @@
     navLinks.forEach(a => {
       const href = a.getAttribute('href') || '';
       if (href === '/' || href.endsWith('/')) a.innerText = dict.navHome;
-      else if (href.includes('/property')) a.innerText = dict.navProperties;
+      else if (href.includes('/properties.html')) a.innerText = dict.navProperties;
       else if (href.includes('/foreign-investors')) a.innerHTML = `<i class="fas fa-passport" style="font-size:0.85rem;"></i> ` + dict.navForeign;
       else if (href.includes('/about')) a.innerText = dict.navAbout;
       else if (href.includes('/service')) a.innerText = dict.navServices;
@@ -1140,7 +1140,7 @@
             <i class="fas fa-passport" style="font-size:0.85rem;"></i> Foreign Buyers
           </a>
         `;
-        const propLink = ul.querySelector('a[href="/property"]');
+        const propLink = ul.querySelector('a[href="/properties.html"]');
         if (propLink && propLink.parentElement) {
           propLink.parentElement.insertAdjacentElement('afterend', li);
         } else {

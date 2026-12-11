@@ -36,8 +36,8 @@
             <ul class="nav-links" id="navLinks">
                 <li><a href="/" data-nav="home">Home</a></li>
                 <li><a href="/property" data-nav="property">Properties</a></li>
-                <li><a href="/foreign-investors" data-nav="foreign-investors" style="color: #FFDF73; font-weight: 700;"><i class="fas fa-passport" style="margin-right: 0.35rem;"></i>Foreign Buyers</a></li>
-                <li><a href="/investment-dashboard" data-nav="investment-dashboard"><i class="fas fa-chart-pie" style="margin-right: 0.35rem;"></i>Investments</a></li>
+                <li><a href="/foreign-investors" data-nav="foreign-investors" style="color: #FFDF73; font-weight: 700;">Foreign Buyers</a></li>
+                <li><a href="/investment-dashboard" data-nav="investment-dashboard">Investments</a></li>
                 <li><a href="/service" data-nav="service">Services</a></li>
                 <li><a href="/about" data-nav="about">About Us</a></li>
                 <li><a href="/pricing" data-nav="pricing">Pricing</a></li>
@@ -215,15 +215,7 @@
                                 <div class="contact-value">+1 (555) 987-6543</div>
                             </div>
                         </div>
-                        <div class="contact-item">
-                            <div class="contact-icon">
-                                <i class="fas fa-fax"></i>
-                            </div>
-                            <div class="contact-content">
-                                <div class="contact-label">Fax Number</div>
-                                <div class="contact-value">+1 (555) 123-4568</div>
-                            </div>
-                        </div>
+
                             </div>
                     <div class="contact-info-actions" style="display: flex !important; justify-content: center !important; margin-top: 1.5rem !important; padding-top: 1.5rem !important; border-top: 1px solid rgba(212, 175, 55, 0.2) !important; visibility: visible !important; opacity: 1 !important;">
                         <button onclick="openContactInfoModal()" class="contact-update-btn" style="display: inline-flex !important; visibility: visible !important; opacity: 1 !important; background: var(--gradient-gold) !important; color: #06080B !important; padding: 1rem 2rem !important; border-radius: 20px !important; border: none !important; font-weight: 700 !important; align-items: center !important; gap: 0.5rem !important; cursor: pointer !important; box-shadow: 0 4px 15px rgba(212, 175, 55, 0.35) !important; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important; width: 100% !important; max-width: 250px !important; justify-content: center !important; font-size: 1rem !important; position: relative !important; overflow: hidden !important;">
@@ -293,10 +285,7 @@
                             </button>
                         </div>
                     </div>
-                    <div style="margin-top: 0.75rem;">
-                        <label class="form-label" for="editProfileImage" style="font-size: 0.78rem;">Or Enter Image URL:</label>
-                        <input type="url" id="editProfileImage" name="profile_image" class="form-input" placeholder="https://..." oninput="handleProfileImageUrlInput(this.value)">
-                    </div>
+                    <input type="hidden" id="editProfileImage" name="profile_image">
                 </div>
 
                 <div class="form-actions">
@@ -396,13 +385,7 @@
                         </button>
                     </div>
 
-                    <div style="margin-bottom: 0.5rem;">
-                        <label class="form-label" for="propertyImageUrlInput" style="font-size: 0.78rem;">Or Add Image URL:</label>
-                        <div style="display: flex; gap: 0.5rem;">
-                            <input type="url" id="propertyImageUrlInput" placeholder="https://images.unsplash.com/..." class="form-input">
-                            <button type="button" class="btn btn-secondary" onclick="addImageUrlFromInput()" style="white-space: nowrap;">Add URL</button>
-                        </div>
-                    </div>
+
 
                     <div id="propertyImagesPreviewGrid" style="display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 0.75rem;">
                         <!-- Thumbnail preview cards dynamically appended here -->
@@ -413,7 +396,7 @@
                     <label class="form-label" style="color: #F3E5AB; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
                         <i class="fas fa-video"></i> Property Video Tour
                     </label>
-                    <p style="font-size: 0.8rem; color: #8E99A8; margin-bottom: 0.75rem;">Upload a video walkthrough (MP4, WEBM) or paste a video link</p>
+                    <p style="font-size: 0.8rem; color: #8E99A8; margin-bottom: 0.75rem;">Upload a video walkthrough (MP4, WEBM)</p>
                     
                     <div style="display: flex; gap: 0.5rem; margin-bottom: 0.75rem;">
                         <input type="file" id="propertyVideoFile" accept="video/*" class="form-input" style="padding: 0.5rem;">
@@ -422,10 +405,7 @@
                         </button>
                     </div>
 
-                    <div>
-                        <label class="form-label" for="propertyVideoUrl" style="font-size: 0.78rem;">Video URL:</label>
-                        <input type="text" id="propertyVideoUrl" name="video_url" class="form-input" placeholder="e.g. /uploads/... or https://youtube.com/...">
-                    </div>
+                    <input type="hidden" id="propertyVideoUrl" name="video_url">
 
                     <div id="propertyVideoPreview" style="margin-top: 0.75rem; display: none;">
                         <video id="videoPreviewElement" controls style="width: 100%; max-height: 200px; border-radius: 8px; border: 1px solid rgba(212, 175, 55, 0.3);"></video>
@@ -632,10 +612,7 @@
                     <label class="form-label" for="contactMobilePhone">Mobile Phone</label>
                     <input type="tel" id="contactMobilePhone" name="mobile_phone" class="form-input">
                 </div>
-                <div class="form-group">
-                    <label class="form-label" for="contactFaxNumber">Fax Number</label>
-                    <input type="tel" id="contactFaxNumber" name="fax_number" class="form-input">
-                </div>
+
                 <div class="form-group">
                     <label class="form-label" for="contactWebsite">Website</label>
                     <input type="url" id="contactWebsite" name="website" class="form-input" placeholder="https://example.com">

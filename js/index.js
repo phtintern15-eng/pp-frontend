@@ -1,4 +1,4 @@
-/**
+﻿/**
  * index.js - Dedicated JavaScript for Home Landing Page
  * Prime Properties Architectural Luxury Estates
  */
@@ -6,7 +6,7 @@
 function navigateToCountryProperties() {
   const sel = document.getElementById('homeCountrySelect');
   const country = sel ? sel.value : 'in';
-  window.location.href = '/property?country=' + encodeURIComponent(country);
+  window.location.href = '/properties.html?country=' + encodeURIComponent(country);
 }
 window.navigateToCountryProperties = navigateToCountryProperties;
 
