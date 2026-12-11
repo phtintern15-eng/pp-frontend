@@ -421,6 +421,33 @@ function getAuthManagerInstance() {
   return null;
 }
 
+async function registerUser(payload) {
+  const auth = getAuthManagerInstance();
+  if (auth) {
+    return await auth.register(payload);
+  }
+  // Fallback if auth.js is not loaded
+  try {
+    const response = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!response.ok) {
+      let errorMsg = `Registration failed (HTTP ${response.status})`;
+      try {
+        const data = await response.json();
+        errorMsg = data.detail || data.message || data.error || errorMsg;
+      } catch (e) {}
+      return { success: false, error: errorMsg };
+    }
+    const user = await response.json();
+    return { success: true, user };
+  } catch (error) {
+    return { success: false, error: error.message || 'Network error' };
+  }
+}
+
 // User auth state in header
 function setupAuthHeader() {
   const container = document.getElementById('navAuthContainer');
@@ -1521,24 +1548,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
       try {
         console.log('[Register Consultant] Submitting payload:', payload);
-        const auth = getAuthManagerInstance();
-        if (auth) {
-          const res = await auth.register(payload);
-          console.log('[Register Consultant] Response received:', res);
-          if (res.success) {
-            const successMsg = 'Consultant account registered! Please log in.';
-            if (typeof showToast === 'function') showToast(successMsg);
-            else alert(successMsg);
-            closeRegisterModal();
-            openLoginModal();
-          } else {
-            const errMsg = res.error || 'Registration failed';
-            console.error('[Register Consultant] Failed:', errMsg);
-            alert(errMsg);
-            if (typeof showToast === 'function') showToast(errMsg);
-          }
+        const res = await registerUser(payload);
+        console.log('[Register Consultant] Response received:', res);
+        if (res.success) {
+          const successMsg = 'Consultant account registered! Please log in.';
+          if (typeof showToast === 'function') showToast(successMsg);
+          else alert(successMsg);
+          closeRegisterModal();
+          openLoginModal();
         } else {
-          alert('Authentication service is not loaded.');
+          const errMsg = res.error || 'Registration failed';
+          console.error('[Register Consultant] Failed:', errMsg);
+          alert(errMsg);
+          if (typeof showToast === 'function') showToast(errMsg);
         }
       } catch (err) {
         console.error('[Register Consultant] Unexpected error:', err);
@@ -1599,24 +1621,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
       try {
         console.log('[Register] Submitting registration payload:', payload);
-        const auth = getAuthManagerInstance();
-        if (auth) {
-          const res = await auth.register(payload);
-          console.log('[Register] Response received:', res);
-          if (res.success) {
-            const successMsg = 'Account registered successfully! Please log in.';
-            if (typeof showToast === 'function') showToast(successMsg);
-            else alert(successMsg);
-            closeRegisterModal();
-            openLoginModal();
-          } else {
-            const errMsg = res.error || 'Registration failed';
-            console.error('[Register] Failed:', errMsg);
-            alert(errMsg);
-            if (typeof showToast === 'function') showToast(errMsg);
-          }
+        const res = await registerUser(payload);
+        console.log('[Register] Response received:', res);
+        if (res.success) {
+          const successMsg = 'Account registered successfully! Please log in.';
+          if (typeof showToast === 'function') showToast(successMsg);
+          else alert(successMsg);
+          closeRegisterModal();
+          openLoginModal();
         } else {
-          alert('Authentication service is not loaded.');
+          const errMsg = res.error || 'Registration failed';
+          console.error('[Register] Failed:', errMsg);
+          alert(errMsg);
+          if (typeof showToast === 'function') showToast(errMsg);
         }
       } catch (err) {
         console.error('[Register] Unexpected error:', err);
@@ -1675,24 +1692,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
       try {
         console.log('[Register Buyer] Submitting payload:', payload);
-        const auth = getAuthManagerInstance();
-        if (auth) {
-          const res = await auth.register(payload);
-          console.log('[Register Buyer] Response received:', res);
-          if (res.success) {
-            const successMsg = 'Buyer account registered successfully! Please log in.';
-            if (typeof showToast === 'function') showToast(successMsg);
-            else alert(successMsg);
-            closeRegisterModal();
-            openLoginModal();
-          } else {
-            const errMsg = res.error || 'Registration failed';
-            console.error('[Register Buyer] Failed:', errMsg);
-            alert(errMsg);
-            if (typeof showToast === 'function') showToast(errMsg);
-          }
+        const res = await registerUser(payload);
+        console.log('[Register Buyer] Response received:', res);
+        if (res.success) {
+          const successMsg = 'Buyer account registered successfully! Please log in.';
+          if (typeof showToast === 'function') showToast(successMsg);
+          else alert(successMsg);
+          closeRegisterModal();
+          openLoginModal();
         } else {
-          alert('Authentication service is not loaded.');
+          const errMsg = res.error || 'Registration failed';
+          console.error('[Register Buyer] Failed:', errMsg);
+          alert(errMsg);
+          if (typeof showToast === 'function') showToast(errMsg);
         }
       } catch (err) {
         console.error('[Register Buyer] Unexpected error:', err);
