@@ -1,4 +1,4 @@
-/**
+﻿/**
  * login.js — Dedicated Client-Side Controller for Login Page
  * Conforming strictly to Project Architecture Standard
  */
@@ -141,13 +141,13 @@ document.addEventListener("DOMContentLoaded", function () {
           const user = res.user;
           setTimeout(function () {
             if (user.user_type === "admin" || user.is_admin) {
-              window.location.href = "/admin-dashboard";
+              window.location.href = "/templates/admin_dashboard.html";
             } else if (user.user_type === "owner") {
-              window.location.href = "/owner-profile";
+              window.location.href = "/templates/owner_profile.html";
             } else if (user.user_type === "consultant") {
-              window.location.href = "/consultant-profile";
+              window.location.href = "/templates/consultant_profile.html";
             } else {
-              window.location.href = "/user-dashboard";
+              window.location.href = "/templates/user_dashboard.html";
             }
           }, 450);
         } else {
@@ -201,7 +201,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (authFooterNote) {
         authFooterNote.innerHTML = `Don't have an estate account? <a href="javascript:void(0)" onclick="switchAuthMode('register')" style="color: var(--login-gold-bright, #FFDF73) !important; font-weight: 700; text-decoration: underline;">Create an Account</a>`;
       }
-      history.replaceState(null, '', '/login');
+      history.replaceState(null, '', '/login.html');
     }
   };
 
@@ -293,13 +293,13 @@ document.addEventListener("DOMContentLoaded", function () {
           setTimeout(() => {
             const user = res.user;
             if (user.user_type === 'admin' || user.is_admin) {
-              window.location.href = '/admin-dashboard';
+              window.location.href = '/templates/admin_dashboard.html';
             } else if (user.user_type === 'owner') {
-              window.location.href = '/owner-profile';
+              window.location.href = '/templates/owner_profile.html';
             } else if (user.user_type === 'consultant') {
-              window.location.href = '/consultant-profile';
+              window.location.href = '/templates/consultant_profile.html';
             } else {
-              window.location.href = '/user-dashboard';
+              window.location.href = '/templates/user_dashboard.html';
             }
           }, 500);
         } else {

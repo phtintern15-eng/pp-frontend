@@ -1,4 +1,4 @@
-// Real-Time Device Auto-Detection
+﻿// Real-Time Device Auto-Detection
     (function detectDeviceMode() {
       function checkDevice() {
         const isMobileScreen = window.innerWidth <= 768;
@@ -397,13 +397,13 @@ function openLoginModal() {
                 closeLoginModal();
                 setTimeout(() => {
                   if (res.user.user_type === 'admin' || res.user.is_admin) {
-                    window.location.href = '/admin-dashboard';
+                    window.location.href = '/templates/admin_dashboard.html';
                   } else if (res.user.user_type === 'owner') {
-                    window.location.href = '/owner-profile';
+                    window.location.href = '/templates/owner_profile.html';
                   } else if (res.user.user_type === 'consultant') {
-                    window.location.href = '/consultant-profile';
+                    window.location.href = '/templates/consultant_profile.html';
                   } else {
-                    window.location.href = '/user-dashboard';
+                    window.location.href = '/templates/user_dashboard.html';
                   }
                 }, 400);
               } else {
