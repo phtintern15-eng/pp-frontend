@@ -1,4 +1,4 @@
-// Navigation utilities for Prime Property
+﻿// Navigation utilities for Prime Property
 
 
 
@@ -22,7 +22,7 @@ class NavigationManager {
 
 
 
-            property: '/property',
+            property: '/properties.html',
 
 
 
@@ -74,7 +74,7 @@ class NavigationManager {
 
 
 
-            properties: '/property',
+            properties: '/properties.html',
 
 
 
@@ -580,7 +580,7 @@ class NavigationManager {
 
 
 
-        this.navigateTo('/property');
+        this.navigateTo('/properties.html');
 
 
 
@@ -1286,7 +1286,7 @@ function initGlobalMobileNavigation() {
 
 
 
-            <a href="/property" class="mobile-action-btn">
+            <a href="/properties.html" class="mobile-action-btn">
 
 
 
