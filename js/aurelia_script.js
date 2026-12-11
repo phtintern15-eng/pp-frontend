@@ -1726,6 +1726,11 @@ function renderPropertyGrid(properties, container) {
   container.innerHTML = properties.map(p => {
     const isFav = favs.includes(p.id);
     const ownerName = p.owner_name || (p.owner ? (p.owner.name || p.owner.first_name) : '') || 'Admin Prime';
+    const rawInr = window.parseINRPrice ? window.parseINRPrice(p.price || p.priceDisplay) : 0;
+    const isRent = String(p.priceDisplay || '').toLowerCase().includes('/mo') || String(p.priceDisplay || '').toLowerCase().includes('/ mo');
+    const displayPrice = (rawInr > 0 && window.formatCurrencyAmount)
+      ? window.formatCurrencyAmount(rawInr) + (isRent ? ' / mo' : '')
+      : p.priceDisplay;
     return `
       <div class="property-card" onclick="openPropertyInquiryModal('${p.id}')">
         <img src="${p.image}" alt="${p.title}" class="property-card-bg" loading="lazy">
@@ -1733,7 +1738,7 @@ function renderPropertyGrid(properties, container) {
         <!-- Top Floating Pills -->
         <div class="property-top-pills">
           <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-            <div class="property-price-pill">${p.priceDisplay}</div>
+            <div class="property-price-pill" data-price-inr="${rawInr}" data-price-suffix="${isRent ? ' / mo' : ''}">${displayPrice}</div>
             <!-- Foreign Buyer Badge -->
             <span class="badge-foreign-eligible" style="background: rgba(36, 48, 35, 0.88); backdrop-filter: blur(8px); border: 1px solid rgba(52, 211, 153, 0.55); color: #34D399; font-size: 0.7rem; font-weight: 700; padding: 0.35rem 0.75rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.35rem;">
               <i class="fas fa-passport" style="font-size: 0.75rem;"></i> Foreign / NRI Eligible

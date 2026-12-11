@@ -28,8 +28,20 @@ function calculateYield() {
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      const calcSelect = document.getElementById('calcCurrency');
+      if (calcSelect && window.getCurrentCurrency) {
+        calcSelect.value = window.getCurrentCurrency();
+      }
       calculateYield();
       initFemaTableInteractions();
+    });
+
+    window.addEventListener('prime:currencyChanged', (e) => {
+      const calcSelect = document.getElementById('calcCurrency');
+      if (calcSelect && e.detail && e.detail.currency) {
+        calcSelect.value = e.detail.currency;
+        calculateYield();
+      }
     });
 
     // Modal Open & Close Functions

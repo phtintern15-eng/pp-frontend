@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    GLOBAL SUITE FOR INTERNATIONAL & FOREIGN BUYERS
    Multi-Language (EN, AR, FR, ES, DE, ZH), Real-Time Currency Conversion,
    Interactive ROI & Rental Yield Calculator, WhatsApp Concierge, Virtual Tours
@@ -144,6 +144,25 @@
   let currentCurrency = localStorage.getItem('prime_preferred_currency') || 'USD';
   let currentLanguage = localStorage.getItem('prime_preferred_language') || 'en';
 
+  window.EXCHANGE_RATES = EXCHANGE_RATES;
+  window.getCurrentCurrency = function () {
+    return currentCurrency;
+  };
+
+  // --- Parse INR Price String to Numeric INR ---
+  window.parseINRPrice = function (priceInput) {
+    if (typeof priceInput === 'number') return isNaN(priceInput) ? 0 : priceInput;
+    if (!priceInput) return 0;
+    const str = String(priceInput).trim();
+    const numMatch = str.replace(/,/g, '').match(/[\d.]+/);
+    if (!numMatch) return 0;
+    let val = parseFloat(numMatch[0]);
+    if (isNaN(val)) return 0;
+    if (/\bcr\b|crore/i.test(str)) val *= 10000000;
+    else if (/\blakh\b|\blac\b/i.test(str)) val *= 100000;
+    return val;
+  };
+
   // --- Format Currency ---
   window.formatCurrencyAmount = function (amountInINR, targetCurrency) {
     targetCurrency = targetCurrency || currentCurrency;
@@ -181,15 +200,24 @@
 
     const propertyCards = document.querySelectorAll('.property-card');
     propertyCards.forEach(card => {
-      const rawPrice = parseFloat(card.getAttribute('data-price') || '0');
-      if (rawPrice > 0) {
-        const priceTag = card.querySelector('.property-price-tag');
-        if (priceTag) {
-          const isRent = (card.getAttribute('data-category') || '').includes('for-rent') ||
-                         priceTag.innerText.toLowerCase().includes('/mo');
-          const formatted = window.formatCurrencyAmount(rawPrice, currentCurrency);
-          priceTag.innerText = formatted + (isRent ? ' / mo' : '');
+      const priceTag = card.querySelector('.property-price-tag');
+      let rawPrice = parseFloat(card.getAttribute('data-price-inr') || card.getAttribute('data-price') || '0');
+      if (!rawPrice && priceTag && !priceTag.hasAttribute('data-price-inr')) {
+        rawPrice = window.parseINRPrice(priceTag.innerText);
+        if (rawPrice > 0) {
+          card.setAttribute('data-price-inr', String(rawPrice));
+          if (priceTag.innerText.toLowerCase().includes('/mo') || priceTag.innerText.toLowerCase().includes('/ mo')) {
+            card.setAttribute('data-price-rent', 'true');
+          }
         }
+      }
+      if (rawPrice > 0 && priceTag) {
+        const isRent = card.getAttribute('data-price-rent') === 'true' ||
+                       (card.getAttribute('data-category') || '').includes('for-rent') ||
+                       priceTag.innerText.toLowerCase().includes('/mo') ||
+                       priceTag.innerText.toLowerCase().includes('/ mo');
+        const formatted = window.formatCurrencyAmount(rawPrice, currentCurrency);
+        priceTag.innerText = formatted + (isRent ? ' / mo' : '');
       }
 
       // Remove crowded badges if any
@@ -211,7 +239,24 @@
       }
     });
 
-    window.dispatchEvent(new CustomEvent('prime:currencyChanged', { detail: { currency: currentCurrency } }));
+    document.querySelectorAll('[data-price-inr]').forEach(el => {
+      const rawInr = parseFloat(el.getAttribute('data-price-inr') || '0');
+      if (!isNaN(rawInr) && rawInr >= 0) {
+        const prefix = el.getAttribute('data-price-prefix') || '';
+        const suffix = el.getAttribute('data-price-suffix') || '';
+        el.textContent = prefix + window.formatCurrencyAmount(rawInr, currentCurrency) + suffix;
+      }
+    });
+
+    const rateInfo = EXCHANGE_RATES[currentCurrency] || EXCHANGE_RATES.INR;
+    window.dispatchEvent(new CustomEvent('prime:currencyChanged', {
+      detail: {
+        currency: currentCurrency,
+        rate: rateInfo.rate,
+        symbol: rateInfo.symbol,
+        code: rateInfo.code
+      }
+    }));
   };
 
   // --- Change Language Function ---
