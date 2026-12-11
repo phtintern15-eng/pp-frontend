@@ -8,6 +8,9 @@ RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]
 
+# Proxy /api requests to backend server
+RewriteRule ^api/(.*)$ http://127.0.0.1:8000/api/$1 [P,L]
+
 # Clean-URL routes
 RewriteRule ^property/?$ properties.html [L,NC]
 RewriteRule ^properties/?$ properties.html [L,NC]
