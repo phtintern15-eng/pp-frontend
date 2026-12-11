@@ -1,4 +1,4 @@
-// Authentication utilities for Prime Property
+﻿// Authentication utilities for Prime Property
 class AuthManager {
     constructor() {
         this.apiBaseUrl = '/api';
@@ -300,7 +300,7 @@ if (!window.openLoginModal) {
             modal.classList.add('active');
             document.body.style.overflow = 'hidden';
         } else {
-            window.location.href = '/login';
+            window.location.href = '/login.html';
         }
     };
 }
@@ -322,7 +322,7 @@ if (!window.openRegisterModal) {
             modal.classList.add('active');
             document.body.style.overflow = 'hidden';
         } else {
-            window.location.href = '/login';
+            window.location.href = '/login.html';
         }
     };
 }
@@ -369,15 +369,15 @@ window.openSettings = function() {
 
 
 const ACCOUNT_PORTAL_PATHS = new Set([
-    '/admin-dashboard', '/admin_dashboard',
-    '/user-dashboard', '/user_dashboard',
-    '/owner-profile', '/owner_profile', '/owner-properties', '/owner-tenants',
-    '/consultant-profile', '/consultant_profile',
+    '/templates/admin_dashboard.html', '/admin_dashboard',
+    '/templates/user_dashboard.html', '/user_dashboard',
+    '/templates/owner_profile.html', '/owner_profile', '/owner-properties', '/owner-tenants',
+    '/templates/consultant_profile.html', '/consultant_profile',
     '/analytics', '/notifications', '/users', '/owners',
-    '/admin-properties', '/admin_properties', '/admin/properties',
+    '/templates/admin_properties.html', '/admin_properties', '/templates/admin_properties.html',
     '/revenue', '/invoices', '/reports', '/maintenance',
     '/settings', '/security', '/backup',
-    '/service-requests', '/service_requests'
+    '/templates/service_requests.html', '/service_requests'
 ]);
 
 function isAccountPortalPath(pathname = window.location.pathname) {
@@ -423,10 +423,10 @@ function enforceAccountExitLogout() {
 
 function getDashboardLink(user) {
     if (!user) return '/';
-    if (user.user_type === 'owner') return '/owner-profile';
-    if (user.user_type === 'consultant') return '/consultant-profile';
-    if (user.user_type === 'buyer' || !user.is_admin) return '/user-dashboard';
-    return '/admin-dashboard';
+    if (user.user_type === 'owner') return '/templates/owner_profile.html';
+    if (user.user_type === 'consultant') return '/templates/consultant_profile.html';
+    if (user.user_type === 'buyer' || !user.is_admin) return '/templates/user_dashboard.html';
+    return '/templates/admin_dashboard.html';
 }
 
 // ==============================================================================
@@ -567,7 +567,7 @@ function syncAuthUI() {
     });
 
     // 5. Initialize Show Password toggles for modals across public pages
-    const isDedicatedLoginPage = window.location.pathname === '/login' ||
+    const isDedicatedLoginPage = window.location.pathname === '/login.html' ||
                                  window.location.pathname === '/client-login' ||
                                  window.location.pathname === '/portal-login';
 

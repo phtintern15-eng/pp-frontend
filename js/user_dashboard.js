@@ -1,4 +1,4 @@
-// Check Authentication and sync User
+﻿// Check Authentication and sync User
         document.addEventListener('DOMContentLoaded', async () => {
             const auth = window.authManager;
             if (!auth || !auth.isAuthenticated()) {
@@ -121,5 +121,5 @@
         }
 
         function openConsultationModal() {
-            window.location.href = '/service';
+            window.location.href = '/service.html';
         }

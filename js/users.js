@@ -1,4 +1,4 @@
-// Check authentication on page load
+﻿// Check authentication on page load
         function initializeUsers() {
             const auth = window.authManager || authManager;
             if (!auth || !auth.isAuthenticated()) {
@@ -1218,8 +1218,8 @@
             const auth = window.authManager;
             const user = auth ? auth.getUser() : null;
             if (user) {
-                if (user.user_type === 'consultant') window.location.href = '/consultant-profile';
-                else if (user.user_type === 'owner') window.location.href = '/owner-profile';
+                if (user.user_type === 'consultant') window.location.href = '/templates/consultant_profile.html';
+                else if (user.user_type === 'owner') window.location.href = '/templates/owner_profile.html';
                 else window.location.href = '/settings';
             } else {
                 window.location.href = '/settings';

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Prime Properties - Architectural Real Estate Experience Controller
  * High-performance UI interactions, dynamic database fetching, filters, modals, and auth
  */
@@ -430,10 +430,10 @@ function setupAuthHeader() {
   const user = authManager.getUser();
 
   if (authManager.isAuthenticated() && user) {
-    let dashboardLink = '/admin-dashboard';
-    if (user.user_type === 'owner') dashboardLink = '/owner-profile';
-    else if (user.user_type === 'consultant') dashboardLink = '/consultant-profile';
-    else if (user.user_type === 'buyer' || !user.is_admin) dashboardLink = '/user-dashboard';
+    let dashboardLink = '/templates/admin_dashboard.html';
+    if (user.user_type === 'owner') dashboardLink = '/templates/owner_profile.html';
+    else if (user.user_type === 'consultant') dashboardLink = '/templates/consultant_profile.html';
+    else if (user.user_type === 'buyer' || !user.is_admin) dashboardLink = '/templates/user_dashboard.html';
 
     container.innerHTML = `
       <a href="${dashboardLink}" class="nav-link" style="font-weight: 700; color: #D4AF37; display: inline-flex; align-items: center; gap: 0.45rem;">
@@ -791,7 +791,7 @@ function openPropertyModal(id) {
           <i class="${savedPropertyIds.includes(Number(prop.id)) ? 'fas' : 'far'} fa-heart"></i>
         </button>
         <span class="badge-status badge-featured" style="padding: 0.5rem 1.15rem; font-size: 0.85rem;">${prop.status}</span>
-        <a href="/foreign-investors" target="_blank" style="text-decoration: none; padding: 0.5rem 1rem; font-size: 0.82rem; font-weight: 700; color: #34D399; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 6px; display: inline-flex; align-items: center; gap: 0.4rem;" title="Foreign Buyer & NRI Acquisition Guide">
+        <a href="/foreign_investors.html" target="_blank" style="text-decoration: none; padding: 0.5rem 1rem; font-size: 0.82rem; font-weight: 700; color: #34D399; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 6px; display: inline-flex; align-items: center; gap: 0.4rem;" title="Foreign Buyer & NRI Acquisition Guide">
           <i class="fas fa-passport"></i> Foreign / NRI Guide
         </a>
       </div>
@@ -1426,13 +1426,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
             setTimeout(() => {
               if (res.user.user_type === 'admin' || res.user.is_admin) {
-                window.location.href = '/admin-dashboard';
+                window.location.href = '/templates/admin_dashboard.html';
               } else if (res.user.user_type === 'owner') {
-                window.location.href = '/owner-profile';
+                window.location.href = '/templates/owner_profile.html';
               } else if (res.user.user_type === 'consultant') {
-                window.location.href = '/consultant-profile';
+                window.location.href = '/templates/consultant_profile.html';
               } else {
-                window.location.href = '/user-dashboard';
+                window.location.href = '/templates/user_dashboard.html';
               }
             }, 600);
           } else {

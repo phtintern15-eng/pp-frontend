@@ -546,7 +546,7 @@ How may I assist your portfolio today?`;
         if (typeof window.openVirtualTourModal === 'function') {
           window.openVirtualTourModal(title);
         } else {
-          window.location.href = '/foreign-investors';
+          window.location.href = '/foreign_investors.html';
         }
         return;
       }
@@ -602,7 +602,7 @@ How may I assist your portfolio today?`;
 
     // Seed Initial Welcome Message
     appendMessage('bot', INITIAL_MESSAGE, [
-      { label: "🏛️ Check SR Value", action: "navigate", url: "/investment-dashboard#sr-valuation-tool" },
+      { label: "🏛️ Check SR Value", action: "navigate", url: "/templates/investment_dashboard.html#sr-valuation-tool" },
       { label: "🏰 Explore Estates", action: "navigate", url: "/properties.html" },
       { label: "🎥 360° VR Tour", action: "launch_tour", title: "Bel-Air Architectural Trophy Estate" }
     ]);
@@ -760,7 +760,7 @@ How may I assist your portfolio today?`;
       console.error('Chatbot error:', err);
       appendMessage('bot', "Connection temporarily offline. Please reach our global client desk or explore our listings directly.", [
         { label: "🏰 View All Properties", action: "navigate", url: "/properties.html" },
-        { label: "🏛️ SR Guidance Tool", action: "navigate", url: "/investment-dashboard#sr-valuation-tool" }
+        { label: "🏛️ SR Guidance Tool", action: "navigate", url: "/templates/investment_dashboard.html#sr-valuation-tool" }
       ]);
     } finally {
       isSending = false;

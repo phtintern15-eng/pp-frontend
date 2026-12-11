@@ -201,7 +201,7 @@
       if (footer && !footer.querySelector('.btn-foreign-action')) {
         const foreignBtn = document.createElement('a');
         foreignBtn.className = 'btn-card-action btn-foreign-action';
-        foreignBtn.href = '/foreign-investors';
+        foreignBtn.href = '/foreign_investors.html';
         foreignBtn.title = 'View Foreign / NRI Buyer Guide & Eligibility';
         foreignBtn.innerHTML = '<i class="fas fa-globe-americas" style="color: #34D399;"></i> <span>NRI / Foreign</span>';
         foreignBtn.style.cssText = 'width: 100%; box-sizing: border-box; padding: 0.75rem 1rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border: 1px solid rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.08); color: #34D399; font-size: 0.85rem; border-radius: 10px; font-weight: 600; transition: all 0.25s ease; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px;';
@@ -243,10 +243,10 @@
       const href = a.getAttribute('href') || '';
       if (href === '/' || href.endsWith('/')) a.innerText = dict.navHome;
       else if (href.includes('/properties.html')) a.innerText = dict.navProperties;
-      else if (href.includes('/foreign-investors')) a.innerHTML = `<i class="fas fa-passport" style="font-size:0.85rem;"></i> ` + dict.navForeign;
-      else if (href.includes('/about')) a.innerText = dict.navAbout;
-      else if (href.includes('/service')) a.innerText = dict.navServices;
-      else if (href.includes('/pricing')) a.innerText = dict.navPricing;
+      else if (href.includes('/foreign_investors.html')) a.innerHTML = `<i class="fas fa-passport" style="font-size:0.85rem;"></i> ` + dict.navForeign;
+      else if (href.includes('/about.html')) a.innerText = dict.navAbout;
+      else if (href.includes('/service.html')) a.innerText = dict.navServices;
+      else if (href.includes('/pricing.html')) a.innerText = dict.navPricing;
       else if (href.includes('#contact')) a.innerText = dict.navContact;
     });
 
@@ -1068,7 +1068,7 @@
           <button onclick="openWhatsAppConcierge()" style="background:#25D366; color:#0B1914; border:none; border-radius:8px; padding:0.65rem 1rem; font-weight:700; font-size:0.85rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:0.5rem; transition:transform 0.2s;">
             <i class="fab fa-whatsapp" style="font-size:1.1rem;"></i> Chat on WhatsApp
           </button>
-          <a href="/foreign-investors" style="text-align:center; color:#FFDF73; font-size:0.8rem; text-decoration:underline; padding-top:4px;">
+          <a href="/foreign_investors.html" style="text-align:center; color:#FFDF73; font-size:0.8rem; text-decoration:underline; padding-top:4px;">
             <i class="fas fa-book-open"></i> Foreign Buyer FAQ &amp; Legal Matrix &rarr;
           </a>
         </div>
@@ -1133,10 +1133,10 @@
     // Add "Foreign Buyers" link to main navigation
     const navUlList = document.querySelectorAll('.nav-links');
     navUlList.forEach(ul => {
-      if (!ul.querySelector('a[href="/foreign-investors"]')) {
+      if (!ul.querySelector('a[href="/foreign_investors.html"]')) {
         const li = document.createElement('li');
         li.innerHTML = `
-          <a href="/foreign-investors" class="nav-link" style="color: #FFDF73; font-weight: 700; display:inline-flex; align-items:center; gap:0.4rem;">
+          <a href="/foreign_investors.html" class="nav-link" style="color: #FFDF73; font-weight: 700; display:inline-flex; align-items:center; gap:0.4rem;">
             <i class="fas fa-passport" style="font-size:0.85rem;"></i> Foreign Buyers
           </a>
         `;

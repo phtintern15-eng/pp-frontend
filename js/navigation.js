@@ -18,7 +18,7 @@ class NavigationManager {
 
 
 
-            about: '/about',
+            about: '/about.html',
 
 
 
@@ -26,35 +26,35 @@ class NavigationManager {
 
 
 
-            service: '/service',
+            service: '/service.html',
 
 
 
-            'service-requests': '/service-requests',
+            'service-requests': '/templates/service_requests.html',
 
 
 
-            pricing: '/pricing',
+            pricing: '/pricing.html',
 
 
 
-            ownerProfile: '/owner-profile',
+            ownerProfile: '/templates/owner_profile.html',
 
 
 
-            consultantProfile: '/consultant-profile',
+            consultantProfile: '/templates/consultant_profile.html',
 
 
 
-            adminDashboard: '/admin-dashboard',
-            'admin-dashboard': '/admin-dashboard',
-            'admin_dashboard': '/admin-dashboard',
-            'admin-properties': '/admin-properties',
-            adminProperties: '/admin-properties',
+            adminDashboard: '/templates/admin_dashboard.html',
+            'admin-dashboard': '/templates/admin_dashboard.html',
+            'admin_dashboard': '/templates/admin_dashboard.html',
+            'admin-properties': '/templates/admin_properties.html',
+            adminProperties: '/templates/admin_properties.html',
 
 
 
-            userDashboard: '/user-dashboard',
+            userDashboard: '/templates/user_dashboard.html',
 
 
 
@@ -564,7 +564,7 @@ class NavigationManager {
 
 
 
-        this.navigateTo('/about');
+        this.navigateTo('/about.html');
 
 
 
@@ -596,7 +596,7 @@ class NavigationManager {
 
 
 
-        this.navigateTo('/service');
+        this.navigateTo('/service.html');
 
 
 
@@ -612,7 +612,7 @@ class NavigationManager {
 
 
 
-        this.navigateTo('/pricing');
+        this.navigateTo('/pricing.html');
 
 
 
@@ -648,7 +648,7 @@ class NavigationManager {
 
 
 
-                        this.navigateTo('/admin-dashboard');
+                        this.navigateTo('/templates/admin_dashboard.html');
 
 
 
@@ -660,7 +660,7 @@ class NavigationManager {
 
 
 
-                        this.navigateTo('/owner-profile');
+                        this.navigateTo('/templates/owner_profile.html');
 
 
 
@@ -672,7 +672,7 @@ class NavigationManager {
 
 
 
-                        this.navigateTo('/consultant-profile');
+                        this.navigateTo('/templates/consultant_profile.html');
 
 
 
@@ -684,7 +684,7 @@ class NavigationManager {
 
 
 
-                        this.navigateTo('/user-dashboard');
+                        this.navigateTo('/templates/user_dashboard.html');
 
 
 
@@ -1114,7 +1114,7 @@ function initGlobalMobileNavigation() {
 
 
 
-                <button type="button" onclick="if(window.openLoginModal){openLoginModal();}else{window.location.href='/login';}" class="btn-drawer-login">
+                <button type="button" onclick="if(window.openLoginModal){openLoginModal();}else{window.location.href='/login.html';}" class="btn-drawer-login">
 
 
 
@@ -1126,7 +1126,7 @@ function initGlobalMobileNavigation() {
 
 
 
-                <button type="button" onclick="if(window.openRegisterModal){openRegisterModal();}else{window.location.href='/login#register';}" class="btn-drawer-register">
+                <button type="button" onclick="if(window.openRegisterModal){openRegisterModal();}else{window.location.href='/login.html#register';}" class="btn-drawer-register">
 
 
 

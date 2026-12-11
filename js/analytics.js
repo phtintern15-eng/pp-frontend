@@ -1,4 +1,4 @@
-// Check authentication on page load
+﻿// Check authentication on page load
         function initializeAnalytics() {
             if (!authManager.isAuthenticated()) {
                 window.location.href = '/';
@@ -896,8 +896,8 @@
             }
             const user = authManager ? authManager.getUser() : null;
             if (user) {
-                if (user.user_type === 'consultant') window.location.href = '/consultant-profile';
-                else if (user.user_type === 'owner') window.location.href = '/owner-profile';
+                if (user.user_type === 'consultant') window.location.href = '/templates/consultant_profile.html';
+                else if (user.user_type === 'owner') window.location.href = '/templates/owner_profile.html';
                 else window.location.href = '/settings';
             } else {
                 window.location.href = '/settings';

@@ -1,4 +1,4 @@
-// Admin Properties Management Controller
+﻿// Admin Properties Management Controller
 let allAdminProperties = [];
 let filteredAdminProperties = [];
 let currentFilter = 'all';
@@ -7,7 +7,7 @@ let allOwnersList = [];
 
 function initializePropertiesPage() {
     if (typeof authManager !== 'undefined' && !authManager.isAuthenticated()) {
-        window.location.href = '/login';
+        window.location.href = '/login.html';
         return;
     }
     
