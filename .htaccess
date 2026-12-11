@@ -6,9 +6,39 @@ PassengerAppLogFile "/home/toolz/logs/passenger.log"
 <IfModule mod_rewrite.c>
 Options +SymLinksIfOwnerMatch
 RewriteEngine On
+<<<<<<< HEAD
 RewriteOptions AllowNoSlash
 RewriteCond %{DOCUMENT_ROOT} "^(?:/home(?:/toolz(?:/(?:public_html|private_html))?)?)?/?$"
 RewriteRule ^ - [F]
+=======
+
+# Serve existing files and directories directly
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Proxy /api requests to backend server
+RewriteRule ^api/(.*)$ http://127.0.0.1:8000/api/$1 [P,L]
+
+# Clean-URL routes
+RewriteRule ^property/?$ properties.html [L,NC]
+RewriteRule ^properties/?$ properties.html [L,NC]
+RewriteRule ^about/?$ about.html [L,NC]
+RewriteRule ^pricing/?$ pricing.html [L,NC]
+RewriteRule ^service/?$ service.html [L,NC]
+RewriteRule ^login/?$ login.html [L,NC]
+RewriteRule ^register/?$ register.html [L,NC]
+RewriteRule ^foreign-investors/?$ foreign_investors.html [L,NC]
+RewriteRule ^foreign-buyers/?$ foreign_investors.html [L,NC]
+RewriteRule ^service-requests/?$ templates/service_requests.html [L,NC]
+RewriteRule ^investment-dashboard/?$ templates/investment_dashboard.html [L,NC]
+RewriteRule ^owner-profile/?$ templates/owner_profile.html [L,NC]
+RewriteRule ^consultant-profile/?$ templates/consultant_profile.html [L,NC]
+RewriteRule ^admin-dashboard/?$ templates/admin_dashboard.html [L,NC]
+RewriteRule ^user-dashboard/?$ templates/user_dashboard.html [L,NC]
+RewriteRule ^admin-properties/?$ templates/admin_properties.html [L,NC]
+RewriteRule ^admin/properties/?$ templates/admin_properties.html [L,NC]
+>>>>>>> f5d679e6261a94a6d2d2749bcd6797925a983567
 </IfModule>
 <IfModule LiteSpeed>
 SetEnvIf Request_URI ^ CL_SELECTOR_DIR_RULES
