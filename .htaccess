@@ -1,7 +1,8 @@
-# DirectoryIndex index.html
+DirectoryIndex index.html
 
 <IfModule mod_rewrite.c>
 RewriteEngine On
+RewriteBase /
 
 # Serve existing files and directories directly
 RewriteCond %{REQUEST_FILENAME} -f [OR]
