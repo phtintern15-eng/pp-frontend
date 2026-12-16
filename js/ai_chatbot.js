@@ -517,6 +517,56 @@ How may I assist your portfolio today?`;
         0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
         40% { opacity: 1; transform: scale(1.1); }
       }
+
+      @media (max-width: 768px) {
+        #primeAiChatbotWidget {
+          bottom: 16px;
+          right: 14px;
+        }
+        body:has(.mobile-action-bar) #primeAiChatbotWidget {
+          bottom: 72px;
+          right: 12px;
+        }
+        .chatbot-fab {
+          width: 46px;
+          height: 46px;
+        }
+        .chatbot-fab i {
+          font-size: 1.2rem !important;
+        }
+        .chatbot-window {
+          left: 10px;
+          right: 10px;
+          bottom: 126px;
+          width: auto;
+          max-width: none;
+          height: 460px;
+          max-height: calc(100vh - 145px);
+          border-radius: 18px;
+        }
+        .chatbot-header {
+          padding: 0.8rem 1rem;
+        }
+        .chatbot-input {
+          font-size: 16px !important;
+          min-width: 0;
+        }
+      }
+
+      @media (max-width: 380px) {
+        .chatbot-window {
+          left: 8px;
+          right: 8px;
+          bottom: 132px;
+          height: 440px;
+          max-height: calc(100vh - 148px);
+        }
+        .chatbot-avatar {
+          width: 34px;
+          height: 34px;
+          font-size: 1rem;
+        }
+      }
     `;
     document.head.appendChild(style);
 
