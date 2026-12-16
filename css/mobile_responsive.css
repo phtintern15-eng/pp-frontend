@@ -6852,16 +6852,84 @@ html, body {
 }
 
 /* Prevent badge/title collision inside property cards at all widths */
-.property-card {
-  min-height: 430px !important;
+.property-bento-grid .property-card,
+.properties-grid .property-card,
+.featured-grid .property-card {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  min-height: 460px !important;
+  height: auto !important;
 }
 
-.property-top-pills {
+.property-card .property-top-pills {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  z-index: 3 !important;
+  padding: 1rem 1rem 0.5rem !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: flex-start !important;
+  flex-wrap: wrap !important;
+  gap: 0.45rem !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.property-card .property-top-pills > div:first-child {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
   gap: 0.35rem !important;
+  flex: 1 1 120px !important;
+  min-width: 0 !important;
 }
 
-.property-overlay {
-  padding-top: 3rem !important;
+.property-card .property-top-pills > div:last-child {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.35rem !important;
+  flex-wrap: nowrap !important;
+  flex-shrink: 0 !important;
+  margin-left: auto !important;
+}
+
+.property-card .property-price-pill {
+  white-space: nowrap !important;
+  font-size: 0.74rem !important;
+  padding: 0.34rem 0.72rem !important;
+  line-height: 1.2 !important;
+}
+
+.property-card .badge-foreign-eligible {
+  white-space: nowrap !important;
+  font-size: 0.68rem !important;
+  padding: 0.3rem 0.65rem !important;
+  line-height: 1.2 !important;
+  max-width: 100% !important;
+}
+
+.property-card .property-category-tag {
+  white-space: nowrap !important;
+  font-size: 0.66rem !important;
+  padding: 0.32rem 0.65rem !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0.5px !important;
+}
+
+.property-card .btn-favorite-toggle {
+  width: 32px !important;
+  height: 32px !important;
+  flex-shrink: 0 !important;
+}
+
+.property-card .property-overlay {
+  position: relative !important;
+  margin-top: auto !important;
+  padding: 3.5rem 1.35rem 1.35rem !important;
+  z-index: 2 !important;
 }
 
 /* Laptop / Standard Desktop Nav Breathing Room (1181px - 1480px) */
