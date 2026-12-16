@@ -1,5 +1,6 @@
 let trendsCountdownTimer = null;
-let secondsToNextUpdate = 3600;
+let trendsCountdownTargetMs = 0;
+let isLoadingMarketTrends = false;
 
 function formatSentimentBadge(sentiment) {
   const s = (sentiment || '').toLowerCase();
@@ -18,24 +19,77 @@ function formatSentimentBadge(sentiment) {
   return `<span style="background: #F3E8FF; color: #6B21A8; border: 1.5px solid rgba(147, 51, 234, 0.35); padding: 0.25rem 0.75rem; border-radius: 99px; font-weight: 700; font-size: 0.8rem;">${sentiment}</span>`;
 }
 
+function getSecondsUntilNextHour() {
+  const now = new Date();
+  const elapsed = now.getMinutes() * 60 + now.getSeconds();
+  return Math.max(1, 3600 - elapsed);
+}
+
+function showMarketTrendsStatus(message, isError = false) {
+  const statusEl = document.getElementById('marketTrendsStatus');
+  if (!statusEl) return;
+  if (!message) {
+    statusEl.style.display = 'none';
+    statusEl.textContent = '';
+    return;
+  }
+  statusEl.style.display = 'block';
+  if (isError) {
+    statusEl.style.background = '#FEF2F2';
+    statusEl.style.border = '1px solid #FECACA';
+    statusEl.style.color = '#991B1B';
+  } else {
+    statusEl.style.background = '#ECFDF5';
+    statusEl.style.border = '1px solid #A7F3D0';
+    statusEl.style.color = '#065F46';
+  }
+  statusEl.textContent = message;
+}
+
+function setRefreshButtonLoading(loading) {
+  const btn = document.getElementById('btnRefreshTrends');
+  const icon = document.getElementById('refreshTrendsIcon');
+  const label = document.getElementById('refreshTrendsLabel');
+  if (btn) {
+    btn.disabled = loading;
+    btn.style.opacity = loading ? '0.75' : '1';
+    btn.style.cursor = loading ? 'wait' : 'pointer';
+  }
+  if (icon) {
+    icon.classList.toggle('fa-spin', loading);
+  }
+  if (label) {
+    label.textContent = loading ? 'Refreshing...' : 'Refresh Trends';
+  }
+}
+
 function startTrendsCountdown(initialSeconds) {
-  if (trendsCountdownTimer) clearInterval(trendsCountdownTimer);
-  secondsToNextUpdate = initialSeconds && initialSeconds > 0 ? initialSeconds : 3600;
+  if (trendsCountdownTimer) {
+    clearInterval(trendsCountdownTimer);
+    trendsCountdownTimer = null;
+  }
+  const parsed = Number(initialSeconds);
+  const validSeconds = Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : getSecondsUntilNextHour();
+  trendsCountdownTargetMs = Date.now() + validSeconds * 1000;
 
   function updateDisplay() {
     const countdownEl = document.getElementById('trendCountdown');
     if (!countdownEl) return;
-    
-    if (secondsToNextUpdate <= 0) {
-      countdownEl.textContent = 'Updating live metrics...';
+
+    const remaining = Math.max(0, Math.ceil((trendsCountdownTargetMs - Date.now()) / 1000));
+    if (remaining <= 0) {
+      countdownEl.textContent = 'Updating benchmark...';
+      if (trendsCountdownTimer) {
+        clearInterval(trendsCountdownTimer);
+        trendsCountdownTimer = null;
+      }
       loadMarketTrends(false);
       return;
     }
-    
-    const minutes = Math.floor(secondsToNextUpdate / 60);
-    const secs = secondsToNextUpdate % 60;
+
+    const minutes = Math.floor(remaining / 60);
+    const secs = remaining % 60;
     countdownEl.textContent = `${minutes}m ${secs < 10 ? '0' : ''}${secs}s`;
-    secondsToNextUpdate--;
   }
 
   updateDisplay();
@@ -43,66 +97,82 @@ function startTrendsCountdown(initialSeconds) {
 }
 
 async function loadMarketTrends(isManual = false) {
-  const icon = document.getElementById('refreshTrendsIcon');
-  if (icon) icon.classList.add('fa-spin');
+  if (isLoadingMarketTrends) return;
+  isLoadingMarketTrends = true;
+  setRefreshButtonLoading(true);
+  if (isManual) showMarketTrendsStatus('');
 
   try {
-    const res = await fetch('/api/market-trends');
+    const query = isManual ? `refresh=1&_t=${Date.now()}` : `_t=${Date.now()}`;
+    const res = await fetch(`/api/market-trends?${query}`, {
+      cache: 'no-store',
+      headers: { 'Accept': 'application/json' }
+    });
     const ctype = res.headers.get('content-type') || '';
     if (!res.ok || !ctype.includes('application/json')) {
-      throw new Error(`Market trends API unavailable (HTTP ${res.status})`);
+      throw new Error(`Unable to fetch benchmark data (HTTP ${res.status})`);
     }
     const data = await res.json();
-    if (data && data.global_hubs) {
-      const tbody = document.getElementById('marketTrendsBody');
-      if (tbody) {
-        tbody.innerHTML = data.global_hubs.map(hub => {
-          const isPositive = hub.yoy_positive !== false && !hub.yoy_appreciation.includes('-');
-          const yoyColor = isPositive ? '#065F46' : '#B91C1C';
-          const yoyIcon = isPositive ? 'fa-arrow-up' : 'fa-arrow-down';
-          const iconColor = isPositive ? '#059669' : '#DC2626';
+    if (!data || !Array.isArray(data.global_hubs)) {
+      throw new Error('Invalid market trends response format.');
+    }
 
-          return `
-            <tr>
-              <td><strong style="color: #243023; font-size: 1.05rem;">${hub.city}</strong><br><small style="color: #64748B; font-size: 0.82rem; font-weight: 500;">${hub.corridors}</small></td>
-              <td><strong style="color: #1A241A; font-family: monospace; font-size: 1rem; font-weight: 700;">${hub.avg_price_sqft}</strong></td>
-              <td><span style="color: ${yoyColor}; font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem;"><i class="fas ${yoyIcon}" style="color: ${iconColor};"></i> ${hub.yoy_appreciation}</span></td>
-              <td><strong style="color: #9C6C38; font-size: 1.05rem; font-weight: 800;">${hub.rental_yield}</strong></td>
-              <td><span style="color: #1E40AF; font-weight: 600; font-size: 0.92rem;">${hub.liquidity_velocity}</span></td>
-              <td>${formatSentimentBadge(hub.sentiment)}</td>
-            </tr>
-          `;
-        }).join('');
-      }
+    const tbody = document.getElementById('marketTrendsBody');
+    if (tbody) {
+      tbody.innerHTML = data.global_hubs.map(hub => {
+        const isPositive = hub.yoy_positive !== false && !String(hub.yoy_appreciation || '').includes('-');
+        const yoyColor = isPositive ? '#065F46' : '#B91C1C';
+        const yoyIcon = isPositive ? 'fa-arrow-up' : 'fa-arrow-down';
+        const iconColor = isPositive ? '#059669' : '#DC2626';
 
-      // Update timestamp indicators
-      const curHourEl = document.getElementById('trendCurrentHour');
-      if (curHourEl && data.last_updated) {
-        curHourEl.textContent = `${data.last_updated}`;
-      }
+        return `
+          <tr>
+            <td><strong style="color: #243023; font-size: 1.05rem;">${hub.city}</strong><br><small style="color: #64748B; font-size: 0.82rem; font-weight: 500;">${hub.corridors}</small></td>
+            <td><strong style="color: #1A241A; font-family: monospace; font-size: 1rem; font-weight: 700;">${hub.avg_price_sqft}</strong></td>
+            <td><span style="color: ${yoyColor}; font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem;"><i class="fas ${yoyIcon}" style="color: ${iconColor};"></i> ${hub.yoy_appreciation}</span></td>
+            <td><strong style="color: #9C6C38; font-size: 1.05rem; font-weight: 800;">${hub.rental_yield}</strong></td>
+            <td><span style="color: #1E40AF; font-weight: 600; font-size: 0.92rem;">${hub.liquidity_velocity}</span></td>
+            <td>${formatSentimentBadge(hub.sentiment)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
 
-      const lastUpdatedText = document.getElementById('trendLastUpdatedText');
-      if (lastUpdatedText && data.next_update_time) {
-        lastUpdatedText.textContent = `Hourly Cycle: ${data.last_updated} → Next at ${data.next_update_time}`;
-      }
+    const curHourEl = document.getElementById('trendCurrentHour');
+    if (curHourEl && data.last_updated) {
+      curHourEl.textContent = data.is_sample_data ? `${data.last_updated} (Sample Benchmark)` : data.last_updated;
+    }
 
-      // Reset hourly countdown timer
-      if (data.next_update_in_seconds) {
-        startTrendsCountdown(data.next_update_in_seconds);
-      } else {
-        startTrendsCountdown(3600);
-      }
+    const lastUpdatedText = document.getElementById('trendLastUpdatedText');
+    if (lastUpdatedText && data.next_update_time) {
+      const sourceLabel = data.data_source || 'Simulated Benchmark Model';
+      lastUpdatedText.textContent = `${sourceLabel} • Updated ${data.last_updated} → Next hourly cycle at ${data.next_update_time}`;
+    }
 
-      if (isManual && typeof showToast === 'function') {
-        showToast(`Market trends updated for current hour (${data.last_updated})`);
+    startTrendsCountdown(data.next_update_in_seconds);
+
+    if (isManual) {
+      showMarketTrendsStatus(`Refreshed simulated benchmark metrics at ${data.last_updated}.`, false);
+      if (typeof showToast === 'function') {
+        showToast(`Benchmark refreshed (${data.last_updated})`);
       }
+    } else {
+      showMarketTrendsStatus('');
     }
   } catch (err) {
     console.error('Failed to load market trends:', err);
-  } finally {
-    if (icon) {
-      setTimeout(() => icon.classList.remove('fa-spin'), 400);
+    // Never leave countdown stuck on "calculating..."
+    if (!trendsCountdownTimer) {
+      startTrendsCountdown(getSecondsUntilNextHour());
     }
+    const errMsg = `Failed to refresh market trends: ${err.message}. Showing baseline fallback values.`;
+    showMarketTrendsStatus(errMsg, true);
+    if (isManual && typeof showToast === 'function') {
+      showToast(errMsg);
+    }
+  } finally {
+    isLoadingMarketTrends = false;
+    setTimeout(() => setRefreshButtonLoading(false), 250);
   }
 }
 
@@ -287,9 +357,14 @@ async function loadMarketTrends(isManual = false) {
 
     document.addEventListener('DOMContentLoaded', () => {
       onSRStateChange();
+      startTrendsCountdown(getSecondsUntilNextHour());
+      const refreshBtn = document.getElementById('btnRefreshTrends');
+      if (refreshBtn && !refreshBtn.dataset.bound) {
+        refreshBtn.dataset.bound = 'true';
+        refreshBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          loadMarketTrends(true);
+        });
+      }
       loadMarketTrends(false);
-      // Ensure backup hourly polling interval (every 1 hour = 3600000ms)
-      setInterval(() => {
-        loadMarketTrends(false);
-      }, 3600000);
     });
