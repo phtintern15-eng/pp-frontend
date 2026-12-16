@@ -48,6 +48,10 @@ async function loadMarketTrends(isManual = false) {
 
   try {
     const res = await fetch('/api/market-trends');
+    const ctype = res.headers.get('content-type') || '';
+    if (!res.ok || !ctype.includes('application/json')) {
+      throw new Error(`Market trends API unavailable (HTTP ${res.status})`);
+    }
     const data = await res.json();
     if (data && data.global_hubs) {
       const tbody = document.getElementById('marketTrendsBody');
