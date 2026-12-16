@@ -1813,6 +1813,11 @@ function openPropertyInquiryModal(propId) {
     }
     if (hiddenInput) hiddenInput.value = `${prop.title} (Owner: ${ownerName})`;
     
+    if (modal._closeTimer) {
+      clearTimeout(modal._closeTimer);
+      modal._closeTimer = null;
+    }
+    modal.classList.remove('closing');
     modal.classList.add('open');
     document.body.style.overflow = 'hidden';
   }
@@ -1820,9 +1825,13 @@ function openPropertyInquiryModal(propId) {
 
 function closePropertyInquiryModal() {
   const modal = document.getElementById('inquiryModal');
-  if (modal) {
-    modal.classList.remove('open');
-    document.body.style.overflow = '';
+  if (modal && modal.classList.contains('open') && !modal.classList.contains('closing')) {
+    modal.classList.add('closing');
+    modal._closeTimer = setTimeout(() => {
+      modal.classList.remove('open', 'closing');
+      document.body.style.overflow = '';
+      modal._closeTimer = null;
+    }, 540);
   }
 }
 
