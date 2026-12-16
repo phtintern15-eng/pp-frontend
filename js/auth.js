@@ -1,4 +1,4 @@
-﻿// Authentication utilities for Prime Property
+// Authentication utilities for Prime Property
 class AuthManager {
     constructor() {
         this.apiBaseUrl = '/api';
@@ -72,6 +72,7 @@ class AuthManager {
         try {
             const response = await fetch(`${this.apiBaseUrl}/auth/login`, {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: {
                     'Content-Type': 'application/json',
                 },
@@ -86,23 +87,28 @@ class AuthManager {
             }
 
             const data = await response.json();
-            
-            // Get user info
-            const userResponse = await fetch(`${this.apiBaseUrl}/users/me`, {
-                headers: {
-                    'Authorization': `Bearer ${data.access_token}`
-                }
-            });
+            let user = data.user || null;
 
-            if (!userResponse.ok) {
-                throw new Error(await this._parseErrorMessage(userResponse, 'Failed to get user information'));
+            // Fetch full user profile when available; fall back to login user payload if header/cookie stripped
+            try {
+                const userResponse = await fetch(`${this.apiBaseUrl}/users/me`, {
+                    credentials: 'same-origin',
+                    headers: {
+                        'Authorization': `Bearer ${data.access_token}`
+                    }
+                });
+                if (userResponse.ok) {
+                    user = await userResponse.json();
+                } else if (!user) {
+                    throw new Error(await this._parseErrorMessage(userResponse, 'Failed to get user information'));
+                }
+            } catch (profileErr) {
+                if (!user) throw profileErr;
             }
 
-            const user = await userResponse.json();
-            
             // Store auth data
             this.setAuthData(data.access_token, user);
-            
+
             return { success: true, user, token: data.access_token };
         } catch (error) {
             console.error('Login error:', error);
@@ -369,15 +375,23 @@ window.openSettings = function() {
 
 
 const ACCOUNT_PORTAL_PATHS = new Set([
-    '/templates/admin_dashboard.html', '/admin_dashboard',
-    '/templates/user_dashboard.html', '/user_dashboard',
-    '/templates/owner_profile.html', '/owner_profile', '/owner-properties', '/owner-tenants',
-    '/templates/consultant_profile.html', '/consultant_profile',
-    '/analytics', '/notifications', '/users', '/owners',
-    '/templates/admin_properties.html', '/admin_properties', '/templates/admin_properties.html',
-    '/revenue', '/invoices', '/reports', '/maintenance',
-    '/settings', '/security', '/backup',
-    '/templates/service_requests.html', '/service_requests'
+    '/templates/admin_dashboard', '/admin_dashboard', '/admin-dashboard',
+    '/templates/user_dashboard', '/user_dashboard', '/user-dashboard',
+    '/templates/owner_profile', '/owner_profile', '/owner-profile', '/owner-properties', '/owner-tenants',
+    '/templates/consultant_profile', '/consultant_profile', '/consultant-profile',
+    '/templates/analytics', '/analytics',
+    '/templates/notifications', '/notifications',
+    '/templates/users', '/users',
+    '/templates/owners', '/owners',
+    '/templates/admin_properties', '/admin_properties', '/admin-properties', '/admin/properties',
+    '/templates/revenue', '/revenue',
+    '/templates/invoices', '/invoices',
+    '/templates/reports', '/reports',
+    '/templates/maintenance', '/maintenance',
+    '/templates/settings', '/settings',
+    '/templates/security', '/security',
+    '/backup',
+    '/templates/service_requests', '/service_requests', '/service-requests'
 ]);
 
 function isAccountPortalPath(pathname = window.location.pathname) {
