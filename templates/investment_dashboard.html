@@ -182,14 +182,16 @@
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-bottom: 1.5px solid #EAE5DC; padding-bottom: 1.25rem;">
           <div>
             <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.45rem; color: #243023; margin: 0; font-weight: 700;">
-              Live Global Corridor Matrix
+              Global Corridor Benchmark Matrix
             </h3>
-            <span id="trendLastUpdatedText" style="font-size: 0.85rem; color: #64748B;">Auto-updates deterministically every 1 hour</span>
+            <span id="trendLastUpdatedText" style="font-size: 0.85rem; color: #64748B;">Simulated hourly benchmark (sample model)</span>
           </div>
-          <button onclick="loadMarketTrends(true)" class="btn-primary" id="btnRefreshTrends" style="padding: 0.55rem 1.35rem; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.45rem;">
-            <i class="fas fa-sync-alt" id="refreshTrendsIcon"></i> Refresh Trends
+          <button type="button" class="btn-primary" id="btnRefreshTrends" style="padding: 0.55rem 1.35rem; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.45rem;">
+            <i class="fas fa-sync-alt" id="refreshTrendsIcon"></i> <span id="refreshTrendsLabel">Refresh Trends</span>
           </button>
         </div>
+
+        <div id="marketTrendsStatus" role="status" aria-live="polite" style="display: none; margin-top: 1rem; padding: 0.75rem 1rem; border-radius: 10px; font-size: 0.85rem; font-weight: 600;"></div>
 
         <div class="table-container" style="overflow-x: auto;">
           <table class="hub-table">
@@ -1058,6 +1060,6 @@
   <script src="/js/karnataka_sr_data.js?v=20261027_01"></script>
   <script src="/js/international.js?v=20261216_currency_fix_05"></script>
   <script src="/js/ai_chatbot.js?v=20261216_mobile_all_04"></script>
-  <script src="/js/investment_dashboard.js?v=20261216_fix_06"></script>
+  <script src="/js/investment_dashboard.js?v=20261216_trends_fix_07"></script>
 </body>
 </html>
