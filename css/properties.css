@@ -5637,3 +5637,107 @@ svg {
 .modal-owner-badge strong {
   color: #FFFFFF !important;
 }
+
+
+/* ==========================================================================
+   WARM IVORY & FOREST SAGE PROPERTY CARD & HOVER SYSTEM
+   ========================================================================== */
+.property-card {
+  position: relative !important;
+  border-radius: 20px !important;
+  overflow: hidden !important;
+  background: #FAF7F0 !important;
+  border: 1.5px solid #DED8C8 !important;
+  box-shadow: 0 12px 32px rgba(30, 43, 34, 0.08) !important;
+  transform-style: preserve-3d !important;
+  transform: perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0) !important;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.38s ease !important;
+}
+
+.property-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 248, 230, 0.35) 50%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  transition: left 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.property-card:hover {
+  transform: translateY(-6px) !important;
+  background: #FFFDF8 !important;
+  border-color: #9C6C38 !important;
+  box-shadow: 0 22px 46px rgba(30, 43, 34, 0.14),
+              0 0 0 1px rgba(156, 108, 56, 0.22) !important;
+}
+
+.property-card:hover::after {
+  left: 140%;
+}
+
+.property-image {
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+              filter 0.45s ease !important;
+}
+
+.property-card:hover .property-image {
+  transform: scale(1.06) !important;
+  filter: contrast(1.03) brightness(1.02) !important;
+}
+
+.property-content,
+.property-card:hover .property-content {
+  background: linear-gradient(180deg, #FAF7F0 0%, #F4EFE4 100%) !important;
+}
+
+.property-content .property-title {
+  color: #1E2B22 !important;
+  transition: color 0.28s ease !important;
+}
+
+.property-card:hover .property-content .property-title {
+  color: #9C6C38 !important;
+}
+
+.property-location {
+  color: #5C6B60 !important;
+}
+
+.property-location i {
+  color: #9C6C38 !important;
+}
+
+.property-content .property-specs {
+  background: #EFE9DC !important;
+  border: 1px solid #DED6C4 !important;
+  color: #1E2B22 !important;
+}
+
+.property-price-tag {
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  background: rgba(30, 43, 34, 0.88) !important;
+  color: #FAF7F0 !important;
+  border: 1px solid rgba(194, 139, 82, 0.65) !important;
+  border-radius: 999px !important;
+  padding: 6px 14px !important;
+  transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease !important;
+}
+
+.property-card:hover .property-price-tag {
+  background: linear-gradient(135deg, #9C6C38, #C28B52) !important;
+  color: #FFFFFF !important;
+  transform: translateY(-2px) !important;
+}
