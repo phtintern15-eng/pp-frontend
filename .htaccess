@@ -1,8 +1,16 @@
+# Keep cPanel's "# DO NOT REMOVE. CLOUDLINUX PASSENGER CONFIGURATION BEGIN ... END" block above this if generated on the server.
 DirectoryIndex index.html
+
+<IfModule mod_setenvif.c>
+SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+</IfModule>
 
 <IfModule mod_rewrite.c>
 RewriteEngine On
 RewriteBase /
+
+# Do not rewrite /api/* routes (handled by Flask/Passenger)
+RewriteRule ^api/ - [L,NC]
 
 # Serve existing files and directories directly
 RewriteCond %{REQUEST_FILENAME} -f [OR]

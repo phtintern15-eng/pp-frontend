@@ -140,21 +140,21 @@ async function loadMarketTrends(isManual = false) {
 
     const curHourEl = document.getElementById('trendCurrentHour');
     if (curHourEl && data.last_updated) {
-      curHourEl.textContent = data.is_sample_data ? `${data.last_updated} (Sample Benchmark)` : data.last_updated;
+      curHourEl.textContent = data.is_sample_data ? `${data.last_updated} (Reference)` : `${data.last_updated} (Live DB)`;
     }
 
     const lastUpdatedText = document.getElementById('trendLastUpdatedText');
     if (lastUpdatedText && data.next_update_time) {
-      const sourceLabel = data.data_source || 'Simulated Benchmark Model';
+      const sourceLabel = data.data_source || 'Portfolio Database Benchmark';
       lastUpdatedText.textContent = `${sourceLabel} • Updated ${data.last_updated} → Next hourly cycle at ${data.next_update_time}`;
     }
 
     startTrendsCountdown(data.next_update_in_seconds);
 
     if (isManual) {
-      showMarketTrendsStatus(`Refreshed simulated benchmark metrics at ${data.last_updated}.`, false);
+      showMarketTrendsStatus(`Refreshed market trends from ${data.data_source || 'backend'} at ${data.last_updated}.`, false);
       if (typeof showToast === 'function') {
-        showToast(`Benchmark refreshed (${data.last_updated})`);
+        showToast(`Market trends refreshed (${data.last_updated})`);
       }
     } else {
       showMarketTrendsStatus('');
