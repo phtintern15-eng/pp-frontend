@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Prime Properties Luxury AI Concierge Chatbot
  * Floating interactive chatbot with quick responses, SR valuation lookup,
  * NRI compliance assistance, virtual tour launcher, and WhatsApp escalation.
@@ -37,20 +37,21 @@ How may I assist your portfolio today?`;
     style.textContent = `
       #primeAiChatbotWidget {
         position: fixed;
-        bottom: 26px;
+        bottom: 22px;
         right: 26px;
         z-index: 99999;
         font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       }
 
       .chatbot-fab {
-        width: 62px;
-        height: 62px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, #18222E 0%, #080C10 100%);
-        border: 2px solid #D4AF37;
-        color: #FFDF73;
-        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.75), 0 0 25px rgba(212, 175, 55, 0.35);
+        width: 64px;
+        height: 64px;
+        padding: 0;
+        border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+        background: radial-gradient(circle at 30% 30%, #FFDF73 0%, #D4AF37 35%, #0F766E 75%, #09121B 100%);
+        border: 1.5px solid rgba(255, 223, 115, 0.75);
+        color: #090D12;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7), 0 0 32px rgba(212, 175, 55, 0.45), inset 0 0 16px rgba(16, 185, 129, 0.45);
         cursor: pointer;
         display: flex;
         align-items: center;
@@ -58,54 +59,88 @@ How may I assist your portfolio today?`;
         position: relative;
         transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         outline: none;
+        transform-style: preserve-3d;
+        animation: orbMorph3D 6s ease-in-out infinite;
+      }
+
+      @keyframes orbMorph3D {
+        0%, 100% {
+          border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+          transform: perspective(600px) translateY(0px) rotateX(0deg) rotateY(0deg);
+        }
+        50% {
+          border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%;
+          transform: perspective(600px) translateY(-6px) rotateX(10deg) rotateY(-10deg);
+        }
       }
 
       .chatbot-fab:hover {
-        transform: scale(1.08) translateY(-3px);
-        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85), 0 0 35px rgba(212, 175, 55, 0.55);
+        animation: none;
+        border-radius: 50%;
+        transform: perspective(600px) translateY(-4px) scale(1.08);
+        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.8), 0 0 42px rgba(212, 175, 55, 0.65);
         border-color: #FFDF73;
       }
 
       .chatbot-fab-badge {
         position: absolute;
-        top: -3px;
-        right: -3px;
-        width: 16px;
-        height: 16px;
+        top: 2px;
+        right: 4px;
+        width: 12px;
+        height: 12px;
         background: #10B981;
-        border: 2px solid #080C10;
+        border: 2px solid #0B1016;
         border-radius: 50%;
         box-shadow: 0 0 10px #10B981;
       }
 
       .chatbot-window {
         position: fixed;
-        bottom: 95px;
+        bottom: 98px;
         right: 26px;
-        width: 390px;
+        width: 420px;
         max-width: calc(100vw - 32px);
-        height: 580px;
-        max-height: calc(100vh - 120px);
-        background: linear-gradient(165deg, #111720 0%, #090D12 100%);
-        border: 1.5px solid rgba(212, 175, 55, 0.45);
+        height: 590px;
+        max-height: calc(100vh - 125px);
+        background-color: #090E15;
+        background-image:
+          linear-gradient(rgba(212, 175, 55, 0.045) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(212, 175, 55, 0.045) 1px, transparent 1px),
+          radial-gradient(circle at top right, rgba(16, 185, 129, 0.12), transparent 55%),
+          radial-gradient(circle at bottom left, rgba(212, 175, 55, 0.12), transparent 55%);
+        background-size: 26px 26px, 26px 26px, 100% 100%, 100% 100%;
+        backdrop-filter: blur(24px) saturate(170%);
+        -webkit-backdrop-filter: blur(24px) saturate(170%);
+        color: #F8FAFC;
+        border: 1px solid rgba(212, 175, 55, 0.45);
         border-radius: 20px;
-        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.95), 0 0 40px rgba(212, 175, 55, 0.2);
+        box-shadow: 0 32px 85px rgba(0, 0, 0, 0.85), 0 0 38px rgba(212, 175, 55, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12);
         display: none;
         flex-direction: column;
         overflow: hidden;
         z-index: 999999;
-        animation: chatSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        transform-style: preserve-3d;
+        animation: chatDockUp3D 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards, blueprintGridFloat 18s linear infinite;
       }
 
-      @keyframes chatSlideUp {
-        from { opacity: 0; transform: translateY(20px) scale(0.96); }
-        to { opacity: 1; transform: translateY(0) scale(1); }
+      @keyframes blueprintGridFloat {
+        0% { background-position: 0px 0px, 0px 0px, 100% 0%, 0% 100%; }
+        50% { background-position: 26px 26px, 26px 26px, 90% 10%, 10% 90%; }
+        100% { background-position: 52px 52px, 52px 52px, 100% 0%, 0% 100%; }
+      }
+
+      @keyframes chatDockUp3D {
+        from { opacity: 0; transform: perspective(1200px) rotateX(12deg) translateY(28px) scale(0.94); }
+        to { opacity: 1; transform: perspective(1200px) rotateX(0deg) translateY(0) scale(1); }
       }
 
       .chatbot-header {
-        background: linear-gradient(135deg, rgba(24, 34, 46, 0.95), rgba(12, 18, 24, 0.98));
-        padding: 1rem 1.25rem;
-        border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+        background: linear-gradient(135deg, rgba(16, 24, 34, 0.92), rgba(10, 15, 22, 0.96));
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        padding: 1.05rem 1.25rem;
+        border-bottom: 1px solid rgba(212, 175, 55, 0.28);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -128,6 +163,31 @@ How may I assist your portfolio today?`;
         color: #06090D;
         font-size: 1.2rem;
         box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+        transform-style: preserve-3d;
+        animation: avatarSpin3D 6s ease-in-out infinite;
+      }
+
+      @keyframes avatarSpin3D {
+        0%, 100% { transform: perspective(400px) rotateY(0deg); }
+        50% { transform: perspective(400px) rotateY(18deg) scale(1.04); }
+      }
+
+      @keyframes msgPop3D {
+        from { opacity: 0; transform: perspective(600px) translateY(10px) rotateX(8deg) scale(0.97); }
+        to { opacity: 1; transform: perspective(600px) translateY(0) rotateX(0deg) scale(1); }
+      }
+
+      #primeAiChatbotWidget .chatbot-messages > div {
+        animation: msgPop3D 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      #primeAiChatbotWidget button[data-chip] {
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+      }
+
+      #primeAiChatbotWidget button[data-chip]:hover {
+        transform: perspective(400px) translateY(-2px) rotateX(4deg);
+        box-shadow: 0 6px 16px rgba(212, 175, 55, 0.22);
       }
 
       #primeAiChatbotWidget .chatbot-header-text h4,
