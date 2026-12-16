@@ -3784,21 +3784,146 @@ body {
        PRIVATE ESTATE DOSSIER & VIEWING MODAL: LUXURY CREAM & FOREST SAGE THEME
        ========================================================================== */
 #inquiryModal.modal-backdrop {
-  background: rgba(18, 24, 18, 0.75) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
+  background: rgba(18, 24, 18, 0.78) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
   z-index: 999999 !important;
+  perspective: 1600px !important;
+}
+
+#inquiryModal.modal-backdrop.open {
+  animation: inquiryBackdropFade 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+}
+
+#inquiryModal.modal-backdrop.closing {
+  pointer-events: none !important;
+  animation: inquiryBackdropFadeOut 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
 }
 
 #inquiryModal .modal-card {
+  position: relative !important;
   background: #FFFFFF !important;
   border: 1.5px solid #EAE5DC !important;
   border-radius: 28px !important;
-  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4), 0 0 35px rgba(194, 139, 82, 0.15) !important;
+  box-shadow: 0 32px 85px rgba(0, 0, 0, 0.45), 0 0 42px rgba(194, 139, 82, 0.22) !important;
   overflow: hidden !important;
   max-width: 540px !important;
   width: 100% !important;
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transform-style: preserve-3d !important;
+  will-change: transform, opacity !important;
+}
+
+#inquiryModal .modal-card::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 223, 115, 0.22) 48%, rgba(255, 255, 255, 0.45) 50%, rgba(255, 223, 115, 0.18) 52%, transparent 70%) !important;
+  transform: translateX(-130%) skewX(-18deg) !important;
+  z-index: 10 !important;
+}
+
+#inquiryModal.modal-backdrop.open .modal-card {
+  animation: inquiryCard360SpinFlip 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+
+#inquiryModal.modal-backdrop.closing .modal-card {
+  animation: inquiryCard360SpinFlipOut 0.55s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+}
+
+#inquiryModal.modal-backdrop.open .modal-card::after {
+  animation: inquirySheenSweep 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards !important;
+}
+
+#inquiryModal.modal-backdrop.open .modal-prop-summary {
+  transform-style: preserve-3d !important;
+  animation: inquiryItem3DRise 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both, modalProp3DFloat 5s ease-in-out 0.7s infinite !important;
+}
+
+#inquiryModal .modal-prop-img {
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease !important;
+}
+
+#inquiryModal .modal-prop-summary:hover .modal-prop-img {
+  transform: perspective(600px) translateZ(18px) rotateY(-8deg) scale(1.08) !important;
+  box-shadow: 0 12px 24px rgba(35, 44, 34, 0.22) !important;
+}
+
+#inquiryModal.modal-backdrop.open .form-group:nth-of-type(1) {
+  animation: inquiryItem3DRise 0.48s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both !important;
+}
+
+#inquiryModal.modal-backdrop.open .form-group:nth-of-type(2) {
+  animation: inquiryItem3DRise 0.48s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both !important;
+}
+
+#inquiryModal.modal-backdrop.open .form-group:nth-of-type(3) {
+  animation: inquiryItem3DRise 0.48s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both !important;
+}
+
+#inquiryModal.modal-backdrop.open .form-group:nth-of-type(4) {
+  animation: inquiryItem3DRise 0.48s cubic-bezier(0.16, 1, 0.3, 1) 0.36s both !important;
+}
+
+#inquiryModal.modal-backdrop.open .btn-form-submit {
+  animation: inquiryItem3DRise 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.42s both !important;
+}
+
+@keyframes inquiryBackdropFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes inquiryBackdropFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes inquiryCard360SpinFlip {
+  0% {
+    opacity: 0;
+    transform: perspective(1500px) rotateY(-360deg) translateZ(-160px) scale(0.55);
+  }
+  70% {
+    opacity: 1;
+    transform: perspective(1500px) rotateY(10deg) translateZ(18px) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1500px) rotateY(0deg) translateZ(0) scale(1);
+  }
+}
+
+@keyframes inquiryCard360SpinFlipOut {
+  0% {
+    opacity: 1;
+    transform: perspective(1500px) rotateY(0deg) translateZ(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(1500px) rotateY(360deg) translateZ(-160px) scale(0.55);
+  }
+}
+
+@keyframes inquirySheenSweep {
+  0% { transform: translateX(-130%) skewX(-18deg); }
+  100% { transform: translateX(150%) skewX(-18deg); }
+}
+
+@keyframes modalProp3DFloat {
+  0%, 100% { transform: perspective(800px) translateY(0px) rotateX(0deg); }
+  50% { transform: perspective(800px) translateY(-4px) rotateX(2deg); }
+}
+
+@keyframes inquiryItem3DRise {
+  0% {
+    opacity: 0;
+    transform: perspective(700px) rotateY(-18deg) translateY(12px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(700px) rotateY(0deg) translateY(0) scale(1);
+  }
 }
 
 #inquiryModal .modal-header {
