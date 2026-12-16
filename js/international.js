@@ -1093,6 +1093,34 @@
   function injectFloatingConcierge() {
     if (document.getElementById('primeInternationalFloatingWidget')) return;
 
+    if (!document.getElementById('primeInternationalResponsiveStyles')) {
+      const intlStyle = document.createElement('style');
+      intlStyle.id = 'primeInternationalResponsiveStyles';
+      intlStyle.textContent = `
+        @media (max-width: 768px) {
+          body:has(.mobile-action-bar) #primeInternationalFloatingWidget {
+            display: none !important;
+          }
+          #primeInternationalFloatingWidget {
+            bottom: 16px !important;
+            left: 14px !important;
+            right: auto !important;
+            align-items: flex-start !important;
+          }
+          #primeInternationalFloatingWidget #waTriggerBtn {
+            width: 46px !important;
+            height: 46px !important;
+            font-size: 1.35rem !important;
+          }
+          #primeInternationalFloatingWidget #waQuickPopup {
+            width: min(320px, calc(100vw - 28px)) !important;
+            padding: 1rem 1.1rem !important;
+          }
+        }
+      `;
+      document.head.appendChild(intlStyle);
+    }
+
     const widget = document.createElement('div');
     widget.id = 'primeInternationalFloatingWidget';
     widget.style.cssText = 'position:fixed; bottom:100px; right:28px; z-index:99999; display:flex; flex-direction:column; align-items:flex-end; gap:12px; font-family:"Manrope",sans-serif;';

@@ -6803,3 +6803,441 @@ body.dark-dashboard .stat-change.positive {
 .brand-logo-text-title span {
   color: #9C6C38 !important;
 }
+
+/* ==========================================================================
+   MASTER RESPONSIVE SAFEGUARDS (320px - 2560px)
+   Covers all public pages, modals, forms, tables, and admin/user dashboards
+   ========================================================================== */
+
+/* Prevent horizontal overflow across decorative blurs and nested flex/grid items */
+html, body {
+  overflow-x: hidden !important;
+  max-width: 100% !important;
+}
+
+.profile-header::before,
+.testimonials-ambient-glow,
+.contact-ambient-radial {
+  max-width: 100vw !important;
+}
+
+/* Scrollable table wrappers across all screens */
+.table-container,
+.prop-table-responsive,
+.comparison-container,
+.fema-matrix-wrapper,
+.table-responsive {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+/* Large Desktop (1680px - 2560px): 4-column property grids & balanced containers */
+@media (min-width: 1680px) {
+  .properties-grid,
+  .featured-grid,
+  .property-bento-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Laptop & Standard Desktop (1025px - 1679px): 3-column property grids */
+@media (min-width: 1025px) and (max-width: 1679px) {
+  .properties-grid,
+  .featured-grid,
+  .property-bento-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Prevent badge/title collision inside property cards at all widths */
+.property-card {
+  min-height: 430px !important;
+}
+
+.property-top-pills {
+  gap: 0.35rem !important;
+}
+
+.property-overlay {
+  padding-top: 3rem !important;
+}
+
+/* Laptop / Standard Desktop Nav Breathing Room (1181px - 1480px) */
+@media (min-width: 1181px) and (max-width: 1480px) {
+  .site-header .nav-container {
+    gap: 0.65rem !important;
+    padding: 0 1.25rem !important;
+  }
+  .nav-links {
+    gap: 0.75rem !important;
+  }
+  .nav-links .nav-link {
+    font-size: 0.78rem !important;
+    padding: 0.35rem 0.45rem !important;
+    white-space: nowrap !important;
+  }
+  .nav-actions {
+    gap: 0.5rem !important;
+    margin-left: 0.5rem !important;
+  }
+}
+
+/* Small Laptop / Large Tablet Header Safeguard (<= 1180px) */
+@media (max-width: 1180px) {
+  .mobile-menu-toggle {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 40px !important;
+    height: 40px !important;
+    background: #243023 !important;
+    color: #FBFBF9 !important;
+    border: 1.5px solid rgba(194, 139, 82, 0.5) !important;
+    border-radius: 10px !important;
+    font-size: 1.15rem !important;
+    cursor: pointer !important;
+    margin-left: 0.35rem !important;
+  }
+
+  .nav-links:not(.mobile-open):not(.is-open):not(.open) {
+    display: none !important;
+  }
+
+  .nav-links.mobile-open,
+  .nav-links.is-open,
+  .nav-links.open,
+  #navLinks.mobile-open,
+  #navLinks.is-open,
+  #navLinks.open {
+    display: flex !important;
+    flex-direction: column !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    background: rgba(251, 251, 246, 0.99) !important;
+    backdrop-filter: blur(24px) !important;
+    -webkit-backdrop-filter: blur(24px) !important;
+    padding: 1.25rem 1.25rem 6rem !important;
+    overflow-y: auto !important;
+    gap: 0.65rem !important;
+    z-index: 100000 !important;
+  }
+
+  .mobile-drawer-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding-bottom: 0.85rem !important;
+    margin-bottom: 0.5rem !important;
+    border-bottom: 1.5px solid #EAE5DC !important;
+    width: 100% !important;
+  }
+
+  .mobile-drawer-auth {
+    display: flex !important;
+    gap: 0.75rem !important;
+    margin-top: 0.75rem !important;
+  }
+
+  .site-header .nav-container {
+    padding: 0 1rem !important;
+    gap: 0.5rem !important;
+  }
+
+  .nav-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    margin-left: auto !important;
+  }
+}
+
+/* Tablet Breakpoint (769px - 1024px): 2-column grids & compact spacing */
+@media (max-width: 1024px) {
+  .properties-grid,
+  .featured-grid,
+  .property-bento-grid,
+  .grid-3,
+  .grid-4,
+  .poa-steps-grid,
+  .search-grid,
+  .filter-bar,
+  .footer-top,
+  .metric-cards-row,
+  .overview-stats,
+  .kpi-grid,
+  .invoice-stats,
+  .security-stats,
+  .user-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Mobile Phones (<= 768px): 1-column stacking, touch targets, & safe modals */
+@media (max-width: 768px) {
+  .properties-grid,
+  .featured-grid,
+  .property-bento-grid,
+  .services-grid-luxury,
+  .investments-grid-luxury,
+  .search-grid,
+  .filter-bar,
+  .spotlight-specs,
+  .inquiry-luxury-form .form-grid,
+  .footer-top,
+  .grid-2,
+  .grid-3,
+  .grid-4,
+  .poa-steps-grid,
+  .faq-grid-luxury,
+  .dashboard-grid,
+  .comparison-grid,
+  .analytics-grid,
+  .panel-grid-2,
+  .profile-grid,
+  .form-row,
+  .reports-container,
+  .revenue-charts,
+  .security-container,
+  .settings-container,
+  .properties-scroll-grid,
+  .pricing-grid-luxury {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 1.15rem !important;
+  }
+
+  .kpi-grid,
+  .overview-stats,
+  .invoice-stats,
+  .security-stats,
+  .user-stats,
+  .metric-cards-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.75rem !important;
+  }
+
+  /* Touch-friendly minimum target sizing */
+  .btn,
+  .btn-primary,
+  .btn-form-submit,
+  .btn-view-properties,
+  .action-btn,
+  .mobile-menu-toggle,
+  button[type="submit"] {
+    min-height: 44px;
+  }
+
+  /* Notification panel & modals never overflow viewport */
+  .notification-panel {
+    width: calc(100vw - 24px) !important;
+    max-width: 400px !important;
+    right: 12px !important;
+    left: auto !important;
+  }
+
+  .modal-card,
+  .modal-content,
+  .modal,
+  #inquiryModal .modal-card,
+  #loginModal .modal-content,
+  #registerModal .modal-content {
+    width: calc(100vw - 20px) !important;
+    max-width: calc(100vw - 20px) !important;
+    max-height: 90vh !important;
+    overflow-y: auto !important;
+    margin: 0 auto !important;
+  }
+
+  /* Login & Register Pages */
+  .login-main-section {
+    padding: 2rem 1rem !important;
+  }
+  .login-card {
+    padding: 1.75rem 1.25rem !important;
+    border-radius: 18px !important;
+  }
+  .login-card-title {
+    font-size: 1.65rem !important;
+  }
+
+  /* Prevent hero/section padding overflow */
+  .inquiry-select-wrap {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .inquiry-header {
+    align-items: flex-start !important;
+    text-align: left !important;
+  }
+
+  .inquiry-header i {
+    margin-top: 0.25rem !important;
+    flex-shrink: 0 !important;
+  }
+
+  .select-globe-icon {
+    left: 1rem !important;
+  }
+
+  .select-chevron-icon {
+    right: 1rem !important;
+  }
+
+  .inquiry-country-select {
+    padding: 0.85rem 2.85rem 0.85rem 2.55rem !important;
+    text-overflow: ellipsis !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    max-width: 100% !important;
+  }
+
+  .hero,
+  .hero-section {
+    padding-bottom: 6rem !important;
+  }
+
+  .hero-title {
+    font-size: 1.85rem !important;
+    line-height: 1.18 !important;
+    word-wrap: break-word !important;
+    padding: 0 0.25rem !important;
+  }
+
+  /* Profile pages top nav (owner_profile.html, consultant_profile.html) */
+  nav .nav-container,
+  .site-header .nav-container {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 0.75rem !important;
+    margin: 0 !important;
+    gap: 0.5rem !important;
+    box-sizing: border-box !important;
+  }
+
+  .nav-user-container {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.45rem !important;
+    min-width: 0 !important;
+    max-width: calc(100vw - 120px) !important;
+    flex-shrink: 1 !important;
+  }
+
+  .nav-user-container .user-profile {
+    padding: 0.35rem 0.65rem !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+  }
+
+  .nav-user-container .user-name {
+    max-width: 110px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  .profile-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.75rem !important;
+  }
+
+  .profile-header-content {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+  }
+}
+
+/* Small & Large Mobile Phones (<= 425px, down to 320px) */
+@media (max-width: 425px) {
+  .site-header .nav-container,
+  .nav-container {
+    padding: 0 0.65rem !important;
+    gap: 0.35rem !important;
+  }
+
+  .site-header .brand-logo,
+  .brand-logo {
+    padding: 0.2rem 0.35rem !important;
+  }
+
+  .brand-logo .brand-main-logo {
+    width: 34px !important;
+    height: 34px !important;
+    padding: 3px !important;
+  }
+
+  .brand-logo-text-title {
+    font-size: 0.88rem !important;
+  }
+
+  .saved-btn {
+    padding: 0.35rem 0.6rem !important;
+    font-size: 0.72rem !important;
+  }
+
+  .mobile-menu-toggle {
+    width: 38px !important;
+    height: 38px !important;
+    margin-left: 0.2rem !important;
+  }
+
+  .kpi-grid,
+  .overview-stats,
+  .invoice-stats,
+  .security-stats,
+  .user-stats,
+  .metric-cards-row {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .inquiry-box {
+    padding: 1.25rem 1rem !important;
+    border-radius: 18px !important;
+  }
+
+  .btn-view-properties {
+    width: 100% !important;
+    padding: 0.85rem 1rem !important;
+    font-size: 0.92rem !important;
+  }
+
+  #inquiryModal .modal-header,
+  #inquiryModal .modal-body,
+  .modal-header,
+  .modal-body {
+    padding: 1.15rem 1rem !important;
+  }
+
+  #inquiryModal .modal-header h3 {
+    font-size: 1.22rem !important;
+  }
+}
+
+/* Ultra-Small Mobile (<= 340px / 320px safeguard) */
+@media (max-width: 340px) {
+  .hero-title {
+    font-size: 1.55rem !important;
+  }
+  .container {
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+  .top-bar-left {
+    display: none !important;
+  }
+  .top-bar-inner {
+    justify-content: center !important;
+  }
+  .brand-logo-text-sub {
+    display: none !important;
+  }
+}
