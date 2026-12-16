@@ -149,7 +149,20 @@
     return currentCurrency;
   };
 
-  // --- Parse INR Price String to Numeric INR ---
+  // --- Parse Any Property Price String (INR or Foreign Currency) to Numeric INR ---
+  const SOURCE_TO_INR_DIVISOR = {
+    INR: 1,
+    USD: 0.012,
+    AED: 0.044,
+    EUR: 0.011,
+    GBP: 0.0095,
+    SGD: 0.016,
+    CAD: 0.0165,
+    AUD: 0.0185,
+    CHF: 0.0106,
+    JPY: 1.8
+  };
+
   window.parseINRPrice = function (priceInput) {
     if (typeof priceInput === 'number') return isNaN(priceInput) ? 0 : priceInput;
     if (!priceInput) return 0;
@@ -157,10 +170,30 @@
     const numMatch = str.replace(/,/g, '').match(/[\d.]+/);
     if (!numMatch) return 0;
     let val = parseFloat(numMatch[0]);
-    if (isNaN(val)) return 0;
+    if (isNaN(val) || val <= 0) return 0;
+
+    // 1. Scale unit multiplier
     if (/\bcr\b|crore/i.test(str)) val *= 10000000;
     else if (/\blakh\b|\blac\b/i.test(str)) val *= 100000;
-    return val;
+    else if (/\bbillion\b|\bb\b/i.test(str)) val *= 1000000000;
+    else if (/\bmillion\b|\bm\b|\d+m\b/i.test(str)) val *= 1000000;
+    else if (/\bk\b|\d+k\b/i.test(str)) val *= 1000;
+
+    // 2. Detect source currency and convert to base INR
+    let sourceCode = 'INR';
+    if (/₹|\binr\b|\bcr\b|\blakh\b|\blac\b/i.test(str)) sourceCode = 'INR';
+    else if (/\baed\b/i.test(str)) sourceCode = 'AED';
+    else if (/\bcad\b/i.test(str)) sourceCode = 'CAD';
+    else if (/\baud\b/i.test(str)) sourceCode = 'AUD';
+    else if (/s\$|\bsgd\b/i.test(str)) sourceCode = 'SGD';
+    else if (/\bchf\b/i.test(str)) sourceCode = 'CHF';
+    else if (/€|\beur\b/i.test(str)) sourceCode = 'EUR';
+    else if (/£|\bgbp\b/i.test(str)) sourceCode = 'GBP';
+    else if (/¥|\bjpy\b/i.test(str)) sourceCode = 'JPY';
+    else if (/\$|\busd\b/i.test(str)) sourceCode = 'USD';
+
+    const rateFromInr = SOURCE_TO_INR_DIVISOR[sourceCode] || 1;
+    return val / rateFromInr;
   };
 
   // --- Format Currency ---
@@ -241,7 +274,7 @@
 
     document.querySelectorAll('[data-price-inr]').forEach(el => {
       const rawInr = parseFloat(el.getAttribute('data-price-inr') || '0');
-      if (!isNaN(rawInr) && rawInr >= 0) {
+      if (!isNaN(rawInr) && rawInr > 0) {
         const prefix = el.getAttribute('data-price-prefix') || '';
         const suffix = el.getAttribute('data-price-suffix') || '';
         el.textContent = prefix + window.formatCurrencyAmount(rawInr, currentCurrency) + suffix;
