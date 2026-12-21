@@ -32,6 +32,22 @@ document.addEventListener('DOMContentLoaded', function() {
     initializePropertiesPage();
     loadAdminProperties();
     loadOwnersForSelect();
+
+    ['viewPropertyModal', 'addPropertyModal'].forEach(id => {
+        const modal = document.getElementById(id);
+        if (modal) {
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) _setModalVisible(id, false);
+            });
+        }
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            _setModalVisible('addPropertyModal', false);
+            _setModalVisible('viewPropertyModal', false);
+        }
+    });
 });
 
 async function loadAdminProperties() {
@@ -65,7 +81,22 @@ async function loadAdminProperties() {
 
 async function loadOwnersForSelect() {
     const sel = document.getElementById('newPropOwnerSelect');
-    const currentUser = (typeof authManager !== 'undefined') ? authManager.getUser() : null;
+    let currentUser = (typeof authManager !== 'undefined') ? authManager.getUser() : null;
+    const headers = (typeof authManager !== 'undefined' && authManager.getToken())
+        ? { 'Authorization': `Bearer ${authManager.getToken()}` }
+        : {};
+
+    if (!currentUser || !currentUser.id) {
+        try {
+            const meRes = await fetch('/api/users/me', { headers, credentials: 'same-origin' });
+            if (meRes.ok) {
+                currentUser = await meRes.json();
+            }
+        } catch (e) {
+            console.warn('Could not load current user profile:', e);
+        }
+    }
+
     const options = [];
     if (currentUser && currentUser.id) {
         const selfName = `${currentUser.first_name || ''} ${currentUser.last_name || ''}`.trim() || currentUser.email || 'Admin';
@@ -73,10 +104,7 @@ async function loadOwnersForSelect() {
     }
 
     try {
-        const headers = (typeof authManager !== 'undefined' && authManager.getToken()) 
-            ? { 'Authorization': `Bearer ${authManager.getToken()}` } 
-            : {};
-        const res = await fetch('/api/users/?include_admins=true&limit=200', { headers });
+        const res = await fetch('/api/users/?include_admins=true&limit=200', { headers, credentials: 'same-origin' });
         if (res.ok) {
             const users = await res.json();
             allOwnersList = users.filter(u => ['owner', 'admin', 'consultant'].includes((u.user_type || '').toLowerCase()) || u.is_admin);
@@ -292,12 +320,29 @@ function escapeHTML(str) {
         .replace(/'/g, '&#39;');
 }
 
+function _setModalVisible(modalId, visible) {
+    const modal = document.getElementById(modalId);
+    if (!modal) return;
+    if (visible) {
+        modal.style.display = 'flex';
+        modal.style.opacity = '1';
+        modal.style.visibility = 'visible';
+        modal.classList.add('show', 'active');
+        document.body.style.overflow = 'hidden';
+    } else {
+        modal.classList.remove('show', 'active');
+        modal.style.display = 'none';
+        modal.style.opacity = '';
+        modal.style.visibility = '';
+        document.body.style.overflow = '';
+    }
+}
+
 // Modal Controllers
 function viewPropertyDetails(propId) {
     const prop = allAdminProperties.find(p => p.id === propId);
     if (!prop) return;
 
-    const modal = document.getElementById('viewPropertyModal');
     const titleEl = document.getElementById('viewModalTitle');
     const subEl = document.getElementById('viewModalSubtitle');
     const bodyEl = document.getElementById('viewModalBody');
@@ -338,12 +383,11 @@ function viewPropertyDetails(propId) {
         </div>
     `;
 
-    modal.style.display = 'flex';
+    _setModalVisible('viewPropertyModal', true);
 }
 
 function closeViewPropertyModal() {
-    const modal = document.getElementById('viewPropertyModal');
-    if (modal) modal.style.display = 'none';
+    _setModalVisible('viewPropertyModal', false);
 }
 
 let uploadedNewPropImages = [];
@@ -359,101 +403,139 @@ function renderNewPropImagesPreview() {
     `).join('');
 }
 
-async function uploadNewPropImages() {
+async function _uploadSelectedPropFiles() {
     const input = document.getElementById('newPropImageFiles');
     const files = input ? Array.from(input.files || []) : [];
-    if (!files.length) return alert('Please select image file(s) first.');
+    if (!files.length) return true;
 
     const token = (typeof authManager !== 'undefined') ? authManager.getToken() : null;
     for (const file of files) {
         const fd = new FormData();
         fd.append('file', file);
-        try {
-            const res = await fetch('/api/properties/upload-media', {
-                method: 'POST',
-                headers: token ? { 'Authorization': `Bearer ${token}` } : {},
-                body: fd
-            });
-            const data = await res.json().catch(() => ({}));
-            if (res.ok && data.url) {
-                uploadedNewPropImages.push(data.url);
-            } else {
-                alert(data.detail || data.error || `Failed to upload ${file.name}`);
-            }
-        } catch (err) {
-            alert(`Error uploading ${file.name}: ${err.message}`);
+        const res = await fetch('/api/properties/upload-media', {
+            method: 'POST',
+            headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+            credentials: 'same-origin',
+            body: fd
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.url) {
+            uploadedNewPropImages.push(data.url);
+        } else {
+            throw new Error(data.detail || data.error || `Failed to upload ${file.name}`);
         }
     }
     if (input) input.value = '';
     renderNewPropImagesPreview();
+    return true;
+}
+
+async function uploadNewPropImages() {
+    const input = document.getElementById('newPropImageFiles');
+    if (!input || !input.files || !input.files.length) {
+        return alert('Please select image file(s) first.');
+    }
+    try {
+        await _uploadSelectedPropFiles();
+    } catch (err) {
+        alert(err.message || 'Error uploading image');
+    }
 }
 
 function openAddPropertyModal() {
-    const modal = document.getElementById('addPropertyModal');
+    const form = document.getElementById('addPropertyForm');
+    if (form) form.reset();
     uploadedNewPropImages = [];
+    const fileInput = document.getElementById('newPropImageFiles');
+    if (fileInput) fileInput.value = '';
     renderNewPropImagesPreview();
-    if (modal) modal.style.display = 'flex';
+
+    const ownerSel = document.getElementById('newPropOwnerSelect');
+    if (ownerSel && (!ownerSel.options.length || (ownerSel.options.length === 1 && !ownerSel.value))) {
+        loadOwnersForSelect();
+    }
+    _setModalVisible('addPropertyModal', true);
 }
 
 function closeAddPropertyModal() {
-    const modal = document.getElementById('addPropertyModal');
-    if (modal) modal.style.display = 'none';
+    _setModalVisible('addPropertyModal', false);
 }
 
 async function submitNewProperty(e) {
     e.preventDefault();
-    const title = (document.getElementById('newPropTitle').value || '').trim();
-    const category = document.getElementById('newPropCategory').value;
-    const listing_type = document.getElementById('newPropListingType')?.value || 'sale';
-    const price = parseFloat(document.getElementById('newPropPrice').value);
-    const city = (document.getElementById('newPropCity').value || '').trim();
-    const state = (document.getElementById('newPropState').value || '').trim();
-    const address = (document.getElementById('newPropAddress')?.value || '').trim() || `${city}, ${state}`;
-    const zip_code = (document.getElementById('newPropZip')?.value || '').trim() || '00000';
-    const bedrooms = parseInt(document.getElementById('newPropBeds').value, 10) || 0;
-    const bathrooms = parseInt(document.getElementById('newPropBaths').value, 10) || 0;
-    const area_sqft = parseFloat(document.getElementById('newPropArea').value) || 0;
-    const ownerVal = document.getElementById('newPropOwnerSelect').value;
-    const image_url = (document.getElementById('newPropImage').value || '').trim();
-    const description = (document.getElementById('newPropDescription').value || '').trim();
-
-    const image_urls = [...uploadedNewPropImages];
-    if (image_url) image_urls.push(image_url);
-
-    const payload = {
-        title,
-        property_type: category,
-        listing_type,
-        price,
-        city,
-        state,
-        zip_code,
-        address,
-        bedrooms,
-        bathrooms,
-        area_sqft,
-        description,
-        image_urls,
-        foreign_buyer_eligible: Boolean(document.getElementById('newPropForeignEligible')?.checked ?? true),
-        is_available: Boolean(document.getElementById('newPropAvailable')?.checked ?? true)
-    };
-    if (ownerVal) {
-        payload.owner_id = parseInt(ownerVal, 10);
+    const submitBtn = document.getElementById('addPropSubmitBtn');
+    const origText = submitBtn ? submitBtn.textContent : 'Create Property';
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Creating...';
     }
 
     try {
+        await _uploadSelectedPropFiles();
+
+        const title = (document.getElementById('newPropTitle').value || '').trim();
+        const category = document.getElementById('newPropCategory').value;
+        const listing_type = document.getElementById('newPropListingType')?.value || 'sale';
+        const price = parseFloat(document.getElementById('newPropPrice').value);
+        const city = (document.getElementById('newPropCity').value || '').trim();
+        const state = (document.getElementById('newPropState').value || '').trim();
+        const address = (document.getElementById('newPropAddress')?.value || '').trim() || `${city}, ${state}`;
+        const zip_code = (document.getElementById('newPropZip')?.value || '').trim() || '00000';
+        const bedrooms = parseInt(document.getElementById('newPropBeds').value, 10) || 0;
+        const bathrooms = parseInt(document.getElementById('newPropBaths').value, 10) || 0;
+        const area_sqft = parseFloat(document.getElementById('newPropArea').value) || 0;
+        const ownerVal = document.getElementById('newPropOwnerSelect')?.value || '';
+        const image_url = (document.getElementById('newPropImage').value || '').trim();
+        const description = (document.getElementById('newPropDescription').value || '').trim();
+
+        if (!title || !city || !state) {
+            throw new Error('Title, city, and state are required.');
+        }
+        if (!Number.isFinite(price) || price < 0) {
+            throw new Error('Please enter a valid non-negative price.');
+        }
+
+        const image_urls = [...uploadedNewPropImages];
+        if (image_url) image_urls.push(image_url);
+
+        const payload = {
+            title,
+            property_type: category,
+            listing_type,
+            price,
+            city,
+            state,
+            zip_code,
+            address,
+            bedrooms,
+            bathrooms,
+            area_sqft,
+            description,
+            image_urls,
+            foreign_buyer_eligible: Boolean(document.getElementById('newPropForeignEligible')?.checked ?? true),
+            is_available: Boolean(document.getElementById('newPropAvailable')?.checked ?? true)
+        };
+        if (ownerVal) {
+            const parsedOwner = parseInt(ownerVal, 10);
+            if (!Number.isNaN(parsedOwner)) {
+                payload.owner_id = parsedOwner;
+            }
+        }
+
+        const token = (typeof authManager !== 'undefined') ? authManager.getToken() : null;
         const headers = {
             'Content-Type': 'application/json',
-            ...(authManager.getToken() ? { 'Authorization': `Bearer ${authManager.getToken()}` } : {})
+            ...(token ? { 'Authorization': `Bearer ${token}` } : {})
         };
         const res = await fetch('/api/properties/', {
             method: 'POST',
             headers,
+            credentials: 'same-origin',
             body: JSON.stringify(payload)
         });
 
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.detail || data.error || 'Failed to create property');
+        if (!res.ok) throw new Error(data.detail || data.error || `Failed to create property (HTTP ${res.status})`);
 
         closeAddPropertyModal();
         document.getElementById('addPropertyForm').reset();
@@ -463,6 +545,11 @@ async function submitNewProperty(e) {
     } catch (err) {
         console.error('Error creating property:', err);
         alert('Could not save property: ' + err.message);
+    } finally {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = origText;
+        }
     }
 }
 

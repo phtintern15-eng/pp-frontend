@@ -1001,11 +1001,11 @@ body.dark-dashboard {
                         <button class="filter-tab" data-filter="reserved" onclick="setPropFilter('reserved')">Inactive</button>
                     </div>
                     <div class="owner-actions">
-                        <button class="action-btn btn-secondary" onclick="exportPropertiesCSV()">
+                        <button type="button" class="action-btn btn-secondary" onclick="exportPropertiesCSV()">
                             <i class="fas fa-download"></i>
                             Export Properties
                         </button>
-                        <button class="action-btn btn-primary" onclick="openAddPropertyModal()">
+                        <button type="button" class="action-btn btn-primary" onclick="openAddPropertyModal()">
                             <i class="fas fa-plus"></i>
                             + ADD NEW PROPERTY
                         </button>
@@ -1143,7 +1143,7 @@ body.dark-dashboard {
     </div>
 
     <!-- ================= View Property Details Modal ================= -->
-    <div id="viewPropertyModal" class="modal-overlay" style="display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 1.5rem;">
+    <div id="viewPropertyModal" style="display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 1.5rem;">
         <div style="background: #0E1612; border: 1.5px solid rgba(212, 175, 55, 0.45); border-radius: 18px; max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 2rem; position: relative; box-shadow: 0 25px 60px rgba(0,0,0,0.85);">
             <button type="button" onclick="closeViewPropertyModal()" style="position: absolute; top: 1.25rem; right: 1.25rem; background: rgba(255,255,255,0.08); border: 1px solid rgba(212,175,55,0.3); color: #FFFFFF; width: 34px; height: 34px; border-radius: 8px; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center;">&times;</button>
             <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(212,175,55,0.2); padding-bottom: 1rem;">
@@ -1165,7 +1165,7 @@ body.dark-dashboard {
     </div>
 
     <!-- ================= Add New Property Modal ================= -->
-    <div id="addPropertyModal" class="modal-overlay" style="display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 1.5rem;">
+    <div id="addPropertyModal" style="display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 1.5rem;">
         <div style="background: #0E1612; border: 1.5px solid rgba(212, 175, 55, 0.45); border-radius: 18px; max-width: 640px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 2rem; position: relative; box-shadow: 0 25px 60px rgba(0,0,0,0.85);">
             <button type="button" onclick="closeAddPropertyModal()" style="position: absolute; top: 1.25rem; right: 1.25rem; background: rgba(255,255,255,0.08); border: 1px solid rgba(212,175,55,0.3); color: #FFFFFF; width: 34px; height: 34px; border-radius: 8px; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center;">&times;</button>
             <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(212,175,55,0.2); padding-bottom: 1rem;">
@@ -1204,8 +1204,8 @@ body.dark-dashboard {
                     </div>
                     <div>
                         <label style="color: #D4AF37; font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Owner *</label>
-                        <select id="newPropOwnerSelect" required style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
-                            <!-- Populated with owners & current admin -->
+                        <select id="newPropOwnerSelect" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                            <option value="">Current Authenticated Admin</option>
                         </select>
                     </div>
                     <div style="grid-column: span 2;">
@@ -1242,7 +1242,7 @@ body.dark-dashboard {
                             <input type="file" id="newPropImageFiles" multiple accept="image/*" style="flex: 1; min-width: 180px; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #CBD5E1; padding: 0.45rem 0.65rem;">
                             <button type="button" onclick="uploadNewPropImages()" style="background: rgba(212,175,55,0.18); border: 1px solid rgba(212,175,55,0.45); color: #FFDF73; border-radius: 8px; padding: 0.45rem 0.85rem; cursor: pointer; font-weight: 600;">Upload</button>
                         </div>
-                        <input type="url" id="newPropImage" placeholder="Or paste primary image URL (https://images.unsplash.com/...)" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.6rem 0.85rem;">
+                        <input type="text" id="newPropImage" placeholder="Or paste primary image URL (https://... or /images/...)" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.6rem 0.85rem;">
                         <div id="newPropImagesPreview" style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem;"></div>
                     </div>
                     <div style="grid-column: span 2;">
@@ -1262,14 +1262,14 @@ body.dark-dashboard {
                 </div>
                 <div style="display: flex; justify-content: flex-end; gap: 1rem; border-top: 1px solid rgba(212,175,55,0.2); padding-top: 1.25rem;">
                     <button type="button" onclick="closeAddPropertyModal()" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #CBD5E1; border-radius: 8px; padding: 0.6rem 1.4rem; cursor: pointer; font-weight: 600;">Cancel</button>
-                    <button type="submit" style="background: linear-gradient(135deg, #ECC94B, #D4AF37); color: #08110D; border: none; border-radius: 8px; padding: 0.6rem 1.6rem; cursor: pointer; font-weight: 700; box-shadow: 0 4px 15px rgba(212,175,55,0.35);">Create Property</button>
+                    <button type="submit" id="addPropSubmitBtn" style="background: linear-gradient(135deg, #ECC94B, #D4AF37); color: #08110D; border: none; border-radius: 8px; padding: 0.6rem 1.6rem; cursor: pointer; font-weight: 700; box-shadow: 0 4px 15px rgba(212,175,55,0.35);">Create Property</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- JavaScript Application -->
-    <script src="/js/admin_properties.js?v=20261221_add_prop_fix"></script>
+    <script src="/js/admin_properties.js?v=20261221_add_prop_fix_02"></script>
 
     <script>
     (function initAdminPropertiesHeroSlider() {
