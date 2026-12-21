@@ -90,6 +90,7 @@
 
         // Card action handlers
         document.querySelectorAll('.card-action-btn').forEach(btn => {
+            if (btn.dataset.monitoringRefresh === 'true') return;
             btn.addEventListener('click', function(e) {
                 e.preventDefault();
                 const icon = this.querySelector('i').className;
@@ -790,6 +791,28 @@
         }
         
         // System Metrics Functions
+        function markMetricsUnavailable() {
+            updateSystemMetrics({
+                storage_backend: 'unavailable',
+                project: {
+                    workers: { count: null, pids: [], threads: null },
+                    cpu: { usage_percent: null, status: 'unavailable' },
+                    memory: { rss_mb: null, status: 'unavailable' },
+                    connections: { worker_sockets: null, online_users: null, status: 'unavailable' },
+                    bandwidth: {
+                        flask_http: {
+                            today: { sent_mb: null, recv_mb: null, total_mb: null, requests: null },
+                            month: { sent_mb: null, recv_mb: null, total_mb: null, requests: null },
+                            status: 'unavailable'
+                        },
+                        apache_static: { status: 'unavailable', reason: 'Metrics endpoint unreachable' }
+                    }
+                },
+                hosting_account: { status: 'unavailable', reason: 'Metrics endpoint unreachable' },
+                host_server: { hardware_cores: null, total_memory_gb: null }
+            });
+        }
+
         async function loadSystemMetrics() {
             try {
                 const response = await fetch('/api/admin/dashboard/system-metrics', {
@@ -801,105 +824,193 @@
                 if (response.ok) {
                     const metrics = await response.json();
                     updateSystemMetrics(metrics);
+                } else {
+                    markMetricsUnavailable();
                 }
             } catch (error) {
                 console.error('Error loading system metrics:', error);
+                markMetricsUnavailable();
             }
         }
         
+        function formatMb(val) {
+            return (typeof val === 'number' && Number.isFinite(val)) ? `${val.toFixed(2)} MB` : 'Unavailable';
+        }
+
         function updateSystemMetrics(metrics) {
-            if (!metrics) return;
-            
-            // Update CPU
+            if (!metrics || !metrics.project) return;
+
+            const proj = metrics.project;
+            const acct = metrics.hosting_account || {};
+            const host = metrics.host_server || {};
+            const workers = proj.workers || {};
+            const workerCount = typeof workers.count === 'number' ? workers.count : null;
+            const workerLabel = workerCount !== null ? `${workerCount} worker${workerCount === 1 ? '' : 's'}` : 'Workers: Unavailable';
+
+            const domainBadge = document.getElementById('monitoringDomainBadge');
+            if (domainBadge && metrics.domain) {
+                domainBadge.textContent = `${metrics.domain} • ${workerLabel}`;
+            }
+
+            // 1. Project CPU (sum of workers over interval, % of 1 vCPU)
             const cpuUsageEl = document.getElementById('cpuUsage');
             const cpuProgressBar = document.getElementById('cpuProgressBar');
             const cpuCoresEl = document.getElementById('cpuCores');
-            
-            if (cpuUsageEl && metrics.cpu) {
-                const cpuPercent = metrics.cpu.usage_percent || 0;
-                cpuUsageEl.textContent = `${cpuPercent.toFixed(2)}%`;
-                
-                if (cpuProgressBar) {
-                    const displayCpu = Math.max(cpuPercent, 2.5);
-                    cpuProgressBar.style.width = `${displayCpu}%`;
-                    // Update color based on usage
-                    cpuProgressBar.className = 'progress-fill cpu-progress';
-                    if (cpuPercent > 80) {
-                        cpuProgressBar.classList.add('danger');
-                    } else if (cpuPercent > 60) {
-                        cpuProgressBar.classList.add('warning');
-                    }
-                }
-                
-                if (cpuCoresEl && metrics.cpu.cores) {
-                    cpuCoresEl.textContent = `${metrics.cpu.cores} cores`;
+            const cpuAccountLimitEl = document.getElementById('cpuAccountLimit');
+
+            const cpuPct = proj.cpu ? proj.cpu.usage_percent : null;
+            const cpuStatus = proj.cpu ? proj.cpu.status : 'unavailable';
+            const acctCpuLim = typeof acct.cpu_limit_percent === 'number' ? acct.cpu_limit_percent : null;
+
+            if (cpuUsageEl) {
+                if (typeof cpuPct === 'number' && Number.isFinite(cpuPct)) {
+                    cpuUsageEl.textContent = `${cpuPct.toFixed(2)}%`;
+                } else if (cpuStatus === 'calibrating') {
+                    cpuUsageEl.textContent = 'Calibrating...';
+                } else {
+                    cpuUsageEl.textContent = 'Unavailable';
                 }
             }
-            
-            // Update RAM
+            if (cpuCoresEl) {
+                cpuCoresEl.textContent = `${workerLabel} • % of 1 vCPU`;
+            }
+            if (cpuAccountLimitEl) {
+                cpuAccountLimitEl.textContent = acctCpuLim !== null ? `${acctCpuLim.toFixed(0)}% LVE` : 'Unavailable';
+            }
+            if (cpuProgressBar) {
+                cpuProgressBar.className = 'progress-fill cpu-progress';
+                if (typeof cpuPct === 'number' && Number.isFinite(cpuPct)) {
+                    const barBase = acctCpuLim && acctCpuLim > 0 ? (cpuPct / acctCpuLim) * 100 : cpuPct;
+                    const clamped = Math.max(0, Math.min(barBase, 100));
+                    cpuProgressBar.style.width = `${clamped}%`;
+                    if (barBase > 80) {
+                        cpuProgressBar.classList.add('danger');
+                    } else if (barBase > 60) {
+                        cpuProgressBar.classList.add('warning');
+                    }
+                } else {
+                    cpuProgressBar.style.width = '0%';
+                }
+            }
+
+            // 2. Project RAM (combined RSS of all matched Flask workers)
             const ramUsageEl = document.getElementById('ramUsage');
             const ramProgressBar = document.getElementById('ramProgressBar');
             const ramUsedEl = document.getElementById('ramUsed');
             const ramThreadsEl = document.getElementById('ramThreads');
-            
-            if (ramUsageEl && metrics.memory) {
-                // For application memory, show absolute usage in MB
-                const ramUsedMB = metrics.memory.used_mb || 0;
-                
-                // Show memory usage in MB, but calculate a reasonable percentage for display
-                // Use a threshold like 2048MB (2GB) for 100% to make progress bar meaningful
-                const maxDisplayMB = 2048; // Assume 2048MB is "high usage" for display purposes
-                const displayPercent = Math.min((ramUsedMB / maxDisplayMB) * 100, 100);
-                
-                ramUsageEl.textContent = `${ramUsedMB.toFixed(2)} MB`;
-                
-                if (ramProgressBar) {
-                    ramProgressBar.style.width = `${displayPercent}%`;
-                    // Update color based on usage
-                    ramProgressBar.className = 'progress-fill ram-progress';
-                    if (ramUsedMB > 1536) { // 1.5GB
+            const ramAccountLimitEl = document.getElementById('ramAccountLimit');
+
+            const rssMb = proj.memory ? proj.memory.rss_mb : null;
+            const threads = workers.threads;
+            const acctMemLim = typeof acct.memory_limit_mb === 'number' ? acct.memory_limit_mb : null;
+
+            if (ramUsageEl) {
+                ramUsageEl.textContent = formatMb(rssMb);
+            }
+            if (ramUsedEl) {
+                ramUsedEl.textContent = formatMb(rssMb);
+            }
+            if (ramThreadsEl) {
+                const threadText = typeof threads === 'number' ? `${threads} thread${threads === 1 ? '' : 's'}` : 'Threads: Unavailable';
+                ramThreadsEl.textContent = `${workerLabel} • ${threadText}`;
+            }
+            if (ramAccountLimitEl) {
+                ramAccountLimitEl.textContent = acctMemLim !== null ? `${acctMemLim.toFixed(0)} MB` : 'Unavailable';
+            }
+            if (ramProgressBar) {
+                ramProgressBar.className = 'progress-fill ram-progress';
+                if (typeof rssMb === 'number' && acctMemLim && acctMemLim > 0) {
+                    const pct = Math.max(0, Math.min((rssMb / acctMemLim) * 100, 100));
+                    ramProgressBar.style.width = `${pct}%`;
+                    if (pct > 80) {
                         ramProgressBar.classList.add('danger');
-                    } else if (ramUsedMB > 1024) { // 1GB
+                    } else if (pct > 60) {
                         ramProgressBar.classList.add('warning');
                     }
-                }
-                
-                if (ramUsedEl) {
-                    ramUsedEl.textContent = `${ramUsedMB.toFixed(2)} MB`;
-                }
-                
-                if (ramThreadsEl && metrics.memory.num_threads) {
-                    ramThreadsEl.textContent = `${metrics.memory.num_threads} threads`;
+                } else {
+                    ramProgressBar.style.width = '0%';
                 }
             }
-            
-            // Update I/O (Disk Read/Write)
+
+            // 3. Project HTTP Bandwidth (Today & Month for Flask HTTP + Apache Static if readable)
             const bandwidthSentEl = document.getElementById('bandwidthSent');
             const bandwidthRecvEl = document.getElementById('bandwidthRecv');
+            const bandwidthMonthTotalEl = document.getElementById('bandwidthMonthTotal');
+            const bandwidthApacheStaticEl = document.getElementById('bandwidthApacheStatic');
             const bandwidthTotalEl = document.getElementById('bandwidthTotal');
             const networkConnectionsEl = document.getElementById('networkConnections');
-            
-            if (metrics.network) {
-                const sentMB = metrics.network.sent_mb || 0;
-                const recvMB = metrics.network.recv_mb || 0;
-                const totalMB = sentMB + recvMB;
-                const connections = metrics.network.connections || 0;
-                
-                if (bandwidthSentEl) {
-                    bandwidthSentEl.textContent = `${sentMB.toFixed(2)} MB`;
+
+            const conn = proj.connections || {};
+            if (networkConnectionsEl) {
+                const onlinePart = typeof conn.online_users === 'number' ? `${conn.online_users} online` : 'Online: Unavailable';
+                const sockPart = typeof conn.worker_sockets === 'number' ? `${conn.worker_sockets} worker sockets` : 'Sockets: Unavailable';
+                networkConnectionsEl.textContent = `${onlinePart} • ${sockPart}`;
+            }
+
+            const bw = proj.bandwidth || {};
+            const flaskBw = bw.flask_http || {};
+            const today = flaskBw.today || {};
+            const month = flaskBw.month || {};
+
+            if (bandwidthSentEl) {
+                bandwidthSentEl.textContent = formatMb(today.sent_mb);
+            }
+            if (bandwidthRecvEl) {
+                bandwidthRecvEl.textContent = formatMb(today.recv_mb);
+            }
+            if (bandwidthMonthTotalEl) {
+                if (typeof month.total_mb === 'number') {
+                    bandwidthMonthTotalEl.textContent = `${month.total_mb.toFixed(2)} MB (S ${month.sent_mb.toFixed(2)} / R ${month.recv_mb.toFixed(2)})`;
+                } else {
+                    bandwidthMonthTotalEl.textContent = 'Unavailable';
                 }
-                
-                if (bandwidthRecvEl) {
-                    bandwidthRecvEl.textContent = `${recvMB.toFixed(2)} MB`;
+            }
+            if (bandwidthTotalEl) {
+                const todayTotText = typeof today.total_mb === 'number' ? `${today.total_mb.toFixed(2)} MB` : 'Unavailable';
+                const storageLabel = metrics.storage_backend || 'unknown';
+                bandwidthTotalEl.textContent = `Today Total: ${todayTotText} • Store: ${storageLabel}`;
+            }
+
+            const apacheBw = bw.apache_static || {};
+            if (bandwidthApacheStaticEl) {
+                if (apacheBw.status === 'ok' && apacheBw.today && typeof apacheBw.today.sent_mb === 'number') {
+                    const mSent = apacheBw.month && typeof apacheBw.month.sent_mb === 'number' ? `${apacheBw.month.sent_mb.toFixed(2)} MB` : 'Unavailable';
+                    bandwidthApacheStaticEl.textContent = `Today ${apacheBw.today.sent_mb.toFixed(2)} MB / Mo ${mSent}`;
+                    bandwidthApacheStaticEl.title = apacheBw.note || '';
+                } else {
+                    bandwidthApacheStaticEl.textContent = 'Unavailable';
+                    bandwidthApacheStaticEl.title = apacheBw.reason || 'Apache domlogs not readable';
                 }
-                
-                if (bandwidthTotalEl) {
-                    bandwidthTotalEl.textContent = `Total: ${totalMB.toFixed(2)} MB`;
+            }
+
+            // 4. Explicit Scope Breakdown Strip
+            const scopeProjectEl = document.getElementById('scopeProjectSummary');
+            const scopeAccountEl = document.getElementById('scopeAccountSummary');
+            const scopeHostEl = document.getElementById('scopeHostSummary');
+
+            if (scopeProjectEl) {
+                const pidList = Array.isArray(workers.pids) && workers.pids.length ? `PIDs: ${workers.pids.join(', ')}` : 'PIDs: Unavailable';
+                const reqsToday = typeof today.requests === 'number' ? `${today.requests} reqs today` : 'Requests: Unavailable';
+                scopeProjectEl.textContent = `${workerLabel} (${pidList}) • ${reqsToday}`;
+            }
+            if (scopeAccountEl) {
+                if (acct.status === 'ok' || acct.status === 'partial') {
+                    const parts = [];
+                    parts.push(`CPU: ${typeof acct.cpu_usage_percent === 'number' ? `${acct.cpu_usage_percent}%` : 'Unavailable'}${acctCpuLim !== null ? ` / ${acctCpuLim}%` : ''}`);
+                    parts.push(`RAM: ${typeof acct.memory_used_mb === 'number' ? `${acct.memory_used_mb} MB` : 'Unavailable'}${acctMemLim !== null ? ` / ${acctMemLim} MB` : ''}`);
+                    if (typeof acct.bandwidth_month_mb === 'number') {
+                        parts.push(`Mo BW: ${acct.bandwidth_month_mb.toFixed(2)} MB`);
+                    }
+                    scopeAccountEl.textContent = parts.join(' • ');
+                } else {
+                    scopeAccountEl.textContent = 'Unavailable';
+                    scopeAccountEl.title = acct.reason || 'Requires cPanel API token';
                 }
-                
-                if (networkConnectionsEl) {
-                    networkConnectionsEl.textContent = `${connections} connections`;
-                }
+            }
+            if (scopeHostEl) {
+                const coresTxt = typeof host.hardware_cores === 'number' ? `${host.hardware_cores} cores` : 'Cores: Unavailable';
+                const ramTxt = typeof host.total_memory_gb === 'number' ? `${host.total_memory_gb.toFixed(2)} GB RAM` : 'RAM: Unavailable';
+                scopeHostEl.textContent = `${coresTxt} • ${ramTxt} (Not project quota)`;
             }
         }
         
@@ -947,6 +1058,7 @@
         
         // Add refresh button functionality
         document.querySelectorAll('.card-action-btn').forEach(btn => {
+            if (btn.dataset.monitoringRefresh === 'true') return;
             btn.addEventListener('click', function(e) {
                 e.preventDefault();
                 const icon = this.querySelector('i').className;
@@ -1026,6 +1138,222 @@
                     window.location.href = '/';
                 }
             }
+        }
+
+        // =========================================================================
+        // Admin Add Property Modal & Handlers
+        // =========================================================================
+        let adminUploadedPropertyImages = [];
+
+        function renderAdminPropertyImagePreviews() {
+            const grid = document.getElementById('adminPropImagesPreview');
+            if (!grid) return;
+            grid.innerHTML = adminUploadedPropertyImages.map((url, idx) => `
+                <div style="position: relative; width: 72px; height: 54px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(212,175,55,0.4);">
+                    <img src="${url}" alt="Property preview" style="width: 100%; height: 100%; object-fit: cover;">
+                    <button type="button" onclick="removeAdminUploadedImage(${idx})" title="Remove image" style="position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; border: none; background: rgba(0,0,0,0.75); color: #fff; font-size: 11px; line-height: 1; cursor: pointer;">&times;</button>
+                </div>
+            `).join('');
+        }
+
+        function removeAdminUploadedImage(idx) {
+            adminUploadedPropertyImages.splice(idx, 1);
+            renderAdminPropertyImagePreviews();
+        }
+
+        async function loadAdminPropertyOwners() {
+            const selectEl = document.getElementById('adminPropOwnerSelect');
+            if (!selectEl) return;
+
+            const currentUser = (typeof authManager !== 'undefined') ? authManager.getUser() : null;
+            const options = [];
+            if (currentUser && currentUser.id) {
+                const fullName = `${currentUser.first_name || ''} ${currentUser.last_name || ''}`.trim() || currentUser.email || 'Admin';
+                options.push(`<option value="${currentUser.id}">${fullName} (You / ${currentUser.user_type || 'admin'})</option>`);
+            }
+
+            try {
+                const token = (typeof authManager !== 'undefined') ? authManager.getToken() : null;
+                const res = await fetch('/api/users/?include_admins=true&limit=200', {
+                    headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+                });
+                if (res.ok) {
+                    const users = await res.json();
+                    users.forEach(u => {
+                        if (currentUser && u.id === currentUser.id) return;
+                        const role = (u.user_type || '').toLowerCase();
+                        if (role === 'owner' || role === 'admin' || role === 'consultant' || u.is_admin) {
+                            const label = `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.email;
+                            options.push(`<option value="${u.id}">${label} (${u.email} • ${u.user_type || 'user'})</option>`);
+                        }
+                    });
+                }
+            } catch (err) {
+                console.warn('Could not load property owner choices:', err);
+            }
+
+            selectEl.innerHTML = options.length > 0 ? options.join('') : '<option value="">Current Authenticated Admin</option>';
+        }
+
+        function openAdminAddPropertyModal() {
+            const modal = document.getElementById('adminAddPropertyModal');
+            if (!modal) return;
+            const form = document.getElementById('adminAddPropertyForm');
+            if (form) form.reset();
+            adminUploadedPropertyImages = [];
+            renderAdminPropertyImagePreviews();
+            modal.style.display = 'flex';
+            loadAdminPropertyOwners();
+        }
+
+        function closeAdminAddPropertyModal() {
+            const modal = document.getElementById('adminAddPropertyModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        async function uploadAdminPropertyImages() {
+            const input = document.getElementById('adminPropImageFiles');
+            const files = input ? Array.from(input.files || []) : [];
+            if (files.length === 0) {
+                showNotificationMessage('Please select image file(s) first.', 'info');
+                return;
+            }
+            const token = (typeof authManager !== 'undefined') ? authManager.getToken() : null;
+            let uploadedCount = 0;
+            for (const file of files) {
+                const fd = new FormData();
+                fd.append('file', file);
+                try {
+                    const res = await fetch('/api/properties/upload-media', {
+                        method: 'POST',
+                        headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+                        body: fd
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data && data.url) {
+                            adminUploadedPropertyImages.push(data.url);
+                            uploadedCount += 1;
+                        }
+                    } else {
+                        const errData = await res.json().catch(() => ({}));
+                        showNotificationMessage(errData.detail || errData.error || `Failed to upload ${file.name}`, 'error');
+                    }
+                } catch (err) {
+                    console.error('Image upload error:', err);
+                    showNotificationMessage(`Error uploading ${file.name}`, 'error');
+                }
+            }
+            if (uploadedCount > 0) {
+                renderAdminPropertyImagePreviews();
+                if (input) input.value = '';
+                showNotificationMessage(`Uploaded ${uploadedCount} property image(s).`, 'success');
+            }
+        }
+
+        async function uploadAdminPropertyVideo() {
+            const input = document.getElementById('adminPropVideoFile');
+            const file = input && input.files ? input.files[0] : null;
+            if (!file) {
+                showNotificationMessage('Please select a video file first.', 'info');
+                return;
+            }
+            const token = (typeof authManager !== 'undefined') ? authManager.getToken() : null;
+            const fd = new FormData();
+            fd.append('file', file);
+            try {
+                const res = await fetch('/api/properties/upload-media', {
+                    method: 'POST',
+                    headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+                    body: fd
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.url) {
+                    const vidUrlEl = document.getElementById('adminPropVideoUrl');
+                    if (vidUrlEl) vidUrlEl.value = data.url;
+                    if (input) input.value = '';
+                    showNotificationMessage('Property video uploaded successfully.', 'success');
+                } else {
+                    showNotificationMessage(data.detail || data.error || 'Failed to upload video', 'error');
+                }
+            } catch (err) {
+                console.error('Video upload error:', err);
+                showNotificationMessage('Error uploading video', 'error');
+            }
+        }
+
+        async function submitAdminNewProperty(e) {
+            e.preventDefault();
+            const submitBtn = document.getElementById('adminPropSubmitBtn');
+            const origLabel = submitBtn ? submitBtn.textContent : 'Publish Property';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Publishing...';
+            }
+
+            try {
+                const imageUrlInput = (document.getElementById('adminPropImageUrl')?.value || '').trim();
+                const imageUrls = [...adminUploadedPropertyImages];
+                if (imageUrlInput) imageUrls.push(imageUrlInput);
+
+                const ownerVal = document.getElementById('adminPropOwnerSelect')?.value;
+                const videoVal = (document.getElementById('adminPropVideoUrl')?.value || '').trim();
+
+                const payload = {
+                    title: (document.getElementById('adminPropTitle')?.value || '').trim(),
+                    property_type: document.getElementById('adminPropType')?.value || 'RESIDENTIAL',
+                    listing_type: document.getElementById('adminPropListingType')?.value || 'sale',
+                    price: parseFloat(document.getElementById('adminPropPrice')?.value),
+                    address: (document.getElementById('adminPropAddress')?.value || '').trim(),
+                    city: (document.getElementById('adminPropCity')?.value || '').trim(),
+                    state: (document.getElementById('adminPropState')?.value || '').trim(),
+                    zip_code: (document.getElementById('adminPropZipCode')?.value || '').trim() || '00000',
+                    bedrooms: document.getElementById('adminPropBeds')?.value ? parseInt(document.getElementById('adminPropBeds').value, 10) : null,
+                    bathrooms: document.getElementById('adminPropBaths')?.value ? parseInt(document.getElementById('adminPropBaths').value, 10) : null,
+                    area_sqft: document.getElementById('adminPropArea')?.value ? parseFloat(document.getElementById('adminPropArea').value) : null,
+                    description: (document.getElementById('adminPropDescription')?.value || '').trim() || null,
+                    image_urls: imageUrls,
+                    video_url: videoVal || null,
+                    foreign_buyer_eligible: Boolean(document.getElementById('adminPropForeignEligible')?.checked),
+                    is_available: Boolean(document.getElementById('adminPropAvailable')?.checked)
+                };
+                if (ownerVal) {
+                    payload.owner_id = parseInt(ownerVal, 10);
+                }
+
+                const token = (typeof authManager !== 'undefined') ? authManager.getToken() : null;
+                const res = await fetch('/api/properties/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const resData = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    throw new Error(resData.detail || resData.error || `Failed to create property (HTTP ${res.status})`);
+                }
+
+                closeAdminAddPropertyModal();
+                showNotificationMessage(`Property "${resData.title || payload.title}" added successfully!`, 'success');
+                await loadDashboardData();
+            } catch (err) {
+                console.error('Error creating property:', err);
+                showNotificationMessage(err.message || 'Failed to create property', 'error');
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = origLabel;
+                }
+            }
+        }
+
+        const adminAddPropModalEl = document.getElementById('adminAddPropertyModal');
+        if (adminAddPropModalEl) {
+            adminAddPropModalEl.addEventListener('click', function(e) {
+                if (e.target === this) closeAdminAddPropertyModal();
+            });
         }
 
         // Admin Dashboard Background Slider Rotation (Exact Home Page Timing & Transition)

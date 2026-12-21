@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 
 
 
@@ -921,9 +921,11 @@
 
 
 
-                        <div class="card-actions">
+                        <div class="card-actions" style="display: flex; align-items: center; gap: 0.65rem;">
 
-
+                            <button type="button" onclick="openAdminAddPropertyModal()" style="display: inline-flex; align-items: center; gap: 0.45rem; background: linear-gradient(135deg, #ECC94B, #D4AF37); color: #08110D; border: none; border-radius: 10px; padding: 0.5rem 0.95rem; font-size: 0.84rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);">
+                                <i class="fas fa-plus"></i> Add Property
+                            </button>
 
                             <button class="card-action-btn" onclick="loadDashboardData(); showNotificationMessage('Refreshing dashboard data...', 'info');">
 
@@ -979,9 +981,13 @@
 
                             <div class="stat-change positive" id="propertiesChange">Loading...</div>
 
-                            <div class="stat-breakdown" id="propertiesBreakdown">
+                            <div class="stat-breakdown" id="propertiesBreakdown" style="display: flex; flex-direction: column; gap: 0.35rem; align-items: center;">
 
                                 <small>Active: <span id="activeProperties" style="color: #FFDF73 !important; font-weight: 700 !important;">0</span> | Total: <span id="totalPropertiesCount" style="color: #FFDF73 !important; font-weight: 700 !important;">0</span></small>
+
+                                <button type="button" onclick="openAdminAddPropertyModal()" style="background: rgba(212, 175, 55, 0.16); color: #FFDF73; border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 999px; padding: 0.22rem 0.7rem; font-size: 0.74rem; font-weight: 700; cursor: pointer;">
+                                    <i class="fas fa-plus"></i> Add New Property
+                                </button>
 
                             </div>
 
@@ -1057,35 +1063,21 @@
 
                         <div class="card-title-section">
 
-
-
                             <i class="fas fa-server card-icon"></i>
-
-
 
                             <h3 class="card-title">Application Monitoring</h3>
 
-
+                            <span id="monitoringDomainBadge" style="font-size: 0.78rem; color: #94A3B8; font-weight: 500; margin-left: 0.5rem;">Project Server Telemetry</span>
 
                         </div>
 
-
-
                         <div class="card-actions">
 
-
-
-                            <button class="card-action-btn" onclick="refreshSystemMetrics()">
-
-
+                            <button class="card-action-btn" data-monitoring-refresh="true" onclick="refreshSystemMetrics()" title="Refresh application metrics">
 
                                 <i class="fas fa-refresh"></i>
 
-
-
                             </button>
-
-
 
                         </div>
 
@@ -1133,51 +1125,33 @@
 
                                 <div class="monitor-title">
 
+                                    <h4>CPU Usage (Project)</h4>
 
-
-                                    <h4>CPU Usage</h4>
-
-
-
-                                    <span class="monitor-subtitle" id="cpuCores">0 cores</span>
-
-
+                                    <span class="monitor-subtitle" id="cpuCores">Loading workers...</span>
 
                             </div>
 
-
-
                             </div>
-
-
 
                             <div class="monitor-content">
 
-
-
-                                <div class="monitor-value" id="cpuUsage">0.00%</div>
-
-
+                                <div class="monitor-value" id="cpuUsage">--</div>
 
                                 <div class="monitor-progress">
 
-
-
                                     <div class="progress-bar">
-
-
 
                                         <div class="progress-fill cpu-progress" id="cpuProgressBar" style="width: 0%"></div>
 
-
-
                         </div>
-
-
 
                                 </div>
 
+                                <div class="monitor-details">
 
+                                    Account CPU Limit: <span id="cpuAccountLimit">Unavailable</span>
+
+                                </div>
 
                             </div>
 
@@ -1217,63 +1191,33 @@
 
                                 <div class="monitor-title">
 
+                                    <h4>RAM Usage (Project)</h4>
 
-
-                                    <h4>RAM Usage</h4>
-
-
-
-                                    <span class="monitor-subtitle" id="ramThreads">0 threads</span>
-
-
+                                    <span class="monitor-subtitle" id="ramThreads">Loading workers...</span>
 
                                     </div>
 
-
-
                                     </div>
-
-
 
                             <div class="monitor-content">
 
-
-
-                                <div class="monitor-value" id="ramUsage">0 MB</div>
-
-
+                                <div class="monitor-value" id="ramUsage">--</div>
 
                                 <div class="monitor-progress">
 
-
-
                                     <div class="progress-bar">
-
-
 
                                         <div class="progress-fill ram-progress" id="ramProgressBar" style="width: 0%"></div>
 
-
-
                                 </div>
 
-
-
                                     </div>
-
-
 
                                 <div class="monitor-details">
 
-
-
-                                    <span id="ramUsed">0 MB</span> used by application
-
-
+                                    <span id="ramUsed">--</span> combined workers &bull; Limit: <span id="ramAccountLimit">Unavailable</span>
 
                                     </div>
-
-
 
                                 </div>
 
@@ -1313,53 +1257,63 @@
 
                                 <div class="monitor-title">
 
+                                    <h4>HTTP Bandwidth (Project)</h4>
 
-
-                                    <h4>Bandwidth</h4>
-
-
-
-                                    <span class="monitor-subtitle" id="networkConnections">0 connections</span>
-
-
+                                    <span class="monitor-subtitle" id="networkConnections">Loading traffic...</span>
 
                                 </div>
 
-
-
                                     </div>
-
-
 
                             <div class="monitor-content">
 
-
-
                                 <div class="bandwidth-stats">
 
+                                    <div class="bandwidth-item" style="display: flex !important; justify-content: space-between !important; align-items: center !important; padding: 0.75rem 1rem !important; background: rgba(255, 255, 255, 0.05) !important; border: 1px solid rgba(212, 175, 55, 0.22) !important; border-radius: 12px !important;">
 
+                                        <div class="bandwidth-label" style="display: flex !important; align-items: center !important; gap: 0.65rem !important; font-weight: 600 !important; font-size: 0.9rem !important; color: #FFFFFF !important;">
 
-                                    <div class="bandwidth-item" style="display: flex !important; justify-content: space-between !important; align-items: center !important; padding: 0.85rem 1.1rem !important; background: rgba(255, 255, 255, 0.05) !important; border: 1px solid rgba(212, 175, 55, 0.22) !important; border-radius: 12px !important;">
-
-                                        <div class="bandwidth-label" style="display: flex !important; align-items: center !important; gap: 0.65rem !important; font-weight: 600 !important; font-size: 0.92rem !important; color: #FFFFFF !important;">
-
-                                            <i class="fas fa-upload" style="color: #4ADE80 !important; font-size: 1.05rem !important;"></i> Sent
+                                            <i class="fas fa-upload" style="color: #4ADE80 !important; font-size: 1rem !important;"></i> Today Sent (Flask)
 
                                         </div>
 
-                                        <div class="bandwidth-value" id="bandwidthSent" style="font-size: 1.25rem !important; font-weight: 800 !important; color: #FFFFFF !important; background: none !important; -webkit-text-fill-color: #FFFFFF !important; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8) !important;">0.00 MB</div>
+                                        <div class="bandwidth-value" id="bandwidthSent" style="font-size: 1.1rem !important; font-weight: 800 !important; color: #FFFFFF !important; background: none !important; -webkit-text-fill-color: #FFFFFF !important; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8) !important;">--</div>
 
                                     </div>
 
-                                    <div class="bandwidth-item" style="display: flex !important; justify-content: space-between !important; align-items: center !important; padding: 0.85rem 1.1rem !important; background: rgba(255, 255, 255, 0.05) !important; border: 1px solid rgba(212, 175, 55, 0.22) !important; border-radius: 12px !important;">
+                                    <div class="bandwidth-item" style="display: flex !important; justify-content: space-between !important; align-items: center !important; padding: 0.75rem 1rem !important; background: rgba(255, 255, 255, 0.05) !important; border: 1px solid rgba(212, 175, 55, 0.22) !important; border-radius: 12px !important;">
 
-                                        <div class="bandwidth-label" style="display: flex !important; align-items: center !important; gap: 0.65rem !important; font-weight: 600 !important; font-size: 0.92rem !important; color: #FFFFFF !important;">
+                                        <div class="bandwidth-label" style="display: flex !important; align-items: center !important; gap: 0.65rem !important; font-weight: 600 !important; font-size: 0.9rem !important; color: #FFFFFF !important;">
 
-                                            <i class="fas fa-download" style="color: #60A5FA !important; font-size: 1.05rem !important;"></i> Received
+                                            <i class="fas fa-download" style="color: #60A5FA !important; font-size: 1rem !important;"></i> Today Recv (Flask)
 
                                         </div>
 
-                                        <div class="bandwidth-value" id="bandwidthRecv" style="font-size: 1.25rem !important; font-weight: 800 !important; color: #FFFFFF !important; background: none !important; -webkit-text-fill-color: #FFFFFF !important; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8) !important;">0.00 MB</div>
+                                        <div class="bandwidth-value" id="bandwidthRecv" style="font-size: 1.1rem !important; font-weight: 800 !important; color: #FFFFFF !important; background: none !important; -webkit-text-fill-color: #FFFFFF !important; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8) !important;">--</div>
+
+                                    </div>
+
+                                    <div class="bandwidth-item" style="display: flex !important; justify-content: space-between !important; align-items: center !important; padding: 0.75rem 1rem !important; background: rgba(255, 255, 255, 0.05) !important; border: 1px solid rgba(212, 175, 55, 0.22) !important; border-radius: 12px !important;">
+
+                                        <div class="bandwidth-label" style="display: flex !important; align-items: center !important; gap: 0.65rem !important; font-weight: 600 !important; font-size: 0.88rem !important; color: #FFFFFF !important;">
+
+                                            <i class="fas fa-calendar-alt" style="color: #D4AF37 !important; font-size: 1rem !important;"></i> Month (Flask HTTP)
+
+                                        </div>
+
+                                        <div class="bandwidth-value" id="bandwidthMonthTotal" style="font-size: 0.95rem !important; font-weight: 700 !important; color: #FFFFFF !important; background: none !important; -webkit-text-fill-color: #FFFFFF !important; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8) !important;">--</div>
+
+                                    </div>
+
+                                    <div class="bandwidth-item" style="display: flex !important; justify-content: space-between !important; align-items: center !important; padding: 0.75rem 1rem !important; background: rgba(255, 255, 255, 0.05) !important; border: 1px solid rgba(212, 175, 55, 0.22) !important; border-radius: 12px !important;">
+
+                                        <div class="bandwidth-label" style="display: flex !important; align-items: center !important; gap: 0.65rem !important; font-weight: 600 !important; font-size: 0.88rem !important; color: #FFFFFF !important;">
+
+                                            <i class="fas fa-file-code" style="color: #A78BFA !important; font-size: 1rem !important;"></i> Static Files (Apache)
+
+                                        </div>
+
+                                        <div class="bandwidth-value" id="bandwidthApacheStatic" style="font-size: 0.92rem !important; font-weight: 700 !important; color: #CBD5E1 !important; background: none !important; -webkit-text-fill-color: #CBD5E1 !important; text-shadow: none !important;">Unavailable</div>
 
                                     </div>
 
@@ -1373,25 +1327,30 @@
 
 
 
-                                    <span id="bandwidthTotal">Total: 0 MB</span>
-
-
+                                    <span id="bandwidthTotal">Today Total: --</span>
 
                 </div>
 
-
-
             </div>
-
-
 
                         </div>
 
-
-
                     </div>
 
-
+                    <div id="monitoringScopeBreakdown" style="margin-top: 1.25rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.85rem;">
+                        <div style="padding: 0.85rem 1rem; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(212,175,55,0.2);">
+                            <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #D4AF37; font-weight: 700;">Project Scope (Flask App)</div>
+                            <div id="scopeProjectSummary" style="margin-top: 0.35rem; font-size: 0.86rem; color: #E2E8F0;">Loading...</div>
+                        </div>
+                        <div style="padding: 0.85rem 1rem; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(212,175,55,0.2);">
+                            <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #60A5FA; font-weight: 700;">Hosting Account (cPanel / LVE)</div>
+                            <div id="scopeAccountSummary" style="margin-top: 0.35rem; font-size: 0.86rem; color: #CBD5E1;">Unavailable</div>
+                        </div>
+                        <div style="padding: 0.85rem 1rem; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(212,175,55,0.2);">
+                            <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #94A3B8; font-weight: 700;">Total Server Hardware (Context)</div>
+                            <div id="scopeHostSummary" style="margin-top: 0.35rem; font-size: 0.86rem; color: #CBD5E1;">Unavailable</div>
+                        </div>
+                    </div>
 
                 </div>
 
@@ -1811,6 +1770,9 @@
                         <p class="register-subtitle">Comprehensive administrative inventory of all properties and their registered owners.</p>
                     </div>
                     <div class="register-header-actions">
+                        <button type="button" class="btn-register-action btn-gold" onclick="openAdminAddPropertyModal()">
+                            <i class="fas fa-plus"></i> Add Property
+                        </button>
                         <button type="button" class="btn-register-action btn-outline" onclick="showDashboardOverview()">
                             <i class="fas fa-tachometer-alt"></i> Dashboard Overview
                         </button>
@@ -1948,6 +1910,124 @@
             </div>
         </div>
 
+        <!-- ========================================================================== -->
+        <!-- ADD NEW PROPERTY MODAL (ADMIN DASHBOARD) -->
+        <!-- ========================================================================== -->
+        <div id="adminAddPropertyModal" style="display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 1.25rem;">
+            <div style="background: #0E1318; border: 1.5px solid rgba(212, 175, 55, 0.45); border-radius: 18px; max-width: 720px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 2rem; position: relative; box-shadow: 0 25px 60px rgba(0,0,0,0.85);">
+                <button type="button" onclick="closeAdminAddPropertyModal()" aria-label="Close modal" style="position: absolute; top: 1.25rem; right: 1.25rem; background: rgba(255,255,255,0.08); border: 1px solid rgba(212,175,55,0.3); color: #FFFFFF; width: 34px; height: 34px; border-radius: 8px; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center;">&times;</button>
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(212,175,55,0.2); padding-bottom: 1rem;">
+                    <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(212,175,55,0.15); display: flex; align-items: center; justify-content: center; color: #FFDF73; font-size: 1.2rem;">
+                        <i class="fas fa-plus-circle"></i>
+                    </div>
+                    <div>
+                        <h2 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.4rem; color: #FFFFFF; margin: 0;">Add New Property</h2>
+                        <p style="font-size: 0.85rem; color: #94A3B8; margin: 3px 0 0 0;">Publish a verified property listing directly from the Admin Dashboard</p>
+                    </div>
+                </div>
+                <form id="adminAddPropertyForm" onsubmit="submitAdminNewProperty(event)">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+                        <div style="grid-column: 1 / -1;">
+                            <label for="adminPropTitle" style="color: #D4AF37; font-size: 0.86rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Property Title *</label>
+                            <input type="text" id="adminPropTitle" required placeholder="e.g. The Sovereign Sea-Facing Penthouse" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                        </div>
+                        <div>
+                            <label for="adminPropType" style="color: #D4AF37; font-size: 0.86rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Property Type *</label>
+                            <select id="adminPropType" required style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                                <option value="RESIDENTIAL">Residential (Villa / Apartment / Penthouse)</option>
+                                <option value="COMMERCIAL">Commercial Landmark</option>
+                                <option value="OFFICE">Private Office Atelier</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="adminPropListingType" style="color: #D4AF37; font-size: 0.86rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Listing Purpose *</label>
+                            <select id="adminPropListingType" required style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                                <option value="sale">For Sale</option>
+                                <option value="rent">For Rent</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="adminPropPrice" style="color: #D4AF37; font-size: 0.86rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Price (&#8377; / USD) *</label>
+                            <input type="number" id="adminPropPrice" required min="0" step="0.01" placeholder="e.g. 48500000" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                        </div>
+                        <div>
+                            <label for="adminPropOwnerSelect" style="color: #D4AF37; font-size: 0.86rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Assign Owner *</label>
+                            <select id="adminPropOwnerSelect" required style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                                <option value="">Loading owners...</option>
+                            </select>
+                        </div>
+                        <div style="grid-column: 1 / -1;">
+                            <label for="adminPropAddress" style="color: #D4AF37; font-size: 0.86rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Street Address *</label>
+                            <input type="text" id="adminPropAddress" required placeholder="e.g. 42 Lavelle Road, Central Business District" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                        </div>
+                        <div>
+                            <label for="adminPropCity" style="color: #D4AF37; font-size: 0.86rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">City *</label>
+                            <input type="text" id="adminPropCity" required placeholder="e.g. Bengaluru" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                        </div>
+                        <div>
+                            <label for="adminPropState" style="color: #D4AF37; font-size: 0.86rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">State / Country *</label>
+                            <input type="text" id="adminPropState" required placeholder="e.g. Karnataka" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                        </div>
+                        <div>
+                            <label for="adminPropZipCode" style="color: #D4AF37; font-size: 0.86rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Zip / Postal Code</label>
+                            <input type="text" id="adminPropZipCode" placeholder="e.g. 560001" value="560001" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                        </div>
+                        <div>
+                            <label for="adminPropBeds" style="color: #D4AF37; font-size: 0.86rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Bedrooms</label>
+                            <input type="number" id="adminPropBeds" min="0" value="4" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                        </div>
+                        <div>
+                            <label for="adminPropBaths" style="color: #D4AF37; font-size: 0.86rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Bathrooms</label>
+                            <input type="number" id="adminPropBaths" min="0" value="4" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                        </div>
+                        <div>
+                            <label for="adminPropArea" style="color: #D4AF37; font-size: 0.86rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Area (Sq. Ft.)</label>
+                            <input type="number" id="adminPropArea" min="0" step="0.01" value="4200" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                        </div>
+                        <div style="grid-column: 1 / -1; background: rgba(255,255,255,0.03); border: 1px solid rgba(212,175,55,0.22); border-radius: 10px; padding: 0.9rem;">
+                            <label style="color: #D4AF37; font-size: 0.86rem; font-weight: 600; display: block; margin-bottom: 0.45rem;">Property Photos (Upload Files or Image URL)</label>
+                            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.6rem;">
+                                <input type="file" id="adminPropImageFiles" multiple accept="image/*" style="flex: 1; min-width: 200px; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #CBD5E1; padding: 0.45rem 0.65rem;">
+                                <button type="button" onclick="uploadAdminPropertyImages()" style="background: rgba(212,175,55,0.18); border: 1px solid rgba(212,175,55,0.45); color: #FFDF73; border-radius: 8px; padding: 0.5rem 0.9rem; cursor: pointer; font-weight: 600;">
+                                    <i class="fas fa-upload"></i> Upload Images
+                                </button>
+                            </div>
+                            <input type="url" id="adminPropImageUrl" placeholder="Or paste direct image URL (https://...)" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.55rem 0.85rem;">
+                            <div id="adminPropImagesPreview" style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem;"></div>
+                        </div>
+                        <div style="grid-column: 1 / -1; background: rgba(255,255,255,0.03); border: 1px solid rgba(212,175,55,0.22); border-radius: 10px; padding: 0.9rem;">
+                            <label style="color: #D4AF37; font-size: 0.86rem; font-weight: 600; display: block; margin-bottom: 0.45rem;">Property Video Tour (Optional)</label>
+                            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
+                                <input type="file" id="adminPropVideoFile" accept="video/*" style="flex: 1; min-width: 200px; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #CBD5E1; padding: 0.45rem 0.65rem;">
+                                <button type="button" onclick="uploadAdminPropertyVideo()" style="background: rgba(212,175,55,0.18); border: 1px solid rgba(212,175,55,0.45); color: #FFDF73; border-radius: 8px; padding: 0.5rem 0.9rem; cursor: pointer; font-weight: 600;">
+                                    <i class="fas fa-video"></i> Upload Video
+                                </button>
+                            </div>
+                            <input type="text" id="adminPropVideoUrl" placeholder="Uploaded video path or external URL" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.55rem 0.85rem;">
+                        </div>
+                        <div style="grid-column: 1 / -1;">
+                            <label for="adminPropDescription" style="color: #D4AF37; font-size: 0.86rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Description</label>
+                            <textarea id="adminPropDescription" rows="3" placeholder="Architectural specifications, views, and estate highlights..." style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem; font-family: inherit;"></textarea>
+                        </div>
+                        <div style="grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 1.5rem; padding-top: 0.25rem;">
+                            <label style="display: flex; align-items: center; gap: 0.5rem; color: #E2E8F0; font-size: 0.88rem; cursor: pointer;">
+                                <input type="checkbox" id="adminPropForeignEligible" checked style="width: 17px; height: 17px; accent-color: #34D399;">
+                                Foreign Buyer / NRI Eligible
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem; color: #E2E8F0; font-size: 0.88rem; cursor: pointer;">
+                                <input type="checkbox" id="adminPropAvailable" checked style="width: 17px; height: 17px; accent-color: #D4AF37;">
+                                Active &amp; Available for Listing
+                            </label>
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: flex-end; gap: 0.9rem; border-top: 1px solid rgba(212,175,55,0.2); padding-top: 1.15rem;">
+                        <button type="button" onclick="closeAdminAddPropertyModal()" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #CBD5E1; border-radius: 8px; padding: 0.6rem 1.35rem; cursor: pointer; font-weight: 600;">Cancel</button>
+                        <button type="submit" id="adminPropSubmitBtn" style="background: linear-gradient(135deg, #ECC94B, #D4AF37); color: #08110D; border: none; border-radius: 8px; padding: 0.6rem 1.6rem; cursor: pointer; font-weight: 700; box-shadow: 0 4px 15px rgba(212,175,55,0.35);">Publish Property</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
 
 
 
@@ -1956,7 +2036,7 @@
 
 
 
-  <script src="/js/admin_dashboard.js?v=20261119_home_theme_align_02"></script>
+  <script src="/js/admin_dashboard.js?v=20261221_admin_add_prop_02"></script>
 
 
 

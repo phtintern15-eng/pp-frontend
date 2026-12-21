@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -1186,16 +1186,31 @@ body.dark-dashboard {
                     <div>
                         <label style="color: #D4AF37; font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Category *</label>
                         <select id="newPropCategory" required style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
-                            <option value="Villa">Villa / Chalet</option>
-                            <option value="Apartment">Apartment</option>
-                            <option value="Penthouse">Penthouse</option>
-                            <option value="Estate">Heritage Estate</option>
-                            <option value="Commercial">Commercial</option>
+                            <option value="RESIDENTIAL">Residential (Villa / Apartment / Penthouse)</option>
+                            <option value="COMMERCIAL">Commercial Landmark</option>
+                            <option value="OFFICE">Private Office Atelier</option>
                         </select>
                     </div>
                     <div>
-                        <label style="color: #D4AF37; font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Price (USD/INR) *</label>
-                        <input type="number" id="newPropPrice" required min="1000" placeholder="e.g. 2450000" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                        <label style="color: #D4AF37; font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Listing Purpose *</label>
+                        <select id="newPropListingType" required style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                            <option value="sale">For Sale</option>
+                            <option value="rent">For Rent</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="color: #D4AF37; font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Price (&#8377; / USD) *</label>
+                        <input type="number" id="newPropPrice" required min="0" step="0.01" placeholder="e.g. 2450000" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                    </div>
+                    <div>
+                        <label style="color: #D4AF37; font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Owner *</label>
+                        <select id="newPropOwnerSelect" required style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                            <!-- Populated with owners & current admin -->
+                        </select>
+                    </div>
+                    <div style="grid-column: span 2;">
+                        <label style="color: #D4AF37; font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Street Address *</label>
+                        <input type="text" id="newPropAddress" required placeholder="e.g. 10480 Bellagio Road" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
                     </div>
                     <div>
                         <label style="color: #D4AF37; font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">City / Location *</label>
@@ -1204,6 +1219,10 @@ body.dark-dashboard {
                     <div>
                         <label style="color: #D4AF37; font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">State / Country *</label>
                         <input type="text" id="newPropState" required placeholder="e.g. California, USA" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                    </div>
+                    <div>
+                        <label style="color: #D4AF37; font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Zip / Postal Code</label>
+                        <input type="text" id="newPropZip" value="560001" placeholder="e.g. 560001" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
                     </div>
                     <div>
                         <label style="color: #D4AF37; font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Bedrooms</label>
@@ -1215,21 +1234,30 @@ body.dark-dashboard {
                     </div>
                     <div>
                         <label style="color: #D4AF37; font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Area (Sq. Ft.)</label>
-                        <input type="number" id="newPropArea" min="100" value="3500" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                        <input type="number" id="newPropArea" min="0" value="3500" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
                     </div>
-                    <div>
-                        <label style="color: #D4AF37; font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Owner</label>
-                        <select id="newPropOwnerSelect" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
-                            <!-- Populated with owners -->
-                        </select>
-                    </div>
-                    <div style="grid-column: span 2;">
-                        <label style="color: #D4AF37; font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Primary Image URL</label>
-                        <input type="url" id="newPropImage" placeholder="https://images.unsplash.com/..." style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                    <div style="grid-column: span 2; background: rgba(255,255,255,0.03); border: 1px solid rgba(212,175,55,0.22); border-radius: 10px; padding: 0.85rem;">
+                        <label style="color: #D4AF37; font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Property Photos (Upload or Direct URL)</label>
+                        <div style="display: flex; gap: 0.5rem; margin-bottom: 0.55rem; flex-wrap: wrap;">
+                            <input type="file" id="newPropImageFiles" multiple accept="image/*" style="flex: 1; min-width: 180px; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #CBD5E1; padding: 0.45rem 0.65rem;">
+                            <button type="button" onclick="uploadNewPropImages()" style="background: rgba(212,175,55,0.18); border: 1px solid rgba(212,175,55,0.45); color: #FFDF73; border-radius: 8px; padding: 0.45rem 0.85rem; cursor: pointer; font-weight: 600;">Upload</button>
+                        </div>
+                        <input type="url" id="newPropImage" placeholder="Or paste primary image URL (https://images.unsplash.com/...)" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.6rem 0.85rem;">
+                        <div id="newPropImagesPreview" style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem;"></div>
                     </div>
                     <div style="grid-column: span 2;">
                         <label style="color: #D4AF37; font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Description</label>
                         <textarea id="newPropDescription" rows="3" placeholder="Luxury specifications and estate details..." style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem; font-family: inherit;"></textarea>
+                    </div>
+                    <div style="grid-column: span 2; display: flex; flex-wrap: wrap; gap: 1.25rem;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; color: #E2E8F0; font-size: 0.88rem; cursor: pointer;">
+                            <input type="checkbox" id="newPropForeignEligible" checked style="width: 16px; height: 16px; accent-color: #34D399;">
+                            Foreign Buyer / NRI Eligible
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; color: #E2E8F0; font-size: 0.88rem; cursor: pointer;">
+                            <input type="checkbox" id="newPropAvailable" checked style="width: 16px; height: 16px; accent-color: #D4AF37;">
+                            Active &amp; Available
+                        </label>
                     </div>
                 </div>
                 <div style="display: flex; justify-content: flex-end; gap: 1rem; border-top: 1px solid rgba(212,175,55,0.2); padding-top: 1.25rem;">
@@ -1241,7 +1269,7 @@ body.dark-dashboard {
     </div>
 
     <!-- JavaScript Application -->
-    <script src="/js/admin_properties.js?v=20261204_actions_fix"></script>
+    <script src="/js/admin_properties.js?v=20261221_add_prop_fix"></script>
 
     <script>
     (function initAdminPropertiesHeroSlider() {
