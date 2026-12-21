@@ -1,4 +1,4 @@
-﻿// Admin Properties Management Controller
+// Admin Properties Management Controller
 let allAdminProperties = [];
 let filteredAdminProperties = [];
 let currentFilter = 'all';
@@ -366,12 +366,14 @@ async function submitNewProperty(e) {
         price,
         city,
         state,
+        zip_code: '00000',
         address: `${city}, ${state}`,
         bedrooms,
         bathrooms,
         area_sqft,
         owner_id,
         description,
+        image_urls: image_url && image_url.trim() ? [image_url.trim()] : [],
         listing_type: 'sale',
         is_available: true
     };
@@ -388,18 +390,7 @@ async function submitNewProperty(e) {
         });
 
         if (!res.ok) throw new Error('Failed to create property');
-        const created = await res.json();
-
-        // If image URL provided, upload/link image
-        if (image_url && created.id) {
-            try {
-                await fetch('/api/properties/upload-media', {
-                    method: 'POST',
-                    headers,
-                    body: JSON.stringify({ property_id: created.id, image_url, is_primary: true })
-                });
-            } catch (ignore) {}
-        }
+        await res.json();
 
         closeAddPropertyModal();
         document.getElementById('addPropertyForm').reset();

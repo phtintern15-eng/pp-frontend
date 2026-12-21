@@ -60,8 +60,8 @@ class AuthManager {
         try {
             const text = await response.text();
             const errorData = JSON.parse(text);
-            if (errorData && (errorData.detail || errorData.error)) {
-                errorMsg = errorData.detail || errorData.error;
+            if (errorData && (errorData.detail || errorData.error || errorData.message)) {
+                errorMsg = errorData.detail || errorData.error || errorData.message;
             }
         } catch (e) {}
         return errorMsg;
@@ -121,6 +121,7 @@ class AuthManager {
         try {
             const response = await fetch(`${this.apiBaseUrl}/auth/register`, {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: {
                     'Content-Type': 'application/json',
                 },
@@ -159,6 +160,7 @@ class AuthManager {
     async checkSession() {
         try {
             const response = await fetch(`${this.apiBaseUrl}/auth/session`, {
+                credentials: 'same-origin',
                 headers: this.getAuthHeaders()
             });
             if (response.ok) {
@@ -178,10 +180,11 @@ class AuthManager {
     // Get authenticated headers for API requests
     getAuthHeaders() {
         const token = this.getToken();
-        return {
-            'Content-Type': 'application/json',
-            'Authorization': token ? `Bearer ${token}` : ''
-        };
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
+        }
+        return headers;
     }
 
     // Make authenticated API request
@@ -328,7 +331,7 @@ if (!window.openRegisterModal) {
             modal.classList.add('active');
             document.body.style.overflow = 'hidden';
         } else {
-            window.location.href = '/login.html';
+            window.location.href = '/register.html';
         }
     };
 }

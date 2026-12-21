@@ -821,12 +821,12 @@ function openPropertyModal(id) {
         </h2>
       </div>
       <div style="display: flex; align-items: center; gap: 0.75rem;">
-        <button class="saved-heart-btn ${savedPropertyIds.includes(Number(prop.id)) ? 'is-saved' : ''}" 
-                onclick="toggleSaveProperty(${prop.id}, event); this.classList.toggle('is-saved'); this.innerHTML = '<i class=\\'fa' + (savedPropertyIds.includes(Number(${prop.id})) ? 's' : 'r') + ' fa-heart\\'></i>';"
+        <button class="saved-heart-btn ${savedPropertyIds.includes(String(prop.id)) ? 'is-saved' : ''}" 
+                onclick="toggleSaveProperty(${prop.id}, event); this.classList.toggle('is-saved'); this.innerHTML = '<i class=\\'fa' + (savedPropertyIds.includes(String(${prop.id})) ? 's' : 'r') + ' fa-heart\\'></i>';"
                 style="position: static; width: 42px; height: 42px;"
                 aria-label="Save property" 
-                title="${savedPropertyIds.includes(Number(prop.id)) ? 'Remove from saved' : 'Save to collection'}">
-          <i class="${savedPropertyIds.includes(Number(prop.id)) ? 'fas' : 'far'} fa-heart"></i>
+                title="${savedPropertyIds.includes(String(prop.id)) ? 'Remove from saved' : 'Save to collection'}">
+          <i class="${savedPropertyIds.includes(String(prop.id)) ? 'fas' : 'far'} fa-heart"></i>
         </button>
         <span class="badge-status badge-featured" style="padding: 0.5rem 1.15rem; font-size: 0.85rem;">${prop.status}</span>
         <a href="/foreign_investors.html" target="_blank" style="text-decoration: none; padding: 0.5rem 1rem; font-size: 0.82rem; font-weight: 700; color: #34D399; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 6px; display: inline-flex; align-items: center; gap: 0.4rem;" title="Foreign Buyer & NRI Acquisition Guide">
@@ -1045,7 +1045,7 @@ function applyCurrentFilters() {
   const filtered = propertiesData.filter(prop => {
     // 1. Category/Tab Filter (villas, penthouses, saved, all)
     if (currentFilter === 'saved') {
-      if (!savedPropertyIds.includes(Number(prop.id))) return false;
+      if (!savedPropertyIds.includes(String(prop.id))) return false;
     } else if (currentFilter !== 'all') {
       const propCat = (prop.category || '').toLowerCase();
       const propType = (prop.type || '').toLowerCase();
@@ -1596,12 +1596,10 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const yesBtn = document.getElementById('isForeignerYes');
-      const isForeign = yesBtn?.classList.contains('is-active') || 
-                        yesBtn?.style.background.includes('FFDF73') || 
-                        yesBtn?.style.background.includes('rgb');
-      const residenceCountry = document.getElementById('residenceCountry')?.value || (isForeign ? 'United States' : 'India');
-      const targetCountry = document.getElementById('targetPurchaseCountry')?.value || 'India';
-      const citizenshipStatus = document.getElementById('citizenshipStatus')?.value || (isForeign ? 'nri' : 'local');
+      const isForeign = yesBtn ? yesBtn.classList.contains('is-active') : false;
+      const residenceCountry = isForeign ? (document.getElementById('residenceCountry')?.value || 'United States') : 'India';
+      const targetCountry = isForeign ? (document.getElementById('targetPurchaseCountry')?.value || 'India') : 'India';
+      const citizenshipStatus = isForeign ? (document.getElementById('citizenshipStatus')?.value || 'nri') : 'local';
 
       const payload = {
         first_name: document.getElementById('ownerFirstName')?.value.trim() || '',
@@ -1669,12 +1667,10 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const yesBtn = document.getElementById('buyerIsForeignerYes');
-      const isForeign = yesBtn?.classList.contains('is-active') || 
-                        yesBtn?.style.background.includes('FFDF73') || 
-                        yesBtn?.style.background.includes('rgb');
-      const residenceCountry = document.getElementById('buyerResidenceCountry')?.value || (isForeign ? 'United States' : 'India');
-      const targetCountry = document.getElementById('buyerTargetPurchaseCountry')?.value || 'India';
-      const citizenshipStatus = document.getElementById('buyerCitizenshipStatus')?.value || (isForeign ? 'nri' : 'local');
+      const isForeign = yesBtn ? yesBtn.classList.contains('is-active') : false;
+      const residenceCountry = isForeign ? (document.getElementById('buyerResidenceCountry')?.value || 'United States') : 'India';
+      const targetCountry = isForeign ? (document.getElementById('buyerTargetPurchaseCountry')?.value || 'India') : 'India';
+      const citizenshipStatus = isForeign ? (document.getElementById('buyerCitizenshipStatus')?.value || 'nri') : 'local';
 
       const payload = {
         first_name: document.getElementById('buyerFirstName')?.value.trim() || '',
