@@ -292,7 +292,7 @@ button, input, select, textarea {
   box-shadow: var(--shadow-subtle);
   margin-bottom: 2.5rem;
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr auto;
+  grid-template-columns: 1.25fr 1fr 1fr 0.95fr auto;
   gap: 1.25rem;
   align-items: flex-end;
 }
@@ -1173,7 +1173,7 @@ button, input, select, textarea {
   box-shadow: var(--shadow-subtle);
   margin-bottom: 2.5rem;
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr auto;
+  grid-template-columns: 1.25fr 1fr 1fr 0.95fr auto;
   gap: 1.25rem;
   align-items: flex-end;
 }

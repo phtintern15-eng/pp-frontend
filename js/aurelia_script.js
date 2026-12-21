@@ -1373,10 +1373,11 @@ function mapDbPropertyToAurelia(p) {
       priceTier = numPrice >= 20000000 ? 'tier3' : (numPrice >= 10000000 ? 'tier2' : 'tier1');
     } else if (numPrice >= 100000) {
       priceDisplay = '₹' + (numPrice / 100000).toFixed(2).replace(/\.00$/, '') + ' Lakh';
+      if (String(p.listing_type || '').toLowerCase() === 'rent') priceDisplay += '/mo';
       priceTier = 'tier1';
     } else {
       priceDisplay = '₹' + numPrice.toLocaleString('en-IN');
-      if (p.listing_type === 'rent') priceDisplay += '/mo';
+      if (String(p.listing_type || '').toLowerCase() === 'rent') priceDisplay += '/mo';
       priceTier = 'tier1';
     }
   } else if (country === 'us') {
@@ -1448,6 +1449,7 @@ function mapDbPropertyToAurelia(p) {
     location: locDisplay,
     city: city || 'Prime City',
     category: category,
+    listingType: getPropertyListingType({ listing_type: rawListing, priceDisplay: priceDisplay }),
     priceValue: numPrice,
     priceDisplay: priceDisplay,
     priceTier: priceTier,
@@ -1461,6 +1463,17 @@ function mapDbPropertyToAurelia(p) {
     foreignBuyerEligible: p.foreign_buyer_eligible !== false,
     isDbProperty: true
   };
+}
+
+function getPropertyListingType(item) {
+  if (!item) return 'sale';
+  const raw = String(item.listingType || item.listing_type || '').trim().toLowerCase();
+  if (raw === 'rent' || raw === 'rental' || raw === 'lease') return 'rent';
+  if (raw === 'both' || raw === 'rent_and_sale' || (raw.includes('rent') && raw.includes('sale'))) return 'both';
+  if (raw === 'sale' || raw === 'buy') return 'sale';
+  const priceText = String(item.priceDisplay || item.price || '').toLowerCase();
+  if (priceText.includes('/mo') || priceText.includes('/ mo')) return 'rent';
+  return 'sale';
 }
 
 // 4. Properties Page Logic (properties.html)
@@ -1477,6 +1490,7 @@ function initPropertiesPage() {
   const clearLocationBtn = document.getElementById('btnClearLocationSearch');
   const priceSelect = document.getElementById('filterPrice');
   const categorySelect = document.getElementById('filterCategory');
+  const listingTypeSelect = document.getElementById('filterListingType');
   const resetBtn = document.getElementById('btnResetFilters');
   const gridContainer = document.getElementById('propertiesGrid');
 
@@ -1536,6 +1550,12 @@ function initPropertiesPage() {
     if (clearLocationBtn) clearLocationBtn.style.display = 'flex';
   }
 
+  // URL listing type pre-fill (rent / sale / all)
+  const queryListing = (urlParams.get('listing_type') || urlParams.get('purpose') || '').trim().toLowerCase();
+  if (queryListing && listingTypeSelect && ['all', 'sale', 'rent'].includes(queryListing)) {
+    listingTypeSelect.value = queryListing;
+  }
+
   // Update dynamic price tier labels for local currency
   if (priceSelect && countryMeta.priceLabels) {
     priceSelect.innerHTML = `
@@ -1552,6 +1572,7 @@ function initPropertiesPage() {
     const searchVal = rawQuery.toLowerCase();
     const priceVal = priceSelect ? priceSelect.value : 'all';
     const catVal = categorySelect ? categorySelect.value : 'all';
+    const listingVal = listingTypeSelect ? listingTypeSelect.value : 'all';
 
     // Show/hide clear search button
     if (clearLocationBtn && locationInput) {
@@ -1590,6 +1611,14 @@ function initPropertiesPage() {
         return false;
       }
 
+      // Filter by listing type (Rent / Sale / Both)
+      if (listingVal !== 'all') {
+        const itemListing = getPropertyListingType(item);
+        if (itemListing !== 'both' && itemListing !== listingVal) {
+          return false;
+        }
+      }
+
       return true;
     });
 
@@ -1620,6 +1649,7 @@ function initPropertiesPage() {
   }
   if (priceSelect) priceSelect.addEventListener('change', applyFiltersAndRender);
   if (categorySelect) categorySelect.addEventListener('change', applyFiltersAndRender);
+  if (listingTypeSelect) listingTypeSelect.addEventListener('change', applyFiltersAndRender);
 
   // Reset button
   if (resetBtn) {
@@ -1630,6 +1660,7 @@ function initPropertiesPage() {
       if (clearLocationBtn) clearLocationBtn.style.display = 'none';
       if (priceSelect) priceSelect.value = 'all';
       if (categorySelect) categorySelect.value = 'all';
+      if (listingTypeSelect) listingTypeSelect.value = 'all';
       applyFiltersAndRender();
     });
   }
@@ -1727,7 +1758,7 @@ function renderPropertyGrid(properties, container) {
     const isFav = favs.includes(p.id);
     const ownerName = p.owner_name || (p.owner ? (p.owner.name || p.owner.first_name) : '') || 'Admin Prime';
     const rawInr = window.parseINRPrice ? window.parseINRPrice(p.price || p.priceDisplay) : 0;
-    const isRent = String(p.priceDisplay || '').toLowerCase().includes('/mo') || String(p.priceDisplay || '').toLowerCase().includes('/ mo');
+    const isRent = getPropertyListingType(p) === 'rent' || String(p.priceDisplay || '').toLowerCase().includes('/mo') || String(p.priceDisplay || '').toLowerCase().includes('/ mo');
     const displayPrice = (rawInr > 0 && window.formatCurrencyAmount)
       ? window.formatCurrencyAmount(rawInr) + (isRent ? ' / mo' : '')
       : p.priceDisplay;
