@@ -1,4 +1,4 @@
-﻿/**
+/**
  * login.js — Dedicated Client-Side Controller for Login Page
  * Conforming strictly to Project Architecture Standard
  */
@@ -285,13 +285,19 @@ document.addEventListener("DOMContentLoaded", function () {
         const res = await window.authManager.register(payload);
 
         if (res.success && res.user) {
+          const loginRes = await window.authManager.login(email, password);
           if (regSubmitBtn) {
             regSubmitBtn.innerHTML = '<i class="fas fa-check-circle"></i> Account Created!';
             regSubmitBtn.style.background = 'linear-gradient(135deg, #10B981, #059669)';
           }
 
           setTimeout(() => {
-            const user = res.user;
+            if (!loginRes || !loginRes.success) {
+              window.switchAuthMode('login');
+              if (emailInput) emailInput.value = email;
+              return;
+            }
+            const user = loginRes.user || res.user;
             if (user.user_type === 'admin' || user.is_admin) {
               window.location.href = '/templates/admin_dashboard.html';
             } else if (user.user_type === 'owner') {

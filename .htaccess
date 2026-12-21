@@ -9,6 +9,10 @@ SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
 RewriteEngine On
 RewriteBase /
 
+# Preserve Authorization header for JWT Bearer auth under Apache/Passenger
+RewriteCond %{HTTP:Authorization} ^(.*)
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%1]
+
 # Do not rewrite /api/* routes (handled by Flask/Passenger)
 RewriteRule ^api/ - [L,NC]
 
@@ -24,15 +28,32 @@ RewriteRule ^about/?$ about.html [L,NC]
 RewriteRule ^pricing/?$ pricing.html [L,NC]
 RewriteRule ^service/?$ service.html [L,NC]
 RewriteRule ^login/?$ login.html [L,NC]
+RewriteRule ^client-login/?$ login.html [L,NC]
+RewriteRule ^portal-login/?$ login.html [L,NC]
 RewriteRule ^register/?$ register.html [L,NC]
 RewriteRule ^foreign-investors/?$ foreign_investors.html [L,NC]
 RewriteRule ^foreign-buyers/?$ foreign_investors.html [L,NC]
 RewriteRule ^service-requests/?$ templates/service_requests.html [L,NC]
+RewriteRule ^service_requests/?$ templates/service_requests.html [L,NC]
 RewriteRule ^investment-dashboard/?$ templates/investment_dashboard.html [L,NC]
 RewriteRule ^owner-profile/?$ templates/owner_profile.html [L,NC]
+RewriteRule ^owner-properties/?$ templates/owner_profile.html [L,NC]
+RewriteRule ^owner-tenants/?$ templates/owner_profile.html [L,NC]
 RewriteRule ^consultant-profile/?$ templates/consultant_profile.html [L,NC]
 RewriteRule ^admin-dashboard/?$ templates/admin_dashboard.html [L,NC]
 RewriteRule ^user-dashboard/?$ templates/user_dashboard.html [L,NC]
+RewriteRule ^analytics/?$ templates/analytics.html [L,NC]
+RewriteRule ^notifications/?$ templates/notifications.html [L,NC]
+RewriteRule ^users/?$ templates/users.html [L,NC]
+RewriteRule ^owners/?$ templates/owners.html [L,NC]
 RewriteRule ^admin-properties/?$ templates/admin_properties.html [L,NC]
+RewriteRule ^admin_properties/?$ templates/admin_properties.html [L,NC]
 RewriteRule ^admin/properties/?$ templates/admin_properties.html [L,NC]
+RewriteRule ^revenue/?$ templates/revenue.html [L,NC]
+RewriteRule ^invoices/?$ templates/invoices.html [L,NC]
+RewriteRule ^reports/?$ templates/reports.html [L,NC]
+RewriteRule ^maintenance/?$ templates/maintenance.html [L,NC]
+RewriteRule ^settings/?$ templates/settings.html [L,NC]
+RewriteRule ^security/?$ templates/security.html [L,NC]
+RewriteRule ^backup/?$ templates/settings.html [L,NC]
 </IfModule>

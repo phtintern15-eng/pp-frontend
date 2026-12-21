@@ -1,4 +1,4 @@
-﻿// Real-Time Device Auto-Detection
+// Real-Time Device Auto-Detection
     (function detectDeviceMode() {
       function checkDevice() {
         const isMobileScreen = window.innerWidth <= 768;
@@ -211,7 +211,7 @@ function openLoginModal() {
           }
 
           const yesBtn = document.getElementById('buyerIsForeignerYes');
-          const isForeign = yesBtn?.classList.contains('is-active');
+          const isForeign = yesBtn ? yesBtn.classList.contains('is-active') : false;
           const payload = {
             first_name: document.getElementById('buyerFirstName')?.value.trim() || '',
             last_name: document.getElementById('buyerLastName')?.value.trim() || '',
@@ -219,9 +219,9 @@ function openLoginModal() {
             phone: document.getElementById('buyerPhone')?.value.trim() || '',
             location: document.getElementById('buyerPreferredCity')?.value.trim() || 'Global',
             subscription_plan: 'Buyer Executive',
-            residence_country: document.getElementById('buyerResidenceCountry')?.value || (isForeign ? 'United States' : 'India'),
-            target_purchase_country: document.getElementById('buyerTargetPurchaseCountry')?.value || 'India',
-            citizenship_status: document.getElementById('buyerCitizenshipStatus')?.value || (isForeign ? 'nri' : 'local'),
+            residence_country: isForeign ? (document.getElementById('buyerResidenceCountry')?.value || 'United States') : 'India',
+            target_purchase_country: isForeign ? (document.getElementById('buyerTargetPurchaseCountry')?.value || 'India') : 'India',
+            citizenship_status: isForeign ? (document.getElementById('buyerCitizenshipStatus')?.value || 'nri') : 'local',
             password: p1,
             user_type: 'buyer'
           };
@@ -271,7 +271,7 @@ function openLoginModal() {
           }
 
           const yesBtn = document.getElementById('isForeignerYes');
-          const isForeign = yesBtn?.classList.contains('is-active');
+          const isForeign = yesBtn ? yesBtn.classList.contains('is-active') : false;
           const payload = {
             first_name: document.getElementById('ownerFirstName')?.value.trim() || '',
             last_name: document.getElementById('ownerLastName')?.value.trim() || '',
@@ -281,9 +281,9 @@ function openLoginModal() {
             property_count: document.getElementById('ownerPropertyCount')?.value || '1-5',
             location: document.getElementById('ownerLocation')?.value.trim() || '',
             subscription_plan: document.getElementById('subscriptionPlan')?.value || 'Executive',
-            residence_country: document.getElementById('residenceCountry')?.value || (isForeign ? 'United States' : 'India'),
-            target_purchase_country: document.getElementById('targetPurchaseCountry')?.value || 'India',
-            citizenship_status: document.getElementById('citizenshipStatus')?.value || (isForeign ? 'nri' : 'local'),
+            residence_country: isForeign ? (document.getElementById('residenceCountry')?.value || 'United States') : 'India',
+            target_purchase_country: isForeign ? (document.getElementById('targetPurchaseCountry')?.value || 'India') : 'India',
+            citizenship_status: isForeign ? (document.getElementById('citizenshipStatus')?.value || 'nri') : 'local',
             password: p1,
             user_type: 'owner'
           };
