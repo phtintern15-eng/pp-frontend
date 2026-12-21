@@ -22,6 +22,9 @@ RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 # Do not rewrite /api/* routes (handled by Flask/Passenger)
 RewriteRule ^api/ - [L,NC]
 
+# Map legacy /static/* URLs (e.g. /static/images/... stored in DB) to root asset folders
+RewriteRule ^static/(images|uploads|css|js)/(.*)$ $1/$2 [L,NC]
+
 # Serve existing files and directories directly
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
