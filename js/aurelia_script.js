@@ -1351,6 +1351,10 @@ function normalizePropertyImageUrl(rawUrl) {
   url = url.replace(/^\/?static\/(images|uploads)\//i, '/$1/');
   if (/^(images|uploads)\//i.test(url)) url = '/' + url;
   if (!url.startsWith('/')) url = '/uploads/' + url;
+  if (!/%[0-9A-Fa-f]{2}/.test(url)) {
+    url = encodeURI(url);
+  }
+  url = url.replace(/#/g, '%23');
   return url;
 }
 
@@ -1374,6 +1378,11 @@ function extractPropertyImages(prop) {
       const norm = normalizePropertyImageUrl(u);
       if (norm) rawList.push(norm);
     });
+  }
+  const singleField = prop.primary_image || prop.image_url;
+  if (rawList.length === 0 && singleField) {
+    const norm = normalizePropertyImageUrl(singleField);
+    if (norm) rawList.push(norm);
   }
   if (rawList.length === 0 && !prop.isDbProperty && prop.image) {
     const norm = normalizePropertyImageUrl(prop.image);
@@ -1721,7 +1730,7 @@ function initPropertiesPage() {
   // Dynamically load latest live properties from MySQL backend
   async function loadLivePropertiesFromDatabase() {
     try {
-      const resp = await fetch('/api/properties?limit=250');
+      const resp = await fetch('/api/properties?limit=250', { cache: 'no-store' });
       if (!resp.ok) return;
       const dbProps = await resp.json();
       if (!Array.isArray(dbProps) || dbProps.length === 0) return;
@@ -1950,6 +1959,7 @@ function renderInquiryGalleryAndLightbox() {
 
   if (total === 0) {
     if (mainImg) {
+      mainImg.onerror = null;
       mainImg.style.display = 'none';
       mainImg.removeAttribute('src');
     }
@@ -2173,7 +2183,7 @@ function openPropertyInquiryModal(propId) {
 
     // Fetch latest property details from backend so previously registered or updated properties always show exact DB images
     if (prop.rawDbId) {
-      fetch(`/api/properties/${prop.rawDbId}`)
+      fetch(`/api/properties/${prop.rawDbId}`, { cache: 'no-store' })
         .then(res => (res.ok ? res.json() : null))
         .then(fresh => {
           if (!fresh || inquiryGalleryState.openSeq !== mySeq) return;

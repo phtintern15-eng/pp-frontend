@@ -1,3 +1,28 @@
+        function _ownerAuthHeaders(extraHeaders = {}) {
+            const headers = Object.assign({}, extraHeaders);
+            const token = (typeof authManager !== 'undefined') ? authManager.getToken() : null;
+            if (token && token !== 'null' && token !== 'undefined') {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+            return headers;
+        }
+
+        async function _uploadOwnerMediaFile(file) {
+            const uploadData = new FormData();
+            uploadData.append('file', file);
+            const res = await fetch('/api/properties/upload-media', {
+                method: 'POST',
+                headers: _ownerAuthHeaders(),
+                credentials: 'same-origin',
+                body: uploadData
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data || !data.url) {
+                throw new Error(data.detail || data.error || `Failed to upload ${file.name}`);
+            }
+            return data.url;
+        }
+
 // Check authentication on page load
         async function initializeOwnerProfile() {
             if (!authManager.isAuthenticated()) {
@@ -8,9 +33,8 @@
             try {
                 // Get owner profile data
                 const profileResponse = await fetch('/api/owner/profile', {
-                    headers: {
-                        'Authorization': `Bearer ${authManager.getToken()}`
-                    }
+                    headers: _ownerAuthHeaders(),
+                    credentials: 'same-origin'
                 });
                 
                 if (!profileResponse.ok) {
@@ -21,9 +45,8 @@
                 
                 // Get owner statistics
                 const statsResponse = await fetch('/api/owner/stats', {
-                    headers: {
-                        'Authorization': `Bearer ${authManager.getToken()}`
-                    }
+                    headers: _ownerAuthHeaders(),
+                    credentials: 'same-origin'
                 });
                 
                 if (!statsResponse.ok) {
@@ -34,9 +57,9 @@
                 
                 // Get owner properties
                 const propertiesResponse = await fetch('/api/owner/properties', {
-                    headers: {
-                        'Authorization': `Bearer ${authManager.getToken()}`
-                    }
+                    headers: _ownerAuthHeaders(),
+                    credentials: 'same-origin',
+                    cache: 'no-store'
                 });
                 
                 if (!propertiesResponse.ok) {
@@ -47,9 +70,8 @@
                 
                 // Get owner contact information
                 const contactResponse = await fetch('/api/owner/contact-info', {
-                    headers: {
-                        'Authorization': `Bearer ${authManager.getToken()}`
-                    }
+                    headers: _ownerAuthHeaders(),
+                    credentials: 'same-origin'
                 });
                 
                 if (!contactResponse.ok) {
@@ -320,31 +342,19 @@
             }
 
             const file = fileInput.files[0];
-            const uploadData = new FormData();
-            uploadData.append('file', file);
-
-            const token = authManager.getToken();
             try {
                 showNotification('Uploading photo... Please wait', 'info');
-                const res = await fetch('/api/properties/upload-media', {
-                    method: 'POST',
-                    headers: { 'Authorization': `Bearer ${token}` },
-                    body: uploadData
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    const urlInput = document.getElementById('editProfileImage');
-                    if (urlInput) {
-                        urlInput.value = data.url;
-                        handleProfileImageUrlInput(data.url);
-                    }
-                    showNotification('Profile photo uploaded! Click "Save Changes" to apply.', 'success');
-                } else {
-                    showNotification('Failed to upload profile photo', 'error');
+                const uploadedUrl = await _uploadOwnerMediaFile(file);
+                const urlInput = document.getElementById('editProfileImage');
+                if (urlInput) {
+                    urlInput.value = uploadedUrl;
+                    handleProfileImageUrlInput(uploadedUrl);
                 }
+                fileInput.value = '';
+                showNotification('Profile photo uploaded! Click "Save Changes" to apply.', 'success');
             } catch (err) {
                 console.error('Profile image upload error:', err);
-                showNotification('Error uploading profile picture', 'error');
+                showNotification(err.message || 'Failed to upload profile photo', 'error');
             }
         }
 
@@ -443,6 +453,58 @@
 
         // Add Property Modal Media State
         let uploadedPropertyImages = [];
+        let _addImagesUploadPromise = null;
+        let _editImagesUploadPromise = null;
+
+        async function _uploadOwnerImageBatch({ inputId, targetList, renderFn, getInFlight, setInFlight, requireSelection }) {
+            const inFlight = getInFlight();
+            if (inFlight) {
+                await inFlight;
+            }
+            const fileInput = document.getElementById(inputId);
+            const files = fileInput && fileInput.files ? Array.from(fileInput.files) : [];
+            if (files.length === 0) {
+                if (requireSelection) {
+                    showNotification('Please select image file(s) first', 'info');
+                }
+                return true;
+            }
+
+            const task = (async () => {
+                let uploadedCount = 0;
+                const failedMessages = [];
+                for (const file of files) {
+                    try {
+                        const url = await _uploadOwnerMediaFile(file);
+                        if (!targetList.includes(url)) {
+                            targetList.push(url);
+                        }
+                        uploadedCount += 1;
+                        renderFn();
+                    } catch (err) {
+                        console.error('Image upload error:', err);
+                        failedMessages.push(err.message || `Failed to upload ${file.name}`);
+                    }
+                }
+
+                if (failedMessages.length > 0) {
+                    throw new Error(failedMessages[0]);
+                }
+
+                if (uploadedCount > 0) {
+                    if (fileInput) fileInput.value = '';
+                    showNotification(`Uploaded ${uploadedCount} image(s) successfully!`, 'success');
+                }
+                return true;
+            })();
+
+            setInFlight(task);
+            try {
+                return await task;
+            } finally {
+                setInFlight(null);
+            }
+        }
 
         function renderImagesPreview() {
             const grid = document.getElementById('propertyImagesPreviewGrid');
@@ -474,77 +536,55 @@
             renderImagesPreview();
         }
 
-        async function uploadSelectedImages() {
-            const fileInput = document.getElementById('propertyImageFiles');
-            if (!fileInput || !fileInput.files.length) {
-                showNotification('Please select image file(s) first', 'info');
-                return;
+        async function uploadSelectedImages(options = {}) {
+            const throwOnError = Boolean(options && options.throwOnError);
+            const requireSelection = !(options && options.silentIfEmpty);
+            try {
+                return await _uploadOwnerImageBatch({
+                    inputId: 'propertyImageFiles',
+                    targetList: uploadedPropertyImages,
+                    renderFn: renderImagesPreview,
+                    getInFlight: () => _addImagesUploadPromise,
+                    setInFlight: (p) => { _addImagesUploadPromise = p; },
+                    requireSelection
+                });
+            } catch (err) {
+                showNotification(err.message || 'Failed to upload selected image(s)', 'error');
+                if (throwOnError) throw err;
+                return false;
             }
-
-            const token = authManager.getToken();
-            for (let i = 0; i < fileInput.files.length; i++) {
-                const file = fileInput.files[i];
-                const uploadData = new FormData();
-                uploadData.append('file', file);
-
-                try {
-                    const res = await fetch('/api/properties/upload-media', {
-                        method: 'POST',
-                        headers: { 'Authorization': `Bearer ${token}` },
-                        body: uploadData
-                    });
-                    if (res.ok) {
-                        const data = await res.json();
-                        uploadedPropertyImages.push(data.url);
-                        renderImagesPreview();
-                    } else {
-                        showNotification(`Failed to upload ${file.name}`, 'error');
-                    }
-                } catch (err) {
-                    console.error('Image upload error:', err);
-                }
-            }
-            fileInput.value = '';
-            showNotification('Image(s) uploaded successfully!', 'success');
         }
 
-        async function uploadSelectedVideo() {
+        async function uploadSelectedVideo(options = {}) {
+            const throwOnError = Boolean(options && options.throwOnError);
+            const silentIfEmpty = Boolean(options && options.silentIfEmpty);
             const fileInput = document.getElementById('propertyVideoFile');
             if (!fileInput || !fileInput.files.length) {
-                showNotification('Please select a video file first', 'info');
-                return;
+                if (!silentIfEmpty) showNotification('Please select a video file first', 'info');
+                return true;
             }
 
             const file = fileInput.files[0];
-            const uploadData = new FormData();
-            uploadData.append('file', file);
-
-            const token = authManager.getToken();
             try {
                 showNotification('Uploading video... Please wait', 'info');
-                const res = await fetch('/api/properties/upload-media', {
-                    method: 'POST',
-                    headers: { 'Authorization': `Bearer ${token}` },
-                    body: uploadData
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    const videoInput = document.getElementById('propertyVideoUrl');
-                    if (videoInput) videoInput.value = data.url;
+                const videoUrl = await _uploadOwnerMediaFile(file);
+                const videoInput = document.getElementById('propertyVideoUrl');
+                if (videoInput) videoInput.value = videoUrl;
 
-                    const previewBox = document.getElementById('propertyVideoPreview');
-                    const videoEl = document.getElementById('videoPreviewElement');
-                    if (previewBox && videoEl) {
-                        videoEl.src = data.url;
-                        previewBox.style.display = 'block';
-                    }
-                    showNotification('Video uploaded successfully!', 'success');
-                } else {
-                    showNotification('Failed to upload video clip', 'error');
+                const previewBox = document.getElementById('propertyVideoPreview');
+                const videoEl = document.getElementById('videoPreviewElement');
+                if (previewBox && videoEl) {
+                    videoEl.src = videoUrl;
+                    previewBox.style.display = 'block';
                 }
+                fileInput.value = '';
+                showNotification('Video uploaded successfully!', 'success');
+                return true;
             } catch (err) {
                 console.error('Video upload error:', err);
-                showNotification('Error uploading video', 'error');
+                showNotification(err.message || 'Error uploading video', 'error');
+                if (throwOnError) throw err;
+                return false;
             }
         }
 
@@ -554,6 +594,15 @@
         const editPriceEnhancer = (typeof PrimePriceParser !== 'undefined')
             ? PrimePriceParser.attach({ inputId: 'editPropertyPrice', feedbackId: 'editPropertyPriceFeedback', formId: 'editPropertyForm' })
             : null;
+
+        const addImgInputEl = document.getElementById('propertyImageFiles');
+        if (addImgInputEl) {
+            addImgInputEl.addEventListener('change', function() {
+                if (this.files && this.files.length > 0) {
+                    uploadSelectedImages({ silentIfEmpty: true });
+                }
+            });
+        }
 
         // Add Property Modal Functions
         function openAddPropertyModal() {
@@ -565,6 +614,8 @@
             if (addPriceEnhancer) addPriceEnhancer.resetFeedback();
             uploadedPropertyImages = [];
             renderImagesPreview();
+            const fileInput = document.getElementById('propertyImageFiles');
+            if (fileInput) fileInput.value = '';
             const previewBox = document.getElementById('propertyVideoPreview');
             if (previewBox) previewBox.style.display = 'none';
         }
@@ -578,54 +629,56 @@
         document.getElementById('addPropertyForm').addEventListener('submit', async function(e) {
             e.preventDefault();
 
-            const pendingFileInput = document.getElementById('propertyImageFiles');
-            if (pendingFileInput && pendingFileInput.files && pendingFileInput.files.length > 0) {
-                await uploadSelectedImages();
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const origLabel = submitBtn ? submitBtn.textContent : 'Add Property';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Uploading & Saving...';
             }
 
-            const formData = new FormData(this);
-            let parsedPrice = null;
-            if (addPriceEnhancer) {
-                parsedPrice = addPriceEnhancer.validateAndGetValue();
-                if (parsedPrice === null) {
-                    const priceErr = addPriceEnhancer.input?.validationMessage || 'Please enter a valid property price.';
-                    showNotification(priceErr, 'error');
-                    return;
-                }
-            } else {
-                parsedPrice = parseFloat(formData.get('price'));
-                if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) {
-                    showNotification('Please enter a valid property price.', 'error');
-                    return;
-                }
-            }
-
-            const propertyData = {
-                title: formData.get('title'),
-                description: formData.get('description'),
-                address: formData.get('address'),
-                city: formData.get('city'),
-                state: formData.get('state'),
-                zip_code: formData.get('zip_code'),
-                property_type: formData.get('property_type'),
-                listing_type: formData.get('listing_type') || 'sale',
-                bedrooms: formData.get('bedrooms') ? parseInt(formData.get('bedrooms')) : null,
-                bathrooms: formData.get('bathrooms') ? parseFloat(formData.get('bathrooms')) : null,
-                area_sqft: formData.get('area_sqft') ? parseFloat(formData.get('area_sqft')) : null,
-                price: parsedPrice,
-                video_url: formData.get('video_url') ? formData.get('video_url').trim() : null,
-                image_urls: uploadedPropertyImages,
-                foreign_buyer_eligible: document.getElementById('propertyForeignEligible')?.checked ?? true,
-                is_available: formData.get('is_available') === 'on'
-            };
-            
             try {
+                await uploadSelectedImages({ throwOnError: true, silentIfEmpty: true });
+                await uploadSelectedVideo({ throwOnError: true, silentIfEmpty: true });
+
+                const formData = new FormData(this);
+                let parsedPrice = null;
+                if (addPriceEnhancer) {
+                    parsedPrice = addPriceEnhancer.validateAndGetValue();
+                    if (parsedPrice === null) {
+                        const priceErr = addPriceEnhancer.input?.validationMessage || 'Please enter a valid property price.';
+                        throw new Error(priceErr);
+                    }
+                } else {
+                    parsedPrice = parseFloat(formData.get('price'));
+                    if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) {
+                        throw new Error('Please enter a valid property price.');
+                    }
+                }
+
+                const uniqueImages = Array.from(new Set(uploadedPropertyImages.map(u => String(u).trim()).filter(Boolean)));
+                const propertyData = {
+                    title: formData.get('title'),
+                    description: formData.get('description'),
+                    address: formData.get('address'),
+                    city: formData.get('city'),
+                    state: formData.get('state'),
+                    zip_code: formData.get('zip_code'),
+                    property_type: formData.get('property_type'),
+                    listing_type: formData.get('listing_type') || 'sale',
+                    bedrooms: formData.get('bedrooms') ? parseInt(formData.get('bedrooms')) : null,
+                    bathrooms: formData.get('bathrooms') ? parseFloat(formData.get('bathrooms')) : null,
+                    area_sqft: formData.get('area_sqft') ? parseFloat(formData.get('area_sqft')) : null,
+                    price: parsedPrice,
+                    video_url: formData.get('video_url') ? formData.get('video_url').trim() : null,
+                    image_urls: uniqueImages,
+                    foreign_buyer_eligible: document.getElementById('propertyForeignEligible')?.checked ?? true,
+                    is_available: formData.get('is_available') === 'on'
+                };
+
                 const response = await fetch('/api/properties/', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${authManager.getToken()}`
-                    },
+                    headers: _ownerAuthHeaders({ 'Content-Type': 'application/json' }),
+                    credentials: 'same-origin',
                     body: JSON.stringify(propertyData)
                 });
                 
@@ -634,20 +687,18 @@
                     throw new Error(errBody.detail || errBody.error || 'Failed to add property');
                 }
                 
-                const result = await response.json();
-                
-                // Close modal
+                await response.json();
                 closeAddPropertyModal();
-                
-                // Show success message
                 showNotification('Property with images & video added successfully!', 'success');
-                
-                // Refresh the properties list
                 await refreshPropertiesList();
-                
             } catch (error) {
                 console.error('Error adding property:', error);
                 showNotification(error.message || 'Failed to add property. Please try again.', 'error');
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = origLabel;
+                }
             }
         });
 
@@ -692,38 +743,32 @@
             renderEditImagesPreview();
         }
 
-        async function uploadEditSelectedImages() {
-            const fileInput = document.getElementById('editPropertyImageFiles');
-            if (!fileInput || !fileInput.files.length) {
-                showNotification('Please select image file(s) first', 'info');
-                return;
+        async function uploadEditSelectedImages(options = {}) {
+            const throwOnError = Boolean(options && options.throwOnError);
+            const requireSelection = !(options && options.silentIfEmpty);
+            try {
+                return await _uploadOwnerImageBatch({
+                    inputId: 'editPropertyImageFiles',
+                    targetList: editPropertyImagesList,
+                    renderFn: renderEditImagesPreview,
+                    getInFlight: () => _editImagesUploadPromise,
+                    setInFlight: (p) => { _editImagesUploadPromise = p; },
+                    requireSelection
+                });
+            } catch (err) {
+                showNotification(err.message || 'Failed to upload selected image(s)', 'error');
+                if (throwOnError) throw err;
+                return false;
             }
+        }
 
-            const token = authManager.getToken();
-            for (let i = 0; i < fileInput.files.length; i++) {
-                const file = fileInput.files[i];
-                const uploadData = new FormData();
-                uploadData.append('file', file);
-
-                try {
-                    const res = await fetch('/api/properties/upload-media', {
-                        method: 'POST',
-                        headers: { 'Authorization': `Bearer ${token}` },
-                        body: uploadData
-                    });
-                    if (res.ok) {
-                        const data = await res.json();
-                        editPropertyImagesList.push(data.url);
-                        renderEditImagesPreview();
-                    } else {
-                        showNotification(`Failed to upload ${file.name}`, 'error');
-                    }
-                } catch (err) {
-                    console.error('Edit image upload error:', err);
+        const editImgInputEl = document.getElementById('editPropertyImageFiles');
+        if (editImgInputEl) {
+            editImgInputEl.addEventListener('change', function() {
+                if (this.files && this.files.length > 0) {
+                    uploadEditSelectedImages({ silentIfEmpty: true });
                 }
-            }
-            fileInput.value = '';
-            showNotification('Image(s) uploaded successfully!', 'success');
+            });
         }
 
         function updateEditVideoPreview(url) {
@@ -740,37 +785,30 @@
             }
         }
 
-        async function uploadEditSelectedVideo() {
+        async function uploadEditSelectedVideo(options = {}) {
+            const throwOnError = Boolean(options && options.throwOnError);
+            const silentIfEmpty = Boolean(options && options.silentIfEmpty);
             const fileInput = document.getElementById('editPropertyVideoFile');
             if (!fileInput || !fileInput.files.length) {
-                showNotification('Please select a video file first', 'info');
-                return;
+                if (!silentIfEmpty) showNotification('Please select a video file first', 'info');
+                return true;
             }
 
             const file = fileInput.files[0];
-            const uploadData = new FormData();
-            uploadData.append('file', file);
-
-            const token = authManager.getToken();
             try {
                 showNotification('Uploading video... Please wait', 'info');
-                const res = await fetch('/api/properties/upload-media', {
-                    method: 'POST',
-                    headers: { 'Authorization': `Bearer ${token}` },
-                    body: uploadData
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    const videoInput = document.getElementById('editPropertyVideoUrl');
-                    if (videoInput) videoInput.value = data.url;
-                    updateEditVideoPreview(data.url);
-                    showNotification('Video uploaded successfully!', 'success');
-                } else {
-                    showNotification('Failed to upload video clip', 'error');
-                }
+                const videoUrl = await _uploadOwnerMediaFile(file);
+                const videoInput = document.getElementById('editPropertyVideoUrl');
+                if (videoInput) videoInput.value = videoUrl;
+                updateEditVideoPreview(videoUrl);
+                fileInput.value = '';
+                showNotification('Video uploaded successfully!', 'success');
+                return true;
             } catch (err) {
                 console.error('Edit video upload error:', err);
-                showNotification('Error uploading video', 'error');
+                showNotification(err.message || 'Error uploading video', 'error');
+                if (throwOnError) throw err;
+                return false;
             }
         }
 
@@ -848,60 +886,63 @@
             const propertyId = document.getElementById('editPropertyId').value;
             if (!propertyId) return;
 
-            const pendingEditFiles = document.getElementById('editPropertyImageFiles');
-            if (pendingEditFiles && pendingEditFiles.files && pendingEditFiles.files.length > 0) {
-                await uploadEditSelectedImages();
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const origLabel = submitBtn ? submitBtn.textContent : 'Save Changes';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Saving...';
             }
-
-            const formData = new FormData(this);
-            let parsedEditPrice = null;
-            if (editPriceEnhancer) {
-                parsedEditPrice = editPriceEnhancer.validateAndGetValue();
-                if (parsedEditPrice === null) {
-                    const priceErr = editPriceEnhancer.input?.validationMessage || 'Please enter a valid property price.';
-                    showNotification(priceErr, 'error');
-                    return;
-                }
-            } else {
-                parsedEditPrice = parseFloat(formData.get('price'));
-                if (!Number.isFinite(parsedEditPrice) || parsedEditPrice <= 0) {
-                    showNotification('Please enter a valid property price.', 'error');
-                    return;
-                }
-            }
-
-            const propertyUpdateData = {
-                title: formData.get('title'),
-                description: formData.get('description'),
-                address: formData.get('address'),
-                city: formData.get('city'),
-                state: formData.get('state'),
-                zip_code: formData.get('zip_code'),
-                property_type: formData.get('property_type'),
-                listing_type: formData.get('listing_type') || 'sale',
-                bedrooms: formData.get('bedrooms') ? parseInt(formData.get('bedrooms')) : null,
-                bathrooms: formData.get('bathrooms') ? parseFloat(formData.get('bathrooms')) : null,
-                area_sqft: formData.get('area_sqft') ? parseFloat(formData.get('area_sqft')) : null,
-                price: parsedEditPrice,
-                video_url: formData.get('video_url') ? formData.get('video_url').trim() : null,
-                image_urls: editPropertyImagesList,
-                foreign_buyer_eligible: document.getElementById('editPropertyForeignEligible')?.checked ?? true,
-                is_available: formData.get('is_available') === 'on'
-            };
 
             try {
+                await uploadEditSelectedImages({ throwOnError: true, silentIfEmpty: true });
+                await uploadEditSelectedVideo({ throwOnError: true, silentIfEmpty: true });
+
+                const formData = new FormData(this);
+                let parsedEditPrice = null;
+                if (editPriceEnhancer) {
+                    parsedEditPrice = editPriceEnhancer.validateAndGetValue();
+                    if (parsedEditPrice === null) {
+                        const priceErr = editPriceEnhancer.input?.validationMessage || 'Please enter a valid property price.';
+                        throw new Error(priceErr);
+                    }
+                } else {
+                    parsedEditPrice = parseFloat(formData.get('price'));
+                    if (!Number.isFinite(parsedEditPrice) || parsedEditPrice <= 0) {
+                        throw new Error('Please enter a valid property price.');
+                    }
+                }
+
+                const uniqueEditImages = Array.from(new Set(editPropertyImagesList.map(u => String(u).trim()).filter(Boolean)));
+                const propertyUpdateData = {
+                    title: formData.get('title'),
+                    description: formData.get('description'),
+                    address: formData.get('address'),
+                    city: formData.get('city'),
+                    state: formData.get('state'),
+                    zip_code: formData.get('zip_code'),
+                    property_type: formData.get('property_type'),
+                    listing_type: formData.get('listing_type') || 'sale',
+                    bedrooms: formData.get('bedrooms') ? parseInt(formData.get('bedrooms')) : null,
+                    bathrooms: formData.get('bathrooms') ? parseFloat(formData.get('bathrooms')) : null,
+                    area_sqft: formData.get('area_sqft') ? parseFloat(formData.get('area_sqft')) : null,
+                    price: parsedEditPrice,
+                    video_url: formData.get('video_url') ? formData.get('video_url').trim() : null,
+                    image_urls: uniqueEditImages,
+                    foreign_buyer_eligible: document.getElementById('editPropertyForeignEligible')?.checked ?? true,
+                    is_available: formData.get('is_available') === 'on'
+                };
+
                 showNotification('Updating property details & media...', 'info');
                 const response = await fetch(`/api/properties/${propertyId}`, {
                     method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${authManager.getToken()}`
-                    },
+                    headers: _ownerAuthHeaders({ 'Content-Type': 'application/json' }),
+                    credentials: 'same-origin',
                     body: JSON.stringify(propertyUpdateData)
                 });
 
                 if (!response.ok) {
-                    throw new Error('Failed to update property');
+                    const errBody = await response.json().catch(() => ({}));
+                    throw new Error(errBody.detail || errBody.error || 'Failed to update property');
                 }
 
                 closeEditPropertyModal();
@@ -909,7 +950,12 @@
                 await refreshPropertiesList();
             } catch (err) {
                 console.error('Error updating property:', err);
-                showNotification('Failed to update property. Please try again.', 'error');
+                showNotification(err.message || 'Failed to update property. Please try again.', 'error');
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = origLabel;
+                }
             }
         });
 
@@ -1002,9 +1048,9 @@
         async function refreshPropertiesList() {
             try {
                 const propertiesResponse = await fetch('/api/owner/properties', {
-                    headers: {
-                        'Authorization': `Bearer ${authManager.getToken()}`
-                    }
+                    headers: _ownerAuthHeaders(),
+                    credentials: 'same-origin',
+                    cache: 'no-store'
                 });
                 
                 if (propertiesResponse.ok) {
@@ -1066,10 +1112,15 @@
             // Show only the first 4 properties in the portfolio card
             const displayProperties = propertiesData.slice(0, 4);
             
-            const propertiesHTML = displayProperties.map(property => `
+            const propertiesHTML = displayProperties.map(property => {
+                const primaryImage = (property.images && property.images.length > 0) ? (property.images[0].image_url || property.images[0].url) : null;
+                const imageEl = primaryImage
+                    ? `<img src="${primaryImage}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">`
+                    : '<i class="fas fa-building"></i>';
+                return `
                 <div class="property-item" onclick="viewPropertyDetails(${property.id})">
-                    <div class="property-image">
-                        <i class="fas fa-building"></i>
+                    <div class="property-image" style="overflow: hidden;">
+                        ${imageEl}
                     </div>
                     <div class="property-info">
                         <div class="property-name">${property.title}</div>
@@ -1083,7 +1134,8 @@
                         ${property.is_available ? 'Available' : 'Occupied'}
                     </div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
             
             // Add "View All" link if there are more than 4 properties
             const viewAllLink = propertiesData.length > 4 ? `

@@ -403,31 +403,51 @@ function renderNewPropImagesPreview() {
     `).join('');
 }
 
+let _adminPropsImgUploadPromise = null;
+
 async function _uploadSelectedPropFiles() {
+    if (_adminPropsImgUploadPromise) {
+        await _adminPropsImgUploadPromise;
+    }
     const input = document.getElementById('newPropImageFiles');
     const files = input ? Array.from(input.files || []) : [];
     if (!files.length) return true;
 
-    const token = (typeof authManager !== 'undefined') ? authManager.getToken() : null;
-    for (const file of files) {
-        const fd = new FormData();
-        fd.append('file', file);
-        const res = await fetch('/api/properties/upload-media', {
-            method: 'POST',
-            headers: token ? { 'Authorization': `Bearer ${token}` } : {},
-            credentials: 'same-origin',
-            body: fd
-        });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok && data.url) {
-            uploadedNewPropImages.push(data.url);
-        } else {
-            throw new Error(data.detail || data.error || `Failed to upload ${file.name}`);
+    const task = (async () => {
+        const token = (typeof authManager !== 'undefined') ? authManager.getToken() : null;
+        const headers = (token && token !== 'null' && token !== 'undefined')
+            ? { 'Authorization': `Bearer ${token}` }
+            : {};
+        for (const file of files) {
+            const fd = new FormData();
+            fd.append('file', file);
+            const res = await fetch('/api/properties/upload-media', {
+                method: 'POST',
+                headers,
+                credentials: 'same-origin',
+                body: fd
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.url) {
+                if (!uploadedNewPropImages.includes(data.url)) {
+                    uploadedNewPropImages.push(data.url);
+                }
+                renderNewPropImagesPreview();
+            } else {
+                throw new Error(data.detail || data.error || `Failed to upload ${file.name}`);
+            }
         }
+        if (input) input.value = '';
+        renderNewPropImagesPreview();
+        return true;
+    })();
+
+    _adminPropsImgUploadPromise = task;
+    try {
+        return await task;
+    } finally {
+        _adminPropsImgUploadPromise = null;
     }
-    if (input) input.value = '';
-    renderNewPropImagesPreview();
-    return true;
 }
 
 async function uploadNewPropImages() {
@@ -441,6 +461,14 @@ async function uploadNewPropImages() {
         alert(err.message || 'Error uploading image');
     }
 }
+
+document.getElementById('newPropImageFiles')?.addEventListener('change', function() {
+    if (this.files && this.files.length > 0) {
+        _uploadSelectedPropFiles().catch(err => {
+            alert(err.message || 'Error uploading image');
+        });
+    }
+});
 
 const newPropPriceEnhancer = (typeof PrimePriceParser !== 'undefined')
     ? PrimePriceParser.attach({ inputId: 'newPropPrice', feedbackId: 'newPropPriceFeedback', formId: 'addPropertyForm' })

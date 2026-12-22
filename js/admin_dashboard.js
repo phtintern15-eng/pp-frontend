@@ -1144,6 +1144,32 @@
         // Admin Add Property Modal & Handlers
         // =========================================================================
         let adminUploadedPropertyImages = [];
+        let _adminImgUploadPromise = null;
+
+        function _getAdminAuthHeaders(extraHeaders = {}) {
+            const headers = Object.assign({}, extraHeaders);
+            const token = (typeof authManager !== 'undefined') ? authManager.getToken() : null;
+            if (token && token !== 'null' && token !== 'undefined') {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+            return headers;
+        }
+
+        async function _uploadAdminMediaFile(file) {
+            const fd = new FormData();
+            fd.append('file', file);
+            const res = await fetch('/api/properties/upload-media', {
+                method: 'POST',
+                headers: _getAdminAuthHeaders(),
+                credentials: 'same-origin',
+                body: fd
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data || !data.url) {
+                throw new Error(data.detail || data.error || `Failed to upload ${file.name}`);
+            }
+            return data.url;
+        }
 
         function renderAdminPropertyImagePreviews() {
             const grid = document.getElementById('adminPropImagesPreview');
@@ -1152,6 +1178,7 @@
                 <div style="position: relative; width: 72px; height: 54px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(212,175,55,0.4);">
                     <img src="${url}" alt="Property preview" style="width: 100%; height: 100%; object-fit: cover;">
                     <button type="button" onclick="removeAdminUploadedImage(${idx})" title="Remove image" style="position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; border: none; background: rgba(0,0,0,0.75); color: #fff; font-size: 11px; line-height: 1; cursor: pointer;">&times;</button>
+                    ${idx === 0 ? '<span style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(212,175,55,0.88); color: #000; font-size: 8px; font-weight: 800; text-align: center; text-transform: uppercase;">Cover</span>' : ''}
                 </div>
             `).join('');
         }
@@ -1173,9 +1200,9 @@
             }
 
             try {
-                const token = (typeof authManager !== 'undefined') ? authManager.getToken() : null;
                 const res = await fetch('/api/users/?include_admins=true&limit=200', {
-                    headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+                    headers: _getAdminAuthHeaders(),
+                    credentials: 'same-origin'
                 });
                 if (res.ok) {
                     const users = await res.json();
@@ -1207,6 +1234,10 @@
             if (adminPriceEnhancer) adminPriceEnhancer.resetFeedback();
             adminUploadedPropertyImages = [];
             renderAdminPropertyImagePreviews();
+            const imgInput = document.getElementById('adminPropImageFiles');
+            if (imgInput) imgInput.value = '';
+            const vidInput = document.getElementById('adminPropVideoFile');
+            if (vidInput) vidInput.value = '';
             modal.style.display = 'flex';
             loadAdminPropertyOwners();
         }
@@ -1216,74 +1247,93 @@
             if (modal) modal.style.display = 'none';
         }
 
-        async function uploadAdminPropertyImages() {
+        async function _uploadAdminSelectedImages(options = {}) {
+            const throwOnError = Boolean(options && options.throwOnError);
+            const silentIfEmpty = Boolean(options && options.silentIfEmpty);
+            if (_adminImgUploadPromise) {
+                await _adminImgUploadPromise;
+            }
             const input = document.getElementById('adminPropImageFiles');
             const files = input ? Array.from(input.files || []) : [];
             if (files.length === 0) {
-                showNotificationMessage('Please select image file(s) first.', 'info');
-                return;
-            }
-            const token = (typeof authManager !== 'undefined') ? authManager.getToken() : null;
-            let uploadedCount = 0;
-            for (const file of files) {
-                const fd = new FormData();
-                fd.append('file', file);
-                try {
-                    const res = await fetch('/api/properties/upload-media', {
-                        method: 'POST',
-                        headers: token ? { 'Authorization': `Bearer ${token}` } : {},
-                        body: fd
-                    });
-                    if (res.ok) {
-                        const data = await res.json();
-                        if (data && data.url) {
-                            adminUploadedPropertyImages.push(data.url);
-                            uploadedCount += 1;
-                        }
-                    } else {
-                        const errData = await res.json().catch(() => ({}));
-                        showNotificationMessage(errData.detail || errData.error || `Failed to upload ${file.name}`, 'error');
-                    }
-                } catch (err) {
-                    console.error('Image upload error:', err);
-                    showNotificationMessage(`Error uploading ${file.name}`, 'error');
+                if (!silentIfEmpty) {
+                    showNotificationMessage('Please select image file(s) first.', 'info');
                 }
+                return true;
             }
-            if (uploadedCount > 0) {
-                renderAdminPropertyImagePreviews();
-                if (input) input.value = '';
-                showNotificationMessage(`Uploaded ${uploadedCount} property image(s).`, 'success');
+
+            const task = (async () => {
+                let uploadedCount = 0;
+                const errors = [];
+                for (const file of files) {
+                    try {
+                        const url = await _uploadAdminMediaFile(file);
+                        if (!adminUploadedPropertyImages.includes(url)) {
+                            adminUploadedPropertyImages.push(url);
+                        }
+                        uploadedCount += 1;
+                        renderAdminPropertyImagePreviews();
+                    } catch (err) {
+                        console.error('Image upload error:', err);
+                        errors.push(err.message || `Failed to upload ${file.name}`);
+                    }
+                }
+                if (errors.length > 0) {
+                    throw new Error(errors[0]);
+                }
+                if (uploadedCount > 0) {
+                    if (input) input.value = '';
+                    showNotificationMessage(`Uploaded ${uploadedCount} property image(s).`, 'success');
+                }
+                return true;
+            })();
+
+            _adminImgUploadPromise = task;
+            try {
+                return await task;
+            } catch (err) {
+                showNotificationMessage(err.message || 'Failed to upload image(s)', 'error');
+                if (throwOnError) throw err;
+                return false;
+            } finally {
+                _adminImgUploadPromise = null;
             }
         }
 
-        async function uploadAdminPropertyVideo() {
+        async function uploadAdminPropertyImages() {
+            return _uploadAdminSelectedImages({ throwOnError: false, silentIfEmpty: false });
+        }
+
+        const adminImgFileInputEl = document.getElementById('adminPropImageFiles');
+        if (adminImgFileInputEl) {
+            adminImgFileInputEl.addEventListener('change', function() {
+                if (this.files && this.files.length > 0) {
+                    _uploadAdminSelectedImages({ throwOnError: false, silentIfEmpty: true });
+                }
+            });
+        }
+
+        async function uploadAdminPropertyVideo(options = {}) {
+            const throwOnError = Boolean(options && options.throwOnError);
+            const silentIfEmpty = Boolean(options && options.silentIfEmpty);
             const input = document.getElementById('adminPropVideoFile');
             const file = input && input.files ? input.files[0] : null;
             if (!file) {
-                showNotificationMessage('Please select a video file first.', 'info');
-                return;
+                if (!silentIfEmpty) showNotificationMessage('Please select a video file first.', 'info');
+                return true;
             }
-            const token = (typeof authManager !== 'undefined') ? authManager.getToken() : null;
-            const fd = new FormData();
-            fd.append('file', file);
             try {
-                const res = await fetch('/api/properties/upload-media', {
-                    method: 'POST',
-                    headers: token ? { 'Authorization': `Bearer ${token}` } : {},
-                    body: fd
-                });
-                const data = await res.json().catch(() => ({}));
-                if (res.ok && data.url) {
-                    const vidUrlEl = document.getElementById('adminPropVideoUrl');
-                    if (vidUrlEl) vidUrlEl.value = data.url;
-                    if (input) input.value = '';
-                    showNotificationMessage('Property video uploaded successfully.', 'success');
-                } else {
-                    showNotificationMessage(data.detail || data.error || 'Failed to upload video', 'error');
-                }
+                const videoUrl = await _uploadAdminMediaFile(file);
+                const vidUrlEl = document.getElementById('adminPropVideoUrl');
+                if (vidUrlEl) vidUrlEl.value = videoUrl;
+                if (input) input.value = '';
+                showNotificationMessage('Property video uploaded successfully.', 'success');
+                return true;
             } catch (err) {
                 console.error('Video upload error:', err);
-                showNotificationMessage('Error uploading video', 'error');
+                showNotificationMessage(err.message || 'Error uploading video', 'error');
+                if (throwOnError) throw err;
+                return false;
             }
         }
 
@@ -1293,13 +1343,18 @@
             const origLabel = submitBtn ? submitBtn.textContent : 'Publish Property';
             if (submitBtn) {
                 submitBtn.disabled = true;
-                submitBtn.textContent = 'Publishing...';
+                submitBtn.textContent = 'Uploading & Publishing...';
             }
 
             try {
+                await _uploadAdminSelectedImages({ throwOnError: true, silentIfEmpty: true });
+                await uploadAdminPropertyVideo({ throwOnError: true, silentIfEmpty: true });
+
                 const imageUrlInput = (document.getElementById('adminPropImageUrl')?.value || '').trim();
-                const imageUrls = [...adminUploadedPropertyImages];
-                if (imageUrlInput) imageUrls.push(imageUrlInput);
+                const extraUrls = imageUrlInput
+                    ? imageUrlInput.split(/[\r\n,]+/).map(s => s.trim()).filter(Boolean)
+                    : [];
+                const imageUrls = Array.from(new Set([...adminUploadedPropertyImages, ...extraUrls]));
 
                 const ownerVal = document.getElementById('adminPropOwnerSelect')?.value;
                 const videoVal = (document.getElementById('adminPropVideoUrl')?.value || '').trim();
@@ -1339,13 +1394,10 @@
                     payload.owner_id = parseInt(ownerVal, 10);
                 }
 
-                const token = (typeof authManager !== 'undefined') ? authManager.getToken() : null;
                 const res = await fetch('/api/properties/', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-                    },
+                    headers: _getAdminAuthHeaders({ 'Content-Type': 'application/json' }),
+                    credentials: 'same-origin',
                     body: JSON.stringify(payload)
                 });
                 const resData = await res.json().catch(() => ({}));
