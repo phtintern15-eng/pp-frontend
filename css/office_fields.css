@@ -258,15 +258,17 @@ body .property-bento-grid .property-card .property-overlay .property-specs .spec
 .property-details-panel {
   display: flex;
   align-items: stretch;
-  background: #FBFBF9 !important;
-  border: 1.5px solid rgba(194, 139, 82, 0.42) !important;
-  border-radius: 11px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+  background: rgba(14, 22, 18, 0.84) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(212, 175, 55, 0.38) !important;
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
   overflow: hidden;
-  margin-top: 0.6rem;
+  margin-top: 0.55rem;
   width: 100%;
   box-sizing: border-box;
-  color: #1B2419 !important;
+  color: #F8FAFC !important;
   text-align: left;
   cursor: default;
 }
@@ -290,7 +292,7 @@ body .property-bento-grid .property-card .property-overlay .property-specs .spec
 .office-detail-cell {
   min-width: 0;
   padding: 0.04rem 0.44rem;
-  border-right: 1px solid #E7DFD3;
+  border-right: 1px solid rgba(212, 175, 55, 0.22);
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -310,7 +312,7 @@ body .property-bento-grid .property-card .property-overlay .property-specs .spec
   font-weight: 600 !important;
   text-transform: uppercase;
   letter-spacing: 0.22px;
-  color: #6B7280 !important;
+  color: #94A3B8 !important;
   line-height: 1.2;
   margin-bottom: 0.16rem;
   white-space: normal;
@@ -324,7 +326,7 @@ body .property-bento-grid .property-card .property-overlay .property-specs .spec
 .office-detail-value {
   font-size: 0.76rem !important;
   font-weight: 700 !important;
-  color: #111827 !important;
+  color: #FFFFFF !important;
   line-height: 1.28;
   word-break: normal;
   overflow-wrap: break-word;
@@ -342,15 +344,15 @@ body .property-bento-grid .property-card .property-overlay .property-specs .spec
 .prop-detail-pps-sub {
   font-size: 0.7rem !important;
   font-weight: 600 !important;
-  color: #9C6C38 !important;
+  color: #FFDF73 !important;
   line-height: 1.28;
   margin-top: 0.18rem;
 }
 
 .prop-area-basis-btn {
-  background: rgba(194, 139, 82, 0.12) !important;
-  border: 1px solid rgba(194, 139, 82, 0.35) !important;
-  color: #9C6C38 !important;
+  background: rgba(212, 175, 55, 0.16) !important;
+  border: 1px solid rgba(212, 175, 55, 0.45) !important;
+  color: #FFDF73 !important;
   border-radius: 9999px;
   padding: 0.05rem 0.36rem;
   font-size: 0.64rem !important;
@@ -364,11 +366,11 @@ body .property-bento-grid .property-card .property-overlay .property-specs .spec
 }
 
 .prop-area-basis-btn:hover {
-  background: rgba(194, 139, 82, 0.24) !important;
+  background: rgba(212, 175, 55, 0.28) !important;
 }
 
 .office-amenities-row {
-  border-top: 1px solid #E7DFD3;
+  border-top: 1px solid rgba(212, 175, 55, 0.22);
   padding-top: 0.52rem;
 }
 
@@ -380,12 +382,12 @@ body .property-bento-grid .property-card .property-overlay .property-specs .spec
 }
 
 .office-amenity-pill {
-  background: #F4EFE6 !important;
-  border: 1px solid rgba(194, 139, 82, 0.32) !important;
-  color: #243023 !important;
+  background: rgba(18, 28, 22, 0.78) !important;
+  border: 1px solid rgba(212, 175, 55, 0.35) !important;
+  color: #F8FAFC !important;
   font-size: 0.7rem !important;
   font-weight: 600 !important;
-  padding: 0.16rem 0.52rem;
+  padding: 0.18rem 0.56rem;
   border-radius: 9999px;
   line-height: 1.35;
 }
@@ -398,10 +400,10 @@ body .property-bento-grid .property-card .property-overlay .property-specs .spec
 .office-details-toggle-btn {
   flex: 0 0 26px;
   width: 26px;
-  background: #F5EFE6 !important;
+  background: rgba(212, 175, 55, 0.1) !important;
   border: none !important;
-  border-left: 1px solid rgba(194, 139, 82, 0.28) !important;
-  color: #9C6C38 !important;
+  border-left: 1px solid rgba(212, 175, 55, 0.25) !important;
+  color: #FFDF73 !important;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -412,8 +414,8 @@ body .property-bento-grid .property-card .property-overlay .property-specs .spec
 }
 
 .office-details-toggle-btn:hover {
-  background: #ECE2D2 !important;
-  color: #243023 !important;
+  background: rgba(212, 175, 55, 0.22) !important;
+  color: #FFFFFF !important;
 }
 
 .office-details-toggle-btn i {
@@ -436,7 +438,7 @@ body .property-bento-grid .property-card .property-overlay .property-specs .spec
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .office-detail-cell:nth-child(3n) {
-    border-right: 1px solid #E7DFD3;
+    border-right: 1px solid rgba(212, 175, 55, 0.22);
   }
   .office-detail-cell:nth-child(3n + 1) {
     padding-left: 0.5rem;
