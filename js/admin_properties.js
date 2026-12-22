@@ -473,13 +473,14 @@ document.getElementById('newPropImageFiles')?.addEventListener('change', functio
 const newPropPriceEnhancer = (typeof PrimePriceParser !== 'undefined')
     ? PrimePriceParser.attach({ inputId: 'newPropPrice', feedbackId: 'newPropPriceFeedback', formId: 'addPropertyForm' })
     : null;
-const adminPropsOfficeController = (typeof PrimeOfficeHelper !== 'undefined')
-    ? PrimeOfficeHelper.attachForm({
+const adminPropsOfficeController = (typeof PrimePropertySpecs !== 'undefined')
+    ? PrimePropertySpecs.attachForm({
         prefix: 'adminProps',
         typeSelectId: 'newPropCategory',
         bedroomsInputId: 'newPropBeds',
         bathroomsInputId: 'newPropBaths',
         areaInputId: 'newPropArea',
+        priceInputId: 'newPropPrice',
         mountBeforeId: 'newPropMediaSection',
         mountInsideGrid: true,
         gridSpanFull: true,
@@ -567,10 +568,21 @@ async function submitNewProperty(e) {
             bathrooms,
             area_sqft,
             ...(officeFields ? {
+                super_builtup_area: officeFields.super_builtup_area,
                 carpet_area: officeFields.carpet_area,
+                area_basis: officeFields.area_basis,
+                price_per_sqft: officeFields.price_per_sqft,
+                developer_name: officeFields.developer_name,
+                project_name: officeFields.project_name,
+                floor_number: officeFields.floor_number,
+                total_floors: officeFields.total_floors,
                 possession_status: officeFields.possession_status,
                 floor_info: officeFields.floor_info,
+                facing: officeFields.facing,
+                lifts_count: officeFields.lifts_count,
                 transaction_type: officeFields.transaction_type,
+                car_parking_count: officeFields.car_parking_count,
+                car_parking_type: officeFields.car_parking_type,
                 car_parking: officeFields.car_parking,
                 furnishing_status: officeFields.furnishing_status,
                 workstations: officeFields.workstations,

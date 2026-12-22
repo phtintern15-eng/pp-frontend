@@ -1,5 +1,6 @@
-/* Shared styling for Conditional Office Specifications & Expandable Card Details */
-.office-specs-fieldset {
+/* Shared styling for Conditional Property & Office Specifications and Expandable 3-Column Card Details */
+.office-specs-fieldset,
+.prop-specs-fieldset {
   background: rgba(14, 18, 25, 0.72);
   border: 1px solid rgba(212, 175, 55, 0.32);
   border-radius: 12px;
@@ -15,6 +16,7 @@
   margin-bottom: 0.85rem;
   padding-bottom: 0.55rem;
   border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+  flex-wrap: wrap;
 }
 
 .office-specs-header-title {
@@ -37,6 +39,7 @@
   gap: 0.85rem;
 }
 
+.prop-specs-fieldset .office-field-label,
 .office-specs-fieldset .office-field-label {
   display: block;
   color: #D4AF37;
@@ -45,6 +48,7 @@
   margin-bottom: 0.32rem;
 }
 
+.prop-specs-fieldset .office-field-control,
 .office-specs-fieldset .office-field-control {
   width: 100%;
   background: #0A1410;
@@ -58,9 +62,37 @@
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+.prop-specs-fieldset .office-field-control:focus,
 .office-specs-fieldset .office-field-control:focus {
   border-color: #FFDF73;
   box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+}
+
+.prop-pps-readout {
+  margin-top: 0.75rem;
+  padding: 0.62rem 0.85rem;
+  border-radius: 8px;
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  color: #F3E5AB;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.prop-pps-readout.is-empty {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(148, 163, 184, 0.25);
+  color: #94A3B8;
+}
+
+.prop-office-subblock {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px dashed rgba(212, 175, 55, 0.28);
 }
 
 .office-amenities-picker {
@@ -106,35 +138,38 @@
 }
 
 /* ============================================================================
-   Expandable Office Details Panel on Property Cards (Matches Reference Design)
+   Expandable 3-Column Property Details Panel on Listing Cards
    ============================================================================ */
 .property-bento-grid {
   align-items: start;
 }
 
-.property-card.is-office-card {
+.property-card.is-office-card,
+.property-card.has-details-panel {
   height: auto;
   min-height: 460px;
 }
 
-.property-card.is-office-card .property-overlay {
+.property-card.is-office-card .property-overlay,
+.property-card.has-details-panel .property-overlay {
   padding-top: 4.5rem !important;
   width: 100%;
   box-sizing: border-box;
 }
 
-.office-details-panel {
+.office-details-panel,
+.property-details-panel {
   display: flex;
   align-items: stretch;
-  background: #FFFFFF !important;
-  border: 1px solid #E5E7EB !important;
-  border-radius: 10px;
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.14);
+  background: #FBFBF9 !important;
+  border: 1.5px solid rgba(194, 139, 82, 0.42) !important;
+  border-radius: 11px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
   overflow: hidden;
-  margin-top: 0.55rem;
+  margin-top: 0.6rem;
   width: 100%;
   box-sizing: border-box;
-  color: #111827 !important;
+  color: #1B2419 !important;
   text-align: left;
   cursor: default;
 }
@@ -142,25 +177,26 @@
 .office-details-content {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 0.68rem 0.75rem;
+  padding: 0.68rem 0.66rem;
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.56rem;
 }
 
 .office-details-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  row-gap: 0.62rem;
+  row-gap: 0.72rem;
+  column-gap: 0;
 }
 
 .office-detail-cell {
   min-width: 0;
-  padding: 0.08rem 0.5rem;
-  border-right: 1px solid #E5E7EB;
+  padding: 0.06rem 0.42rem;
+  border-right: 1px solid #E7DFD3;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .office-detail-cell:nth-child(3n),
@@ -169,46 +205,86 @@
 }
 
 .office-detail-cell:nth-child(3n + 1) {
-  padding-left: 0.05rem;
+  padding-left: 0.06rem;
 }
 
 .office-detail-label {
-  font-size: 0.56rem !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.15px;
-  text-transform: uppercase;
+  font-size: 0.63rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.12px;
   color: #6B7280 !important;
-  line-height: 1.2;
-  margin-bottom: 0.16rem;
+  line-height: 1.25;
+  margin-bottom: 0.18rem;
   white-space: normal;
   word-break: normal;
   overflow-wrap: normal;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
 }
 
 .office-detail-value {
-  font-size: 0.82rem !important;
+  font-size: 0.77rem !important;
   font-weight: 700 !important;
   color: #111827 !important;
   line-height: 1.3;
-  word-break: break-word;
+  word-break: normal;
+  overflow-wrap: break-word;
+  display: flex;
+  align-items: center;
+  gap: 0.22rem;
+  flex-wrap: wrap;
+}
+
+.office-detail-value:has(.prop-area-basis-btn) {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.prop-detail-pps-sub {
+  font-size: 0.7rem !important;
+  font-weight: 600 !important;
+  color: #9C6C38 !important;
+  line-height: 1.28;
+  margin-top: 0.18rem;
+}
+
+.prop-area-basis-btn {
+  background: rgba(194, 139, 82, 0.12) !important;
+  border: 1px solid rgba(194, 139, 82, 0.35) !important;
+  color: #9C6C38 !important;
+  border-radius: 9999px;
+  padding: 0.05rem 0.36rem;
+  font-size: 0.64rem !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  line-height: 1.25;
+  transition: background-color 0.15s ease;
+}
+
+.prop-area-basis-btn:hover {
+  background: rgba(194, 139, 82, 0.24) !important;
 }
 
 .office-amenities-row {
-  border-top: 1px solid #E5E7EB;
-  padding-top: 0.5rem;
+  border-top: 1px solid #E7DFD3;
+  padding-top: 0.52rem;
 }
 
 .office-amenities-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
-  margin-top: 0.25rem;
+  margin-top: 0.28rem;
 }
 
 .office-amenity-pill {
-  background: #F3F4F6 !important;
-  border: 1px solid #E5E7EB !important;
-  color: #1F2937 !important;
+  background: #F4EFE6 !important;
+  border: 1px solid rgba(194, 139, 82, 0.32) !important;
+  color: #243023 !important;
   font-size: 0.7rem !important;
   font-weight: 600 !important;
   padding: 0.16rem 0.52rem;
@@ -217,11 +293,12 @@
 }
 
 .office-details-panel.is-collapsed .office-detail-cell.is-extra-cell,
-.office-details-panel.is-collapsed .office-amenities-row {
+.office-details-panel.is-collapsed .office-amenities-row,
+.office-details-panel.is-collapsed.is-compact-row .office-details-grid {
   display: none;
 }
 
-.office-details-panel.is-collapsed .office-details-collapsed-note {
+.office-details-panel.is-collapsed.is-compact-row .office-details-collapsed-note {
   display: flex;
 }
 
@@ -229,19 +306,20 @@
   display: none;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.73rem;
-  color: #6B7280 !important;
-  font-weight: 600;
-  padding-left: 0.1rem;
+  gap: 0.5rem;
+  font-size: 0.76rem;
+  color: #4B5563 !important;
+  font-weight: 700;
+  padding-left: 0.08rem;
 }
 
 .office-details-toggle-btn {
-  flex: 0 0 34px;
-  width: 34px;
-  background: #F3F4F6 !important;
+  flex: 0 0 28px;
+  width: 28px;
+  background: #F5EFE6 !important;
   border: none !important;
-  border-left: 1px solid #E5E7EB !important;
-  color: #374151 !important;
+  border-left: 1px solid rgba(194, 139, 82, 0.28) !important;
+  color: #9C6C38 !important;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -252,8 +330,8 @@
 }
 
 .office-details-toggle-btn:hover {
-  background: #E5E7EB !important;
-  color: #111827 !important;
+  background: #ECE2D2 !important;
+  color: #243023 !important;
 }
 
 .office-details-toggle-btn i {
@@ -276,7 +354,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .office-detail-cell:nth-child(3n) {
-    border-right: 1px solid #E5E7EB;
+    border-right: 1px solid #E7DFD3;
   }
   .office-detail-cell:nth-child(3n + 1) {
     padding-left: 0.5rem;
@@ -286,7 +364,7 @@
     border-right: none;
   }
   .office-detail-cell:nth-child(2n + 1) {
-    padding-left: 0.1rem;
+    padding-left: 0.06rem;
   }
   .office-details-panel.is-collapsed .office-detail-cell.is-mobile-collapse-hide {
     display: none;

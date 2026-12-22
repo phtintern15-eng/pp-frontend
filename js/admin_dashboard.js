@@ -1225,13 +1225,14 @@
         const adminPriceEnhancer = (typeof PrimePriceParser !== 'undefined')
             ? PrimePriceParser.attach({ inputId: 'adminPropPrice', feedbackId: 'adminPropPriceFeedback', formId: 'adminAddPropertyForm' })
             : null;
-        const adminOfficeController = (typeof PrimeOfficeHelper !== 'undefined')
-            ? PrimeOfficeHelper.attachForm({
+        const adminOfficeController = (typeof PrimePropertySpecs !== 'undefined')
+            ? PrimePropertySpecs.attachForm({
                 prefix: 'adminAdd',
                 typeSelectId: 'adminPropType',
                 bedroomsInputId: 'adminPropBeds',
                 bathroomsInputId: 'adminPropBaths',
                 areaInputId: 'adminPropArea',
+                priceInputId: 'adminPropPrice',
                 mountBeforeId: 'adminPropMediaSection',
                 mountInsideGrid: true,
                 gridSpanFull: true,
@@ -1400,10 +1401,21 @@
                     bathrooms: officeFields ? officeFields.bathrooms : (document.getElementById('adminPropBaths')?.value ? parseInt(document.getElementById('adminPropBaths').value, 10) : null),
                     area_sqft: officeFields ? officeFields.area_sqft : (document.getElementById('adminPropArea')?.value ? parseFloat(document.getElementById('adminPropArea').value) : null),
                     ...(officeFields ? {
+                        super_builtup_area: officeFields.super_builtup_area,
                         carpet_area: officeFields.carpet_area,
+                        area_basis: officeFields.area_basis,
+                        price_per_sqft: officeFields.price_per_sqft,
+                        developer_name: officeFields.developer_name,
+                        project_name: officeFields.project_name,
+                        floor_number: officeFields.floor_number,
+                        total_floors: officeFields.total_floors,
                         possession_status: officeFields.possession_status,
                         floor_info: officeFields.floor_info,
+                        facing: officeFields.facing,
+                        lifts_count: officeFields.lifts_count,
                         transaction_type: officeFields.transaction_type,
+                        car_parking_count: officeFields.car_parking_count,
+                        car_parking_type: officeFields.car_parking_type,
                         car_parking: officeFields.car_parking,
                         furnishing_status: officeFields.furnishing_status,
                         workstations: officeFields.workstations,

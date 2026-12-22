@@ -535,13 +535,13 @@ async function loadBackendProperties() {
           archCategory = 'office';
         }
 
+        const specsMod = (typeof PrimePropertySpecs !== 'undefined') ? PrimePropertySpecs : (typeof PrimeOfficeHelper !== 'undefined' ? PrimeOfficeHelper : null);
         const isOffice = rawType === 'office';
         const resolvedCarpetRaw = (p.carpet_area !== null && p.carpet_area !== undefined && p.carpet_area !== '')
           ? p.carpet_area
-          : p.area_sqft;
-        const resolvedOfficeAmenities = (typeof PrimeOfficeHelper !== 'undefined')
-          ? PrimeOfficeHelper.parseAmenities(p.office_amenities)
-          : [];
+          : (isOffice ? p.area_sqft : null);
+        const resolvedPrimaryAreaRaw = p.super_builtup_area ?? resolvedCarpetRaw ?? p.area_sqft;
+        const resolvedOfficeAmenities = specsMod ? specsMod.parseAmenities(p.office_amenities) : [];
 
         propertiesData.push({
           id: p.id,
@@ -553,25 +553,35 @@ async function loadBackendProperties() {
           status: statusVal,
           purpose: purposeVal,
           price: priceStr,
+          priceNumeric: Number(p.price || 0),
           priceRaw: Number(p.price || 0),
           location: `${p.city || ''}, ${p.state || ''}`.trim() || p.address || 'Beverly Hills, CA',
-          beds: isOffice ? null : (p.bedrooms || 4),
-          baths: isOffice ? (p.bathrooms ?? null) : (p.bathrooms || 4),
+          beds: (isOffice || rawType === 'commercial') ? null : (p.bedrooms || null),
+          baths: p.bathrooms ?? null,
           bathrooms: p.bathrooms ?? null,
           area_sqft: p.area_sqft ?? null,
+          super_builtup_area: p.super_builtup_area ?? null,
           carpet_area: p.carpet_area ?? null,
+          area_basis: p.area_basis || null,
+          price_per_sqft: p.price_per_sqft ?? null,
+          developer_name: p.developer_name || null,
+          project_name: p.project_name || null,
+          floor_number: p.floor_number || null,
+          total_floors: p.total_floors ?? null,
           possession_status: p.possession_status || null,
           floor_info: p.floor_info || null,
+          facing: p.facing || null,
+          lifts_count: p.lifts_count ?? null,
           transaction_type: p.transaction_type || null,
+          car_parking_count: p.car_parking_count ?? null,
+          car_parking_type: p.car_parking_type || null,
           car_parking: p.car_parking || null,
           furnishing_status: p.furnishing_status || null,
           workstations: p.workstations ?? null,
           cabins: p.cabins ?? null,
           meeting_rooms: p.meeting_rooms ?? null,
           office_amenities: resolvedOfficeAmenities,
-          sqft: isOffice
-            ? (resolvedCarpetRaw ? Number(resolvedCarpetRaw).toLocaleString() : '')
-            : (p.area_sqft ? Number(p.area_sqft).toLocaleString() : '5,000'),
+          sqft: resolvedPrimaryAreaRaw ? Number(resolvedPrimaryAreaRaw).toLocaleString() : '',
           image: imageUrl,
           description: p.description || 'Stunning architectural property featuring master craftsmanship and prime positioning.',
           foreign_buyer_eligible: p.foreign_buyer_eligible !== false,
@@ -618,10 +628,10 @@ function renderProperties(list) {
       ? window.formatCurrencyAmount(rawInr) + (isRent ? ' / mo' : '')
       : prop.price;
 
-    const isOffice = Boolean(prop.isOffice) || (typeof PrimeOfficeHelper !== 'undefined' && PrimeOfficeHelper.isOfficeProperty(prop));
-    const officeDetailsHtml = (isOffice && typeof PrimeOfficeHelper !== 'undefined')
-      ? PrimeOfficeHelper.buildOfficeExpandableSection(prop)
-      : '';
+    const specsMod = (typeof PrimePropertySpecs !== 'undefined') ? PrimePropertySpecs : (typeof PrimeOfficeHelper !== 'undefined' ? PrimeOfficeHelper : null);
+    const isOffice = Boolean(prop.isOffice) || (specsMod && specsMod.isOfficeProperty(prop));
+    const detailsPanelHtml = specsMod ? specsMod.buildDetailsSection(prop) : '';
+    const hasDetailsPanel = Boolean(detailsPanelHtml);
     const specsAndAmenitiesHtml = isOffice
       ? `
           <div class="property-specs">
@@ -630,38 +640,42 @@ function renderProperties(list) {
               <span>Private Office / Atelier</span>
             </div>
             ${prop.sqft ? `
-            <div class="spec-item" title="Carpet Area">
+            <div class="spec-item" title="Area">
               <i class="fas fa-vector-square"></i>
               <span>${prop.sqft} sq ft</span>
             </div>` : ''}
           </div>
-          ${officeDetailsHtml}
+          ${detailsPanelHtml}
         `
       : `
           <div class="property-specs">
+            ${prop.beds ? `
             <div class="spec-item" title="Bedrooms">
               <i class="fas fa-bed"></i>
               <span>${prop.beds} Beds</span>
-            </div>
+            </div>` : ''}
+            ${prop.baths ? `
             <div class="spec-item" title="Bathrooms">
               <i class="fas fa-bath"></i>
               <span>${prop.baths} Baths</span>
-            </div>
-            <div class="spec-item" title="Living Area">
+            </div>` : ''}
+            ${prop.sqft ? `
+            <div class="spec-item" title="Area">
               <i class="fas fa-vector-square"></i>
               <span>${prop.sqft} sq ft</span>
-            </div>
+            </div>` : ''}
           </div>
-
+          ${detailsPanelHtml}
+          ${!hasDetailsPanel ? `
           <div class="card-amenities">
             ${(prop.amenities || []).slice(0, 2).map(a => `
               <span class="amenity-tag"><i class="fas fa-check"></i> ${a}</span>
             `).join('')}
-          </div>
+          </div>` : ''}
         `;
 
     return `
-      <article class="property-card${isOffice ? ' is-office-card' : ''}" data-id="${prop.id}" data-price-inr="${rawInr}" data-price-rent="${isRent}">
+      <article class="property-card${isOffice ? ' is-office-card' : ''}${hasDetailsPanel ? ' has-details-panel' : ''}" data-id="${prop.id}" data-price-inr="${rawInr}" data-price-rent="${isRent}">
         <div class="property-media">
           <img class="property-image" src="${prop.image}" alt="${prop.title}" loading="lazy">
           <div class="property-badges">

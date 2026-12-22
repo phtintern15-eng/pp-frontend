@@ -274,7 +274,8 @@
             }
             
             const propertiesHTML = propertiesData.map(property => {
-                const isOffice = typeof PrimeOfficeHelper !== 'undefined' && PrimeOfficeHelper.isOfficeProperty(property);
+                const specsMod = (typeof PrimePropertySpecs !== 'undefined') ? PrimePropertySpecs : (typeof PrimeOfficeHelper !== 'undefined' ? PrimeOfficeHelper : null);
+                const isOffice = specsMod && specsMod.isOfficeProperty(property);
                 const primaryImage = (property.images && property.images.length > 0) ? property.images[0].image_url : null;
                 const imageEl = primaryImage 
                     ? `<img src="${primaryImage}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">`
@@ -283,8 +284,9 @@
                     ? `<a href="${property.video_url}" target="_blank" style="margin-left: 0.5rem; color: #FFDF73; font-size: 0.8rem; text-decoration: none;" title="Watch Video Tour"><i class="fas fa-play-circle"></i> Video Tour</a>`
                     : '';
                 const typeLabel = isOffice ? 'Private Office / Atelier' : property.property_type;
-                const officeDetailsHtml = (isOffice && typeof PrimeOfficeHelper !== 'undefined')
-                    ? `<div class="owner-office-details-wrap">${PrimeOfficeHelper.buildOfficeExpandableSection(property)}</div>`
+                const detailsSectionMarkup = specsMod ? specsMod.buildDetailsSection(property) : '';
+                const detailsWrapHtml = detailsSectionMarkup
+                    ? `<div class="owner-office-details-wrap">${detailsSectionMarkup}</div>`
                     : '';
 
                 return `
@@ -316,7 +318,7 @@
                         </button>
                     </div>
                   </div>
-                  ${officeDetailsHtml}
+                  ${detailsWrapHtml}
                 </div>
                 `;
             }).join('');
@@ -602,24 +604,26 @@
         const editPriceEnhancer = (typeof PrimePriceParser !== 'undefined')
             ? PrimePriceParser.attach({ inputId: 'editPropertyPrice', feedbackId: 'editPropertyPriceFeedback', formId: 'editPropertyForm' })
             : null;
-        const addOfficeController = (typeof PrimeOfficeHelper !== 'undefined')
-            ? PrimeOfficeHelper.attachForm({
+        const addOfficeController = (typeof PrimePropertySpecs !== 'undefined')
+            ? PrimePropertySpecs.attachForm({
                 prefix: 'ownerAdd',
                 typeSelectId: 'propertyType',
                 bedroomsInputId: 'propertyBedrooms',
                 bathroomsInputId: 'propertyBathrooms',
                 areaInputId: 'propertyArea',
+                priceInputId: 'propertyPrice',
                 mountBeforeId: 'addPropertyMediaSection',
                 clearPrefilledDefaults: false
             })
             : null;
-        const editOfficeController = (typeof PrimeOfficeHelper !== 'undefined')
-            ? PrimeOfficeHelper.attachForm({
+        const editOfficeController = (typeof PrimePropertySpecs !== 'undefined')
+            ? PrimePropertySpecs.attachForm({
                 prefix: 'ownerEdit',
                 typeSelectId: 'editPropertyType',
                 bedroomsInputId: 'editPropertyBedrooms',
                 bathroomsInputId: 'editPropertyBathrooms',
                 areaInputId: 'editPropertyArea',
+                priceInputId: 'editPropertyPrice',
                 mountBeforeId: 'editPropertyMediaSection',
                 clearPrefilledDefaults: false
             })
@@ -701,10 +705,21 @@
                     bathrooms: officeFields ? officeFields.bathrooms : (formData.get('bathrooms') ? parseFloat(formData.get('bathrooms')) : null),
                     area_sqft: officeFields ? officeFields.area_sqft : (formData.get('area_sqft') ? parseFloat(formData.get('area_sqft')) : null),
                     ...(officeFields ? {
+                        super_builtup_area: officeFields.super_builtup_area,
                         carpet_area: officeFields.carpet_area,
+                        area_basis: officeFields.area_basis,
+                        price_per_sqft: officeFields.price_per_sqft,
+                        developer_name: officeFields.developer_name,
+                        project_name: officeFields.project_name,
+                        floor_number: officeFields.floor_number,
+                        total_floors: officeFields.total_floors,
                         possession_status: officeFields.possession_status,
                         floor_info: officeFields.floor_info,
+                        facing: officeFields.facing,
+                        lifts_count: officeFields.lifts_count,
                         transaction_type: officeFields.transaction_type,
+                        car_parking_count: officeFields.car_parking_count,
+                        car_parking_type: officeFields.car_parking_type,
                         car_parking: officeFields.car_parking,
                         furnishing_status: officeFields.furnishing_status,
                         workstations: officeFields.workstations,
@@ -972,10 +987,21 @@
                     bathrooms: officeEditFields ? officeEditFields.bathrooms : (formData.get('bathrooms') ? parseFloat(formData.get('bathrooms')) : null),
                     area_sqft: officeEditFields ? officeEditFields.area_sqft : (formData.get('area_sqft') ? parseFloat(formData.get('area_sqft')) : null),
                     ...(officeEditFields ? {
+                        super_builtup_area: officeEditFields.super_builtup_area,
                         carpet_area: officeEditFields.carpet_area,
+                        area_basis: officeEditFields.area_basis,
+                        price_per_sqft: officeEditFields.price_per_sqft,
+                        developer_name: officeEditFields.developer_name,
+                        project_name: officeEditFields.project_name,
+                        floor_number: officeEditFields.floor_number,
+                        total_floors: officeEditFields.total_floors,
                         possession_status: officeEditFields.possession_status,
                         floor_info: officeEditFields.floor_info,
+                        facing: officeEditFields.facing,
+                        lifts_count: officeEditFields.lifts_count,
                         transaction_type: officeEditFields.transaction_type,
+                        car_parking_count: officeEditFields.car_parking_count,
+                        car_parking_type: officeEditFields.car_parking_type,
                         car_parking: officeEditFields.car_parking,
                         furnishing_status: officeEditFields.furnishing_status,
                         workstations: officeEditFields.workstations,
