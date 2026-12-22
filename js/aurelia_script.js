@@ -2211,7 +2211,7 @@ function renderPropertyGrid(properties, container) {
               <i class="fas fa-ruler-combined"></i>
               <span>${p.sqft}</span>
             </div>` : ''}
-            <div class="spec-item">
+            <div class="spec-item spec-item-view-details">
               <i class="fas fa-eye"></i>
               <span>View Details</span>
             </div>
@@ -2229,7 +2229,7 @@ function renderPropertyGrid(properties, container) {
               <i class="fas fa-ruler-combined"></i>
               <span>${p.sqft}</span>
             </div>` : ''}
-            <div class="spec-item">
+            <div class="spec-item spec-item-view-details">
               <i class="fas fa-eye"></i>
               <span>View Details</span>
             </div>
@@ -2268,8 +2268,8 @@ function renderPropertyGrid(properties, container) {
             <span>Property Owner: <strong>${ownerName}</strong></span>
           </div>
 
-          <h3 class="property-title">${p.title}</h3>
-          <div class="property-location">
+          <h3 class="property-title" title="${String(p.title || '').replace(/"/g, '&quot;')}">${p.title}</h3>
+          <div class="property-location" title="${String(p.location || '').replace(/"/g, '&quot;')}">
             <i class="fas fa-location-dot"></i>
             <span>${p.location}</span>
           </div>
