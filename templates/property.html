@@ -15,7 +15,7 @@
   
   <!-- Prime Properties Luxury Styles -->
   <link rel="stylesheet" href="/css/aurelia_style.css?v=20261221_rent_sale_01">
-  <link rel="stylesheet" href="/css/properties.css?v=20261222_gallery_01">
+  <link rel="stylesheet" href="/css/properties.css?v=20261222_loc_01">
   <link rel="stylesheet" href="/css/office_fields.css?v=20261222_04">
   <link rel="stylesheet" href="/css/mobile_responsive.css?v=20261222_gallery_01">
 </head>
@@ -119,18 +119,46 @@
       <!-- Portfolio Country Selector Strip -->
       <div class="portfolio-country-strip" id="portfolioCountryStrip">
         <span class="portfolio-strip-label"><i class="fas fa-globe"></i> Portfolios:</span>
-        <a href="/property?country=all" class="country-pill-btn" data-country="all">🌍 All Registered (75)</a>
-        <a href="/property?country=in" class="country-pill-btn" data-country="in">🇮🇳 India (9)</a>
-        <a href="/property?country=ae" class="country-pill-btn" data-country="ae">🇦🇪 UAE (6)</a>
-        <a href="/property?country=us" class="country-pill-btn" data-country="us">🇺🇸 USA (12)</a>
-        <a href="/property?country=uk" class="country-pill-btn" data-country="uk">🇬🇧 UK (6)</a>
-        <a href="/property?country=ca" class="country-pill-btn" data-country="ca">🇨🇦 Canada (6)</a>
-        <a href="/property?country=au" class="country-pill-btn" data-country="au">🇦🇺 Australia (6)</a>
-        <a href="/property?country=sg" class="country-pill-btn" data-country="sg">🇸🇬 Singapore (6)</a>
-        <a href="/property?country=fr" class="country-pill-btn" data-country="fr">🇫🇷 France (6)</a>
-        <a href="/property?country=de" class="country-pill-btn" data-country="de">🇩🇪 Germany (6)</a>
-        <a href="/property?country=ch" class="country-pill-btn" data-country="ch">🇨🇭 Switzerland (6)</a>
-        <a href="/property?country=jp" class="country-pill-btn" data-country="jp">🇯🇵 Japan (6)</a>
+        <a href="/property?country=all" class="country-pill-btn" data-country="all">🌍 All Registered</a>
+        <a href="/property?country=in" class="country-pill-btn" data-country="in">🇮🇳 India</a>
+        <a href="/property?country=ae" class="country-pill-btn" data-country="ae">🇦🇪 UAE</a>
+        <a href="/property?country=us" class="country-pill-btn" data-country="us">🇺🇸 USA</a>
+        <a href="/property?country=uk" class="country-pill-btn" data-country="uk">🇬🇧 UK</a>
+        <a href="/property?country=ca" class="country-pill-btn" data-country="ca">🇨🇦 Canada</a>
+        <a href="/property?country=au" class="country-pill-btn" data-country="au">🇦🇺 Australia</a>
+        <a href="/property?country=sg" class="country-pill-btn" data-country="sg">🇸🇬 Singapore</a>
+        <a href="/property?country=fr" class="country-pill-btn" data-country="fr">🇫🇷 France</a>
+        <a href="/property?country=de" class="country-pill-btn" data-country="de">🇩🇪 Germany</a>
+        <a href="/property?country=ch" class="country-pill-btn" data-country="ch">🇨🇭 Switzerland</a>
+        <a href="/property?country=jp" class="country-pill-btn" data-country="jp">🇯🇵 Japan</a>
+      </div>
+
+      <!-- Country Administrative Location Sub-Filter Bar -->
+      <div class="portfolio-location-subbar" id="portfolioLocationSubbar">
+        <div class="portfolio-subbar-field">
+          <label for="filterState" id="filterStateLabel"><i class="fas fa-map"></i> State / Union Territory</label>
+          <select id="filterState" class="portfolio-subbar-control">
+            <option value="all">All States</option>
+          </select>
+        </div>
+        <div class="portfolio-subbar-field">
+          <label for="filterCity" id="filterCityLabel"><i class="fas fa-city"></i> City</label>
+          <select id="filterCity" class="portfolio-subbar-control">
+            <option value="all">All Cities</option>
+          </select>
+        </div>
+        <div class="portfolio-subbar-field">
+          <label for="filterPinCode" id="filterPinCodeLabel"><i class="fas fa-map-pin"></i> PIN Code</label>
+          <div class="portfolio-subbar-input-wrap">
+            <input type="text" id="filterPinCode" class="portfolio-subbar-control" placeholder="Search 6-digit PIN code..." autocomplete="off">
+            <button type="button" id="btnClearPinSearch" class="btn-clear-search" aria-label="Clear PIN code" style="display: none;">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        </div>
+        <div class="portfolio-subbar-summary">
+          <span class="portfolio-subbar-count" id="portfolioLocationMatchCount">0 matching properties</span>
+        </div>
       </div>
 
       <!-- ================= 3 Interactive Multi-Filters Bar ================= -->
@@ -887,7 +915,8 @@
 
     <!-- Aurelia Properties Engine & Auth Scripts -->
   <script src="/js/office_fields.js?v=20261222_02"></script>
-  <script src="/js/aurelia_script.js?v=20261222_specs_02"></script>
+  <script src="/js/location_data.js?v=20261222_01"></script>
+  <script src="/js/aurelia_script.js?v=20261222_loc_01"></script>
   <script src="/js/auth.js?v=20261116_google_contrast_fix_03"></script>
 
 

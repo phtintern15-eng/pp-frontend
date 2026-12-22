@@ -1239,6 +1239,19 @@
                 clearPrefilledDefaults: true
             })
             : null;
+        const adminLocationController = (typeof PrimeLocationHelper !== 'undefined')
+            ? PrimeLocationHelper.attachLocationForm({
+                countrySelectId: 'adminPropCountry',
+                stateSelectId: 'adminPropState',
+                stateLabelId: 'adminPropStateLabel',
+                cityInputId: 'adminPropCity',
+                cityDatalistId: 'adminPropCitySuggestions',
+                localityInputId: 'adminPropLocality',
+                zipInputId: 'adminPropZipCode',
+                zipLabelId: 'adminPropZipLabel',
+                zipErrorId: 'adminPropZipError',
+            })
+            : null;
 
         function openAdminAddPropertyModal() {
             const modal = document.getElementById('adminAddPropertyModal');
@@ -1247,6 +1260,7 @@
             if (form) form.reset();
             if (adminPriceEnhancer) adminPriceEnhancer.resetFeedback();
             if (adminOfficeController) adminOfficeController.reset();
+            if (adminLocationController) adminLocationController.reset();
             adminUploadedPropertyImages = [];
             renderAdminPropertyImagePreviews();
             const imgInput = document.getElementById('adminPropImageFiles');
@@ -1387,6 +1401,13 @@
                     }
                 }
 
+                if (adminLocationController) {
+                    const locCheck = adminLocationController.validate();
+                    if (!locCheck.valid) {
+                        throw new Error(locCheck.error);
+                    }
+                }
+                const locVals = adminLocationController ? adminLocationController.getValues() : {};
                 const officeFields = adminOfficeController ? adminOfficeController.collectPayload() : null;
                 const payload = {
                     title: (document.getElementById('adminPropTitle')?.value || '').trim(),
@@ -1394,9 +1415,11 @@
                     listing_type: document.getElementById('adminPropListingType')?.value || 'sale',
                     price: parsedAdminPrice,
                     address: (document.getElementById('adminPropAddress')?.value || '').trim(),
-                    city: (document.getElementById('adminPropCity')?.value || '').trim(),
-                    state: (document.getElementById('adminPropState')?.value || '').trim(),
-                    zip_code: (document.getElementById('adminPropZipCode')?.value || '').trim() || '00000',
+                    country: locVals.country !== undefined ? locVals.country : null,
+                    locality: locVals.locality !== undefined ? locVals.locality : null,
+                    city: locVals.city || (document.getElementById('adminPropCity')?.value || '').trim(),
+                    state: locVals.state || (document.getElementById('adminPropState')?.value || '').trim(),
+                    zip_code: locVals.zip_code || (document.getElementById('adminPropZipCode')?.value || '').trim() || '00000',
                     bedrooms: officeFields ? officeFields.bedrooms : (document.getElementById('adminPropBeds')?.value ? parseInt(document.getElementById('adminPropBeds').value, 10) : null),
                     bathrooms: officeFields ? officeFields.bathrooms : (document.getElementById('adminPropBaths')?.value ? parseInt(document.getElementById('adminPropBaths').value, 10) : null),
                     area_sqft: officeFields ? officeFields.area_sqft : (document.getElementById('adminPropArea')?.value ? parseFloat(document.getElementById('adminPropArea').value) : null),

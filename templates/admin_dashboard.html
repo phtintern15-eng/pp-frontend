@@ -1963,16 +1963,26 @@
                             <input type="text" id="adminPropAddress" required placeholder="e.g. 42 Lavelle Road, Central Business District" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
                         </div>
                         <div>
-                            <label for="adminPropCity" style="color: #D4AF37; font-size: 0.86rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">City *</label>
-                            <input type="text" id="adminPropCity" required placeholder="e.g. Bengaluru" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                            <label for="adminPropCountry" style="color: #D4AF37; font-size: 0.86rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Country *</label>
+                            <select id="adminPropCountry" required style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;"></select>
                         </div>
                         <div>
-                            <label for="adminPropState" style="color: #D4AF37; font-size: 0.86rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">State / Country *</label>
-                            <input type="text" id="adminPropState" required placeholder="e.g. Karnataka" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                            <label id="adminPropStateLabel" for="adminPropState" style="color: #D4AF37; font-size: 0.86rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">State / Region *</label>
+                            <select id="adminPropState" required style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;"></select>
                         </div>
                         <div>
-                            <label for="adminPropZipCode" style="color: #D4AF37; font-size: 0.86rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Zip / Postal Code</label>
-                            <input type="text" id="adminPropZipCode" placeholder="e.g. 560001" value="560001" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                            <label for="adminPropCity" style="color: #D4AF37; font-size: 0.86rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">City / Town *</label>
+                            <input type="text" id="adminPropCity" list="adminPropCitySuggestions" required placeholder="e.g. Bengaluru" autocomplete="off" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                            <datalist id="adminPropCitySuggestions"></datalist>
+                        </div>
+                        <div>
+                            <label for="adminPropLocality" style="color: #D4AF37; font-size: 0.86rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Locality / Area</label>
+                            <input type="text" id="adminPropLocality" placeholder="e.g. Lavelle Road, Whitefield" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                        </div>
+                        <div>
+                            <label id="adminPropZipLabel" for="adminPropZipCode" style="color: #D4AF37; font-size: 0.86rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Zip / Postal Code *</label>
+                            <input type="text" id="adminPropZipCode" placeholder="e.g. 560001" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                            <div id="adminPropZipError" class="price-input-feedback is-error" style="display:none; color:#F87171; font-size:0.78rem; margin-top:0.25rem;" aria-live="polite"></div>
                         </div>
                         <div>
                             <label for="adminPropBeds" style="color: #D4AF37; font-size: 0.86rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Bedrooms</label>
@@ -2040,7 +2050,8 @@
 
   <script src="/js/price_parser.js?v=20261222_01"></script>
   <script src="/js/office_fields.js?v=20261222_02"></script>
-  <script src="/js/admin_dashboard.js?v=20261222_specs_01"></script>
+  <script src="/js/location_data.js?v=20261222_01"></script>
+  <script src="/js/admin_dashboard.js?v=20261222_loc_01"></script>
 
 
 

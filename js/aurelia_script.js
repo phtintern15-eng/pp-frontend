@@ -9,9 +9,12 @@ let AURELIA_PROPERTIES = [
   {
     id: 'in-1',
     country: 'in',
+    state: 'Maharashtra',
+    city: 'Mumbai',
+    locality: 'Worli',
+    zip_code: '400018',
     title: 'The Worli Ocean Penthouse',
-    location: 'Worli Mumbai',
-    city: 'Worli Mumbai',
+    location: 'Worli, Mumbai',
     category: 'Penthouse',
     priceValue: 28, // Cr / Equivalent Tier
     priceDisplay: '₹28.5 Cr',
@@ -24,9 +27,12 @@ let AURELIA_PROPERTIES = [
   {
     id: 'in-2',
     country: 'in',
+    state: 'Maharashtra',
+    city: 'Mumbai',
+    locality: 'Bandra',
+    zip_code: '400050',
     title: 'Pali Hill Portuguese Haven',
-    location: 'Bandra',
-    city: 'Bandra',
+    location: 'Bandra, Mumbai',
     category: 'Heritage Estate',
     priceValue: 18,
     priceDisplay: '₹18.0 Cr',
@@ -39,9 +45,12 @@ let AURELIA_PROPERTIES = [
   {
     id: 'in-3',
     country: 'in',
+    state: 'Goa',
+    city: 'Assagao',
+    locality: 'Assagao',
+    zip_code: '403507',
     title: 'Sanctuary of Palms Villa',
-    location: 'Assagao Goa',
-    city: 'Assagao Goa',
+    location: 'Assagao, Goa',
     category: 'Luxury Villa',
     priceValue: 12.5,
     priceDisplay: '₹12.5 Cr',
@@ -54,9 +63,12 @@ let AURELIA_PROPERTIES = [
   {
     id: 'in-4',
     country: 'in',
+    state: 'Karnataka',
+    city: 'Bengaluru',
+    locality: 'Whitefield',
+    zip_code: '560066',
     title: 'The Glade Mansions',
-    location: 'Whitefield Bengaluru',
-    city: 'Whitefield Bengaluru',
+    location: 'Whitefield, Bengaluru',
     category: 'Luxury Villa',
     priceValue: 8.9,
     priceDisplay: '₹8.9 Cr',
@@ -69,9 +81,12 @@ let AURELIA_PROPERTIES = [
   {
     id: 'in-5',
     country: 'in',
+    state: 'Haryana',
+    city: 'Gurugram',
+    locality: 'Golf Course Road',
+    zip_code: '122002',
     title: 'Magnolia Sky Residence',
-    location: 'Gurgaon NCR',
-    city: 'Gurgaon NCR',
+    location: 'Gurugram, Haryana',
     category: 'Apartment',
     priceValue: 14.2,
     priceDisplay: '₹14.2 Cr',
@@ -84,9 +99,12 @@ let AURELIA_PROPERTIES = [
   {
     id: 'in-6',
     country: 'in',
+    state: 'Delhi',
+    city: 'New Delhi',
+    locality: 'Lutyens Delhi',
+    zip_code: '110011',
     title: 'Lutyens Imperial Pavilion',
-    location: 'Delhi NCR',
-    city: 'Delhi NCR',
+    location: 'Lutyens Delhi, New Delhi',
     category: 'Heritage Estate',
     priceValue: 45,
     priceDisplay: '₹45.0 Cr',
@@ -1393,39 +1411,16 @@ function extractPropertyImages(prop) {
 
 // Helper to transform database properties from MySQL into Aurelia card models
 function mapDbPropertyToAurelia(p) {
+  const locHelper = window.PrimeLocationHelper || null;
   const city = (p.city || '').trim();
-  const state = (p.state || '').trim();
+  const rawState = (p.state || '').trim();
+  const locality = (p.locality || '').trim();
   const addr = (p.address || '').trim();
-  const stateUpper = state.toUpperCase();
-  const cityLower = city.toLowerCase();
-  const fullLoc = (cityLower + ' ' + stateUpper + ' ' + addr.toLowerCase()).toLowerCase();
+  const zipCode = (p.zip_code || '').trim();
 
-  let country = 'in';
-  if (stateUpper === 'IN' || stateUpper === 'KARNATAKA' || cityLower.includes('mumbai') || cityLower.includes('bangalore') || cityLower.includes('bengaluru') || cityLower.includes('goa') || cityLower.includes('delhi') || cityLower.includes('gurgaon') || cityLower.includes('bandra') || cityLower.includes('assagao') || cityLower.includes('whitefield')) {
-    country = 'in';
-  } else if (stateUpper === 'AE' || fullLoc.includes('dubai') || fullLoc.includes('palm jumeirah') || fullLoc.includes('emirates') || fullLoc.includes('abu dhabi') || fullLoc.includes('saadiyat') || fullLoc.includes('barari')) {
-    country = 'ae';
-  } else if (stateUpper === 'UK' || fullLoc.includes('london') || fullLoc.includes('cotswolds') || fullLoc.includes('chelsea') || fullLoc.includes('mayfair') || fullLoc.includes('surrey') || fullLoc.includes('wentworth')) {
-    country = 'uk';
-  } else if (cityLower.includes('toronto') || cityLower.includes('vancouver') || cityLower.includes('montreal') || cityLower.includes('outremont') || (stateUpper === 'CA' && (cityLower.includes('toronto') || cityLower.includes('vancouver') || cityLower.includes('montreal')))) {
-    country = 'ca';
-  } else if (stateUpper === 'AU' || fullLoc.includes('sydney') || fullLoc.includes('melbourne') || fullLoc.includes('gold coast') || fullLoc.includes('toorak')) {
-    country = 'au';
-  } else if (stateUpper === 'SG' || fullLoc.includes('singapore') || fullLoc.includes('nassim') || fullLoc.includes('sentosa') || fullLoc.includes('orchard')) {
-    country = 'sg';
-  } else if (stateUpper === 'FR' || fullLoc.includes('paris') || fullLoc.includes('riviera') || fullLoc.includes('saint-tropez') || fullLoc.includes('cannes') || fullLoc.includes('cap d') || fullLoc.includes('antibes')) {
-    country = 'fr';
-  } else if (stateUpper === 'DE' || fullLoc.includes('berlin') || fullLoc.includes('munich') || fullLoc.includes('starnberg') || fullLoc.includes('tutzing')) {
-    country = 'de';
-  } else if (stateUpper === 'CH' || stateUpper === 'GRAUBÜNDEN' || fullLoc.includes('zurich') || fullLoc.includes('geneva') || fullLoc.includes('st. moritz') || fullLoc.includes('switzerland') || fullLoc.includes('cologny') || fullLoc.includes('suvretta')) {
-    country = 'ch';
-  } else if (stateUpper === 'JP' || fullLoc.includes('tokyo') || fullLoc.includes('kyoto') || fullLoc.includes('niseko') || fullLoc.includes('japan')) {
-    country = 'jp';
-  } else if (stateUpper === 'US' || stateUpper === 'FL' || stateUpper === 'COLORADO' || stateUpper === 'TEXAS' || stateUpper === 'NEW YORK' || stateUpper === 'CA' || fullLoc.includes('beverly hills') || fullLoc.includes('manhattan') || fullLoc.includes('tribeca') || fullLoc.includes('aspen') || fullLoc.includes('miami') || fullLoc.includes('los angeles') || fullLoc.includes('california') || fullLoc.includes('austin')) {
-    country = 'us';
-  } else {
-    country = 'in'; // Default to India
-  }
+  // Strictly use saved country; never assume India based only on city name.
+  let country = locHelper ? (locHelper.normalizeCountryCode(p.country) || null) : ((p.country || '').trim().toLowerCase() || null);
+  const state = (country && locHelper) ? locHelper.normalizeState(country, rawState) : rawState;
 
   // Price formatting
   const numPrice = Number(p.price) || 0;
@@ -1497,7 +1492,11 @@ function mapDbPropertyToAurelia(p) {
   }
 
   // Location display
-  const locDisplay = addr ? (city ? city + ', ' + addr : addr) : (city || 'Prime Location');
+  const locParts = [];
+  if (city) locParts.push(city);
+  if (locality && (!city || locality.toLowerCase() !== city.toLowerCase())) locParts.push(locality);
+  if (addr && !locParts.some(part => addr.toLowerCase().includes(part.toLowerCase()))) locParts.push(addr);
+  const locDisplay = locParts.join(', ') || state || 'Prime Location';
 
   // Owner extraction
   const ownerName = p.owner_name || (p.owner ? (p.owner.name || p.owner.first_name) : '') || 'Admin Prime';
@@ -1520,6 +1519,9 @@ function mapDbPropertyToAurelia(p) {
     property_type: rawType || 'RESIDENTIAL',
     isOffice: isOffice,
     country: country,
+    state: state,
+    locality: locality,
+    zip_code: zipCode,
     title: p.title || 'Prime Property',
     location: locDisplay,
     city: city || 'Prime City',
@@ -1592,24 +1594,163 @@ function initPropertiesPage() {
   const priceSelect = document.getElementById('filterPrice');
   const categorySelect = document.getElementById('filterCategory');
   const listingTypeSelect = document.getElementById('filterListingType');
+  const stateSelect = document.getElementById('filterState');
+  const stateLabel = document.getElementById('filterStateLabel');
+  const citySelect = document.getElementById('filterCity');
+  const cityLabel = document.getElementById('filterCityLabel');
+  const pinInput = document.getElementById('filterPinCode');
+  const pinLabel = document.getElementById('filterPinCodeLabel');
+  const clearPinBtn = document.getElementById('btnClearPinSearch');
+  const subbarMatchCount = document.getElementById('portfolioLocationMatchCount');
   const resetBtn = document.getElementById('btnResetFilters');
   const gridContainer = document.getElementById('propertiesGrid');
+  const locHelper = window.PrimeLocationHelper || null;
 
   if (!gridContainer) return;
 
-  // Set country badge in command bar
-  if (activeTag) {
-    activeTag.innerHTML = `<span>${countryMeta.flag}</span> ${countryMeta.name}`;
-  }
-
-  // Highlight active country pill in portfolioCountryStrip
+  // Store original country pill base text once for dynamic counts
   document.querySelectorAll('#portfolioCountryStrip .country-pill-btn').forEach(btn => {
+    if (!btn.dataset.baseLabel) {
+      btn.dataset.baseLabel = btn.textContent.replace(/\s*\(\d+\)\s*$/, '').trim();
+    }
     if (btn.getAttribute('data-country') === activeCountryKey) {
       btn.classList.add('active');
     } else {
       btn.classList.remove('active');
     }
   });
+
+  function updatePortfolioCountryCounts() {
+    document.querySelectorAll('#portfolioCountryStrip .country-pill-btn').forEach(btn => {
+      const code = btn.getAttribute('data-country');
+      const base = btn.dataset.baseLabel || btn.textContent.trim();
+      const cnt = (code === 'all')
+        ? AURELIA_PROPERTIES.length
+        : AURELIA_PROPERTIES.filter(p => p.country === code).length;
+      btn.textContent = `${base} (${cnt})`;
+    });
+  }
+
+  function getCountryScopedProperties() {
+    return activeCountryKey === 'all'
+      ? AURELIA_PROPERTIES
+      : AURELIA_PROPERTIES.filter(p => p.country === activeCountryKey);
+  }
+
+  function _cityMatch(a, b) {
+    const la = String(a || '').trim().toLowerCase();
+    const lb = String(b || '').trim().toLowerCase();
+    if (!la || !lb) return false;
+    if (la === lb) return true;
+    const blr = new Set(['bengaluru', 'bangalore']);
+    return blr.has(la) && blr.has(lb);
+  }
+
+  function populateCityDropdown() {
+    if (!citySelect) return;
+    const cc = locHelper ? locHelper.getCountryConfig(activeCountryKey) : null;
+    const allCitiesLabel = cc ? (cc.allCitiesLabel || 'All Cities') : 'All Cities';
+    const selectedState = stateSelect ? stateSelect.value : 'all';
+    const prevCity = citySelect.value;
+
+    const scoped = getCountryScopedProperties().filter(item => {
+      if (selectedState !== 'all') {
+        const itemState = (item.state || '').trim();
+        if (!itemState || itemState.toLowerCase() !== selectedState.toLowerCase()) return false;
+      }
+      return true;
+    });
+
+    const cityMap = new Map();
+    scoped.forEach(item => {
+      const c = String(item.city || '').trim();
+      if (!c) return;
+      const key = c.toLowerCase();
+      if (!cityMap.has(key)) cityMap.set(key, c);
+    });
+
+    const sortedCities = Array.from(cityMap.values()).sort((a, b) => a.localeCompare(b));
+    citySelect.innerHTML = `<option value="all">${allCitiesLabel}</option>` +
+      sortedCities.map(c => `<option value="${c}">${c}</option>`).join('');
+
+    if (prevCity && sortedCities.some(c => c.toLowerCase() === prevCity.toLowerCase())) {
+      const matched = sortedCities.find(c => c.toLowerCase() === prevCity.toLowerCase());
+      citySelect.value = matched;
+    } else {
+      citySelect.value = 'all';
+    }
+  }
+
+  function populateLocationSubbar() {
+    if (!stateSelect) return;
+    const cc = locHelper ? locHelper.getCountryConfig(activeCountryKey) : null;
+    const allStatesLabel = cc ? (cc.allStatesLabel || 'All States') : 'All States / Regions';
+    const prevState = stateSelect.value;
+
+    if (stateLabel) {
+      stateLabel.innerHTML = `<i class="fas fa-map"></i> ${cc ? cc.adminLabel : 'State / Region'}`;
+    }
+    if (cityLabel) {
+      cityLabel.innerHTML = `<i class="fas fa-city"></i> ${activeCountryKey === 'sg' ? 'District / Area' : 'City'}`;
+    }
+    if (pinLabel) {
+      pinLabel.innerHTML = `<i class="fas fa-map-pin"></i> ${cc ? cc.postalLabel : 'PIN / Postal Code'}`;
+    }
+    if (pinInput) {
+      pinInput.placeholder = cc ? (cc.postalSearchPlaceholder || 'Search postal code...') : 'Search PIN / Postal code...';
+    }
+
+    const stateCounts = new Map();
+    const stateCanonical = new Map();
+    const scoped = getCountryScopedProperties();
+    scoped.forEach(item => {
+      const st = String(item.state || '').trim();
+      if (!st) return;
+      const key = st.toLowerCase();
+      stateCounts.set(key, (stateCounts.get(key) || 0) + 1);
+      if (!stateCanonical.has(key)) stateCanonical.set(key, st);
+    });
+
+    const orderedStates = [];
+    const seen = new Set();
+    if (cc && Array.isArray(cc.states)) {
+      cc.states.forEach(st => {
+        const key = st.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          orderedStates.push(st);
+        }
+      });
+    }
+    Array.from(stateCanonical.values()).sort((a, b) => a.localeCompare(b)).forEach(st => {
+      const key = st.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        orderedStates.push(st);
+      }
+    });
+
+    stateSelect.innerHTML = `<option value="all">${allStatesLabel}</option>` +
+      orderedStates.map(st => {
+        const cnt = stateCounts.get(st.toLowerCase()) || 0;
+        const label = cnt > 0 ? `${st} (${cnt})` : st;
+        return `<option value="${st}">${label}</option>`;
+      }).join('');
+
+    if (prevState && prevState !== 'all') {
+      const match = orderedStates.find(s => s.toLowerCase() === prevState.toLowerCase());
+      stateSelect.value = match || 'all';
+    }
+    populateCityDropdown();
+  }
+
+  // Set country badge in command bar
+  if (activeTag) {
+    activeTag.innerHTML = `<span>${countryMeta.flag}</span> ${countryMeta.name}`;
+  }
+
+  updatePortfolioCountryCounts();
+  populateLocationSubbar();
 
   // Collect unique locations and owners
   const uniqueLocations = new Set(countryMeta.locations || []);
@@ -1657,6 +1798,25 @@ function initPropertiesPage() {
     listingTypeSelect.value = queryListing;
   }
 
+  const queryState = (urlParams.get('state') || '').trim();
+  if (queryState && stateSelect) {
+    const m = Array.from(stateSelect.options).find(o => o.value.toLowerCase() === queryState.toLowerCase());
+    if (m) {
+      stateSelect.value = m.value;
+      populateCityDropdown();
+    }
+  }
+  const queryCity = (urlParams.get('city') || '').trim();
+  if (queryCity && citySelect) {
+    const m = Array.from(citySelect.options).find(o => o.value.toLowerCase() === queryCity.toLowerCase());
+    if (m) citySelect.value = m.value;
+  }
+  const queryPin = (urlParams.get('pin') || urlParams.get('zip_code') || '').trim();
+  if (queryPin && pinInput) {
+    pinInput.value = queryPin;
+    if (clearPinBtn) clearPinBtn.style.display = 'flex';
+  }
+
   // Update dynamic price tier labels for local currency
   if (priceSelect && countryMeta.priceLabels) {
     priceSelect.innerHTML = `
@@ -1671,13 +1831,20 @@ function initPropertiesPage() {
   function applyFiltersAndRender() {
     const rawQuery = locationInput ? locationInput.value.trim() : '';
     const searchVal = rawQuery.toLowerCase();
+    const stateVal = stateSelect ? stateSelect.value : 'all';
+    const cityVal = citySelect ? citySelect.value : 'all';
+    const rawPin = pinInput ? pinInput.value.trim() : '';
+    const pinVal = rawPin.toLowerCase();
     const priceVal = priceSelect ? priceSelect.value : 'all';
     const catVal = categorySelect ? categorySelect.value : 'all';
     const listingVal = listingTypeSelect ? listingTypeSelect.value : 'all';
 
-    // Show/hide clear search button
+    // Show/hide clear search buttons
     if (clearLocationBtn && locationInput) {
       clearLocationBtn.style.display = rawQuery ? 'flex' : 'none';
+    }
+    if (clearPinBtn && pinInput) {
+      clearPinBtn.style.display = rawPin ? 'flex' : 'none';
     }
 
     // Filter properties
@@ -1685,15 +1852,38 @@ function initPropertiesPage() {
       // Must match country (unless 'all')
       if (activeCountryKey !== 'all' && item.country !== activeCountryKey) return false;
 
+      // Filter by State / Union Territory
+      if (stateVal && stateVal !== 'all') {
+        const itemState = (item.state || '').trim().toLowerCase();
+        if (itemState !== stateVal.toLowerCase()) return false;
+      }
+
+      // Filter by City
+      if (cityVal && cityVal !== 'all') {
+        if (!_cityMatch(item.city, cityVal)) return false;
+      }
+
+      // Filter by PIN / Postal Code
+      if (pinVal) {
+        const itemZip = String(item.zip_code || '').trim().toLowerCase();
+        if (!itemZip.includes(pinVal)) return false;
+      }
+
       // Filter by location & owner search query
       if (searchVal && searchVal !== 'all') {
         const city = (item.city || '').toLowerCase();
+        const st = (item.state || '').toLowerCase();
         const loc = (item.location || '').toLowerCase();
+        const locality = (item.locality || '').toLowerCase();
+        const zip = String(item.zip_code || '').toLowerCase();
         const title = (item.title || '').toLowerCase();
         const desc = (item.description || '').toLowerCase();
         const owner = (item.owner_name || '').toLowerCase();
         const matches = city.includes(searchVal) ||
+                        st.includes(searchVal) ||
                         loc.includes(searchVal) ||
+                        locality.includes(searchVal) ||
+                        zip.includes(searchVal) ||
                         title.includes(searchVal) ||
                         desc.includes(searchVal) ||
                         owner.includes(searchVal);
@@ -1730,6 +1920,9 @@ function initPropertiesPage() {
     if (resultCounter) {
       resultCounter.innerHTML = `Showing <span>${filtered.length}</span> of <span>${totalInScope}</span> registered properties`;
     }
+    if (subbarMatchCount) {
+      subbarMatchCount.textContent = `${filtered.length} matching ${filtered.length === 1 ? 'property' : 'properties'}`;
+    }
 
     // Render cards
     renderPropertyGrid(filtered, gridContainer);
@@ -1748,6 +1941,28 @@ function initPropertiesPage() {
       applyFiltersAndRender();
     });
   }
+  if (stateSelect) {
+    stateSelect.addEventListener('change', () => {
+      if (citySelect) citySelect.value = 'all';
+      populateCityDropdown();
+      applyFiltersAndRender();
+    });
+  }
+  if (citySelect) {
+    citySelect.addEventListener('change', applyFiltersAndRender);
+  }
+  if (pinInput) {
+    pinInput.addEventListener('input', applyFiltersAndRender);
+    pinInput.addEventListener('change', applyFiltersAndRender);
+  }
+  if (clearPinBtn && pinInput) {
+    clearPinBtn.addEventListener('click', () => {
+      pinInput.value = '';
+      clearPinBtn.style.display = 'none';
+      pinInput.focus();
+      applyFiltersAndRender();
+    });
+  }
   if (priceSelect) priceSelect.addEventListener('change', applyFiltersAndRender);
   if (categorySelect) categorySelect.addEventListener('change', applyFiltersAndRender);
   if (listingTypeSelect) listingTypeSelect.addEventListener('change', applyFiltersAndRender);
@@ -1759,6 +1974,11 @@ function initPropertiesPage() {
         locationInput.value = (locationInput.tagName === 'SELECT') ? 'all' : '';
       }
       if (clearLocationBtn) clearLocationBtn.style.display = 'none';
+      if (stateSelect) stateSelect.value = 'all';
+      populateCityDropdown();
+      if (citySelect) citySelect.value = 'all';
+      if (pinInput) pinInput.value = '';
+      if (clearPinBtn) clearPinBtn.style.display = 'none';
       if (priceSelect) priceSelect.value = 'all';
       if (categorySelect) categorySelect.value = 'all';
       if (listingTypeSelect) listingTypeSelect.value = 'all';
@@ -1815,10 +2035,26 @@ function initPropertiesPage() {
         AURELIA_PROPERTIES.unshift(...remainingDbProps);
       }
 
-      // Update location list for search bar
+      // Update dynamic country counts, state/city subbar, and location suggestions
+      updatePortfolioCountryCounts();
+      populateLocationSubbar();
+      if (queryState && stateSelect) {
+        const m = Array.from(stateSelect.options).find(o => o.value.toLowerCase() === queryState.toLowerCase());
+        if (m) {
+          stateSelect.value = m.value;
+          populateCityDropdown();
+        }
+      }
+      if (queryCity && citySelect) {
+        const m = Array.from(citySelect.options).find(o => o.value.toLowerCase() === queryCity.toLowerCase());
+        if (m) citySelect.value = m.value;
+      }
+
       AURELIA_PROPERTIES.forEach(function(p) {
         if (activeCountryKey === 'all' || p.country === activeCountryKey) {
           if (p.city) uniqueLocations.add(p.city);
+          if (p.state) uniqueLocations.add(p.state);
+          if (p.locality) uniqueLocations.add(p.locality);
           if (p.location && p.location !== p.city) uniqueLocations.add(p.location);
           if (p.owner_name) uniqueLocations.add(p.owner_name);
         }

@@ -487,12 +487,26 @@ const adminPropsOfficeController = (typeof PrimePropertySpecs !== 'undefined')
         clearPrefilledDefaults: true
     })
     : null;
+const adminPropsLocationController = (typeof PrimeLocationHelper !== 'undefined')
+    ? PrimeLocationHelper.attachLocationForm({
+        countrySelectId: 'newPropCountry',
+        stateSelectId: 'newPropState',
+        stateLabelId: 'newPropStateLabel',
+        cityInputId: 'newPropCity',
+        cityDatalistId: 'newPropCitySuggestions',
+        localityInputId: 'newPropLocality',
+        zipInputId: 'newPropZip',
+        zipLabelId: 'newPropZipLabel',
+        zipErrorId: 'newPropZipError',
+    })
+    : null;
 
 function openAddPropertyModal() {
     const form = document.getElementById('addPropertyForm');
     if (form) form.reset();
     if (newPropPriceEnhancer) newPropPriceEnhancer.resetFeedback();
     if (adminPropsOfficeController) adminPropsOfficeController.reset();
+    if (adminPropsLocationController) adminPropsLocationController.reset();
     uploadedNewPropImages = [];
     const fileInput = document.getElementById('newPropImageFiles');
     if (fileInput) fileInput.value = '';
@@ -533,10 +547,19 @@ async function submitNewProperty(e) {
         } else {
             price = parseFloat(document.getElementById('newPropPrice').value);
         }
-        const city = (document.getElementById('newPropCity').value || '').trim();
-        const state = (document.getElementById('newPropState').value || '').trim();
-        const address = (document.getElementById('newPropAddress')?.value || '').trim() || `${city}, ${state}`;
-        const zip_code = (document.getElementById('newPropZip')?.value || '').trim() || '00000';
+        if (adminPropsLocationController) {
+            const locCheck = adminPropsLocationController.validate();
+            if (!locCheck.valid) {
+                throw new Error(locCheck.error);
+            }
+        }
+        const locVals = adminPropsLocationController ? adminPropsLocationController.getValues() : {};
+        const country = locVals.country !== undefined ? locVals.country : null;
+        const locality = locVals.locality !== undefined ? locVals.locality : null;
+        const city = locVals.city || (document.getElementById('newPropCity').value || '').trim();
+        const state = locVals.state || (document.getElementById('newPropState').value || '').trim();
+        const address = (document.getElementById('newPropAddress')?.value || '').trim() || (locality ? `${locality}, ${city}, ${state}` : `${city}, ${state}`);
+        const zip_code = locVals.zip_code || (document.getElementById('newPropZip')?.value || '').trim() || '00000';
         const officeFields = adminPropsOfficeController ? adminPropsOfficeController.collectPayload() : null;
         const bedrooms = officeFields ? officeFields.bedrooms : (parseInt(document.getElementById('newPropBeds').value, 10) || 0);
         const bathrooms = officeFields ? officeFields.bathrooms : (parseInt(document.getElementById('newPropBaths').value, 10) || 0);
@@ -560,6 +583,8 @@ async function submitNewProperty(e) {
             property_type: category,
             listing_type,
             price,
+            country,
+            locality,
             city,
             state,
             zip_code,

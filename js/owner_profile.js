@@ -628,6 +628,32 @@
                 clearPrefilledDefaults: false
             })
             : null;
+        const addLocationController = (typeof PrimeLocationHelper !== 'undefined')
+            ? PrimeLocationHelper.attachLocationForm({
+                countrySelectId: 'propertyCountry',
+                stateSelectId: 'propertyState',
+                stateLabelId: 'propertyStateLabel',
+                cityInputId: 'propertyCity',
+                cityDatalistId: 'propertyCitySuggestions',
+                localityInputId: 'propertyLocality',
+                zipInputId: 'propertyZipCode',
+                zipLabelId: 'propertyZipLabel',
+                zipErrorId: 'propertyZipError',
+            })
+            : null;
+        const editLocationController = (typeof PrimeLocationHelper !== 'undefined')
+            ? PrimeLocationHelper.attachLocationForm({
+                countrySelectId: 'editPropertyCountry',
+                stateSelectId: 'editPropertyState',
+                stateLabelId: 'editPropertyStateLabel',
+                cityInputId: 'editPropertyCity',
+                cityDatalistId: 'editPropertyCitySuggestions',
+                localityInputId: 'editPropertyLocality',
+                zipInputId: 'editPropertyZipCode',
+                zipLabelId: 'editPropertyZipLabel',
+                zipErrorId: 'editPropertyZipError',
+            })
+            : null;
 
         const addImgInputEl = document.getElementById('propertyImageFiles');
         if (addImgInputEl) {
@@ -647,6 +673,7 @@
             document.getElementById('addPropertyForm').reset();
             if (addPriceEnhancer) addPriceEnhancer.resetFeedback();
             if (addOfficeController) addOfficeController.reset();
+            if (addLocationController) addLocationController.reset();
             uploadedPropertyImages = [];
             renderImagesPreview();
             const fileInput = document.getElementById('propertyImageFiles');
@@ -690,15 +717,24 @@
                     }
                 }
 
+                if (addLocationController) {
+                    const locCheck = addLocationController.validate();
+                    if (!locCheck.valid) {
+                        throw new Error(locCheck.error);
+                    }
+                }
+                const locVals = addLocationController ? addLocationController.getValues() : {};
                 const uniqueImages = Array.from(new Set(uploadedPropertyImages.map(u => String(u).trim()).filter(Boolean)));
                 const officeFields = addOfficeController ? addOfficeController.collectPayload() : null;
                 const propertyData = {
                     title: formData.get('title'),
                     description: formData.get('description'),
                     address: formData.get('address'),
-                    city: formData.get('city'),
-                    state: formData.get('state'),
-                    zip_code: formData.get('zip_code'),
+                    country: locVals.country !== undefined ? locVals.country : (formData.get('country') || null),
+                    locality: locVals.locality !== undefined ? locVals.locality : (formData.get('locality') || null),
+                    city: locVals.city || formData.get('city'),
+                    state: locVals.state || formData.get('state'),
+                    zip_code: locVals.zip_code || formData.get('zip_code'),
                     property_type: formData.get('property_type'),
                     listing_type: formData.get('listing_type') || 'sale',
                     bedrooms: officeFields ? officeFields.bedrooms : (formData.get('bedrooms') ? parseInt(formData.get('bedrooms')) : null),
@@ -899,9 +935,13 @@
             document.getElementById('editPropertyTitle').value = prop.title || '';
             document.getElementById('editPropertyDescription').value = prop.description || '';
             document.getElementById('editPropertyAddress').value = prop.address || '';
-            document.getElementById('editPropertyCity').value = prop.city || '';
-            document.getElementById('editPropertyState').value = prop.state || '';
-            document.getElementById('editPropertyZipCode').value = prop.zip_code || '';
+            if (editLocationController) {
+                editLocationController.populate(prop);
+            } else {
+                document.getElementById('editPropertyCity').value = prop.city || '';
+                document.getElementById('editPropertyState').value = prop.state || '';
+                document.getElementById('editPropertyZipCode').value = prop.zip_code || '';
+            }
             document.getElementById('editPropertyType').value = prop.property_type || 'RESIDENTIAL';
             document.getElementById('editPropertyListingType').value = prop.listing_type || 'sale';
             document.getElementById('editPropertyBedrooms').value = prop.bedrooms ?? '';
@@ -972,15 +1012,24 @@
                     }
                 }
 
+                if (editLocationController) {
+                    const locCheck = editLocationController.validate();
+                    if (!locCheck.valid) {
+                        throw new Error(locCheck.error);
+                    }
+                }
+                const editLocVals = editLocationController ? editLocationController.getValues() : {};
                 const uniqueEditImages = Array.from(new Set(editPropertyImagesList.map(u => String(u).trim()).filter(Boolean)));
                 const officeEditFields = editOfficeController ? editOfficeController.collectPayload() : null;
                 const propertyUpdateData = {
                     title: formData.get('title'),
                     description: formData.get('description'),
                     address: formData.get('address'),
-                    city: formData.get('city'),
-                    state: formData.get('state'),
-                    zip_code: formData.get('zip_code'),
+                    country: editLocVals.country !== undefined ? editLocVals.country : (formData.get('country') || null),
+                    locality: editLocVals.locality !== undefined ? editLocVals.locality : (formData.get('locality') || null),
+                    city: editLocVals.city || formData.get('city'),
+                    state: editLocVals.state || formData.get('state'),
+                    zip_code: editLocVals.zip_code || formData.get('zip_code'),
                     property_type: formData.get('property_type'),
                     listing_type: formData.get('listing_type') || 'sale',
                     bedrooms: officeEditFields ? officeEditFields.bedrooms : (formData.get('bedrooms') ? parseInt(formData.get('bedrooms')) : null),

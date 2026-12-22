@@ -319,18 +319,28 @@
                     <input type="text" id="propertyAddress" name="address" class="form-input" placeholder="e.g. 10480 Bellagio Road" required>
                 </div>
 
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem;">
                     <div class="form-group">
-                        <label class="form-label" for="propertyCity">City *</label>
-                        <input type="text" id="propertyCity" name="city" class="form-input" placeholder="e.g. Bangalore, Dubai, London" required>
+                        <label class="form-label" for="propertyCountry">Country *</label>
+                        <select id="propertyCountry" name="country" class="form-input" required></select>
                     </div>
                     <div class="form-group">
-                        <label class="form-label" for="propertyState">State / Region *</label>
-                        <input type="text" id="propertyState" name="state" class="form-input" placeholder="e.g. Karnataka, UAE, England" required>
+                        <label class="form-label" id="propertyStateLabel" for="propertyState">State / Region *</label>
+                        <select id="propertyState" name="state" class="form-input" required></select>
                     </div>
                     <div class="form-group">
-                        <label class="form-label" for="propertyZipCode">Zip / Postal Code *</label>
+                        <label class="form-label" for="propertyCity">City / Town *</label>
+                        <input type="text" id="propertyCity" name="city" class="form-input" list="propertyCitySuggestions" placeholder="e.g. Bengaluru, Mumbai, Dubai" autocomplete="off" required>
+                        <datalist id="propertyCitySuggestions"></datalist>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="propertyLocality">Locality / Area</label>
+                        <input type="text" id="propertyLocality" name="locality" class="form-input" placeholder="e.g. Whitefield, Indiranagar, Bandra">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" id="propertyZipLabel" for="propertyZipCode">Zip / Postal Code *</label>
                         <input type="text" id="propertyZipCode" name="zip_code" class="form-input" placeholder="e.g. 560038" required>
+                        <div id="propertyZipError" class="price-input-feedback is-error" style="display:none; color:#F87171; font-size:0.78rem; margin-top:0.25rem;" aria-live="polite"></div>
                     </div>
                 </div>
 
@@ -469,17 +479,29 @@
                     <label class="form-label" for="editPropertyAddress">Address</label>
                     <input type="text" id="editPropertyAddress" name="address" class="form-input" required>
                 </div>
-                <div class="form-group">
-                    <label class="form-label" for="editPropertyCity">City</label>
-                    <input type="text" id="editPropertyCity" name="city" class="form-input" required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label" for="editPropertyState">State</label>
-                    <input type="text" id="editPropertyState" name="state" class="form-input" required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label" for="editPropertyZipCode">Zip Code</label>
-                    <input type="text" id="editPropertyZipCode" name="zip_code" class="form-input" required>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label" for="editPropertyCountry">Country *</label>
+                        <select id="editPropertyCountry" name="country" class="form-input" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" id="editPropertyStateLabel" for="editPropertyState">State / Region *</label>
+                        <select id="editPropertyState" name="state" class="form-input" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="editPropertyCity">City / Town *</label>
+                        <input type="text" id="editPropertyCity" name="city" class="form-input" list="editPropertyCitySuggestions" autocomplete="off" required>
+                        <datalist id="editPropertyCitySuggestions"></datalist>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="editPropertyLocality">Locality / Area</label>
+                        <input type="text" id="editPropertyLocality" name="locality" class="form-input" placeholder="e.g. Whitefield, Indiranagar">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" id="editPropertyZipLabel" for="editPropertyZipCode">Zip / Postal Code *</label>
+                        <input type="text" id="editPropertyZipCode" name="zip_code" class="form-input" required>
+                        <div id="editPropertyZipError" class="price-input-feedback is-error" style="display:none; color:#F87171; font-size:0.78rem; margin-top:0.25rem;" aria-live="polite"></div>
+                    </div>
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="editPropertyType">Property Type</label>
@@ -712,6 +734,7 @@
     </div>
   <script src="/js/price_parser.js?v=20261222_01"></script>
   <script src="/js/office_fields.js?v=20261222_02"></script>
-  <script src="/js/owner_profile.js?v=20261222_specs_01"></script>
+  <script src="/js/location_data.js?v=20261222_01"></script>
+  <script src="/js/owner_profile.js?v=20261222_loc_01"></script>
 </body>
 </html>
