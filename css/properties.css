@@ -3807,7 +3807,10 @@ body {
   border-radius: 28px !important;
   box-shadow: 0 32px 85px rgba(0, 0, 0, 0.45), 0 0 42px rgba(194, 139, 82, 0.22) !important;
   overflow: hidden !important;
-  max-width: 540px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  max-width: 580px !important;
+  max-height: 92vh !important;
   width: 100% !important;
   transform-style: preserve-3d !important;
   will-change: transform, opacity !important;
@@ -3929,15 +3932,16 @@ body {
 #inquiryModal .modal-header {
   background: #FFFFFF !important;
   border-bottom: 1.5px solid #EAE5DC !important;
-  padding: 1.75rem 2.25rem 1.25rem !important;
+  padding: 1.15rem 1.75rem 0.95rem !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
+  flex-shrink: 0 !important;
 }
 
 #inquiryModal .modal-header h3 {
   font-family: 'Playfair Display', Georgia, serif !important;
-  font-size: 1.55rem !important;
+  font-size: 1.4rem !important;
   font-weight: 800 !important;
   color: #243023 !important;
   letter-spacing: -0.5px !important;
@@ -3967,63 +3971,260 @@ body {
 
 #inquiryModal .modal-body {
   background: #FFFFFF !important;
-  padding: 1.75rem 2.25rem 2.25rem !important;
+  padding: 1.15rem 1.75rem 1.5rem !important;
+  overflow-y: auto !important;
+  flex: 1 1 auto !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(194, 139, 82, 0.5) #F3F5EE !important;
+}
+
+/* Property Image Gallery inside Viewing Modal */
+#inquiryModal .modal-prop-gallery {
+  margin-bottom: 1rem !important;
+}
+
+#inquiryModal .modal-gallery-stage {
+  position: relative !important;
+  width: 100% !important;
+  height: 210px !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  background: #1A2319 !important;
+  border: 1.5px solid #EAE5DC !important;
+  box-shadow: 0 6px 18px rgba(36, 48, 35, 0.1) !important;
+}
+
+#inquiryModal .modal-gallery-main-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block;
+  cursor: zoom-in !important;
+  transition: transform 0.35s ease !important;
+}
+
+#inquiryModal .modal-gallery-stage:hover .modal-gallery-main-img {
+  transform: scale(1.02) !important;
+}
+
+#inquiryModal .modal-gallery-placeholder {
+  width: 100% !important;
+  height: 100% !important;
+  background: linear-gradient(135deg, #F3F5EE 0%, #EAE5DC 100%) !important;
+  display: flex;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  padding: 1.25rem !important;
+  color: #5A6258 !important;
+}
+
+#inquiryModal .modal-gallery-placeholder i {
+  font-size: 2.1rem !important;
+  color: #C28B52 !important;
+  margin-bottom: 0.5rem !important;
+}
+
+#inquiryModal .modal-gallery-placeholder-title {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  font-size: 1.02rem !important;
+  font-weight: 700 !important;
+  color: #243023 !important;
+  margin-bottom: 0.2rem !important;
+}
+
+#inquiryModal .modal-gallery-placeholder-sub {
+  font-size: 0.8rem !important;
+  color: #5A6258 !important;
+}
+
+#inquiryModal .modal-gallery-counter {
+  position: absolute !important;
+  top: 0.65rem !important;
+  left: 0.65rem !important;
+  background: rgba(20, 28, 20, 0.78) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  color: #FBFBF9 !important;
+  border: 1px solid rgba(194, 139, 82, 0.55) !important;
+  border-radius: 9999px !important;
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+  padding: 0.24rem 0.68rem !important;
+  letter-spacing: 0.4px !important;
+  z-index: 3 !important;
+}
+
+#inquiryModal .modal-gallery-nav-btn {
+  position: absolute !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  background: rgba(20, 28, 20, 0.72) !important;
+  color: #FFFFFF !important;
+  display: inline-flex;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  z-index: 3 !important;
+  transition: background 0.2s ease, transform 0.2s ease !important;
+}
+
+#inquiryModal .modal-gallery-nav-btn:hover {
+  background: #C28B52 !important;
+  border-color: #C28B52 !important;
+  transform: translateY(-50%) scale(1.06) !important;
+}
+
+#inquiryModal .modal-gallery-prev {
+  left: 0.6rem !important;
+}
+
+#inquiryModal .modal-gallery-next {
+  right: 0.6rem !important;
+}
+
+#inquiryModal .modal-gallery-full-btn {
+  position: absolute !important;
+  bottom: 0.65rem !important;
+  right: 0.65rem !important;
+  background: rgba(20, 28, 20, 0.84) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(212, 175, 55, 0.55) !important;
+  border-radius: 9999px !important;
+  padding: 0.36rem 0.85rem !important;
+  font-size: 0.76rem !important;
+  font-weight: 700 !important;
+  display: inline-flex;
+  align-items: center !important;
+  gap: 0.4rem !important;
+  cursor: pointer !important;
+  z-index: 3 !important;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease !important;
+}
+
+#inquiryModal .modal-gallery-full-btn:hover {
+  background: #C28B52 !important;
+  border-color: #FFFFFF !important;
+  transform: translateY(-1px) !important;
+}
+
+#inquiryModal .modal-gallery-thumbs {
+  display: flex;
+  gap: 0.5rem !important;
+  overflow-x: auto !important;
+  margin-top: 0.55rem !important;
+  padding: 0.15rem 0.1rem 0.2rem !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(194, 139, 82, 0.55) transparent !important;
+}
+
+#inquiryModal .modal-gallery-thumb {
+  flex: 0 0 auto !important;
+  width: 64px !important;
+  height: 46px !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  border: 2px solid #EAE5DC !important;
+  background: #F3F5EE !important;
+  cursor: pointer !important;
+  opacity: 0.72 !important;
+  transition: border-color 0.18s ease, opacity 0.18s ease, transform 0.18s ease !important;
+}
+
+#inquiryModal .modal-gallery-thumb img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+
+#inquiryModal .modal-gallery-thumb:hover {
+  opacity: 0.95 !important;
+  border-color: #C28B52 !important;
+}
+
+#inquiryModal .modal-gallery-thumb.is-active {
+  opacity: 1 !important;
+  border-color: #9C6C38 !important;
+  box-shadow: 0 0 0 2px rgba(194, 139, 82, 0.28) !important;
+  transform: translateY(-1px) !important;
 }
 
 /* Property Summary Card inside Modal */
 #inquiryModal .modal-prop-summary {
   background: #F3F5EE !important;
   border: 1.5px solid #EAE5DC !important;
-  border-radius: 18px !important;
-  padding: 1rem 1.25rem !important;
+  border-radius: 16px !important;
+  padding: 0.85rem 1.1rem !important;
   display: flex !important;
   align-items: center !important;
-  gap: 1.15rem !important;
-  margin-bottom: 1.75rem !important;
+  gap: 0.9rem !important;
+  margin-bottom: 1.05rem !important;
 }
 
-#inquiryModal .modal-prop-img {
-  width: 68px !important;
-  height: 68px !important;
-  border-radius: 12px !important;
-  object-fit: cover !important;
-  border: 1.5px solid #EAE5DC !important;
-  box-shadow: 0 4px 12px rgba(35, 44, 34, 0.08) !important;
+#inquiryModal .modal-prop-summary-text {
+  width: 100% !important;
+  min-width: 0 !important;
 }
 
 #inquiryModal #modalPropTitle {
   font-family: 'Playfair Display', Georgia, serif !important;
-  font-size: 1.18rem !important;
+  font-size: 1.14rem !important;
   font-weight: 700 !important;
   color: #243023 !important;
-  margin-bottom: 0.25rem !important;
+  margin-bottom: 0.2rem !important;
 }
 
 #inquiryModal #modalPropLocation {
   color: #5A6258 !important;
   font-weight: 500 !important;
-  font-size: 0.88rem !important;
+  font-size: 0.86rem !important;
 }
 
 #inquiryModal #modalPropPrice {
   color: #9C6C38 !important;
   font-weight: 800 !important;
-  font-size: 0.95rem !important;
+  font-size: 0.94rem !important;
 }
 
 /* Form Labels, Inputs & Buttons */
+#inquiryModal .luxury-form {
+  gap: 0 !important;
+}
+
+#inquiryModal .modal-form-row {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 0.85rem !important;
+}
+
+@media (max-width: 540px) {
+  #inquiryModal .modal-form-row {
+    grid-template-columns: 1fr !important;
+    gap: 0 !important;
+  }
+}
+
 #inquiryModal .form-group {
-  margin-bottom: 1.25rem !important;
+  margin-bottom: 0.85rem !important;
 }
 
 #inquiryModal .form-label {
   display: block !important;
   color: #9C6C38 !important;
-  font-size: 0.78rem !important;
+  font-size: 0.75rem !important;
   font-weight: 800 !important;
   text-transform: uppercase !important;
-  letter-spacing: 0.85px !important;
-  margin-bottom: 0.45rem !important;
+  letter-spacing: 0.8px !important;
+  margin-bottom: 0.35rem !important;
 }
 
 #inquiryModal .form-input {
@@ -4031,14 +4232,199 @@ body {
   background: #F3F5EE !important;
   border: 1.5px solid #EAE5DC !important;
   border-radius: 12px !important;
-  padding: 0.85rem 1.15rem !important;
-  font-size: 0.95rem !important;
+  padding: 0.72rem 1rem !important;
+  font-size: 0.92rem !important;
   color: #232C22 !important;
   font-weight: 600 !important;
   box-sizing: border-box !important;
   outline: none !important;
   transition: all 0.25s ease !important;
   font-family: 'Plus Jakarta Sans', sans-serif !important;
+}
+
+/* Fullscreen Property Image Lightbox */
+#propertyImageLightbox.property-lightbox-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 10000000 !important;
+  background: rgba(10, 14, 10, 0.94) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  display: none !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  padding: 1rem 1.25rem !important;
+  box-sizing: border-box !important;
+}
+
+#propertyImageLightbox.property-lightbox-overlay.open {
+  display: flex !important;
+}
+
+.property-lightbox-topbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 1rem !important;
+  color: #FBFBF9 !important;
+  flex-shrink: 0 !important;
+}
+
+.property-lightbox-meta {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.75rem !important;
+  min-width: 0 !important;
+}
+
+.property-lightbox-title {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  font-size: 1.1rem !important;
+  font-weight: 700 !important;
+  color: #FFFFFF !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.property-lightbox-counter {
+  background: rgba(194, 139, 82, 0.22) !important;
+  border: 1px solid rgba(212, 175, 55, 0.55) !important;
+  color: #FFDF73 !important;
+  font-size: 0.82rem !important;
+  font-weight: 700 !important;
+  padding: 0.25rem 0.75rem !important;
+  border-radius: 9999px !important;
+  flex-shrink: 0 !important;
+}
+
+.property-lightbox-close {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  color: #FFFFFF !important;
+  font-size: 1.25rem !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  transition: background 0.2s ease, transform 0.2s ease !important;
+}
+
+.property-lightbox-close:hover {
+  background: #C28B52 !important;
+  border-color: #C28B52 !important;
+  transform: rotate(90deg) !important;
+}
+
+.property-lightbox-stage {
+  position: relative !important;
+  flex: 1 1 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 0 !important;
+  padding: 0.75rem 3.25rem !important;
+}
+
+.property-lightbox-img {
+  max-width: 100% !important;
+  max-height: 76vh !important;
+  object-fit: contain !important;
+  border-radius: 14px !important;
+  border: 1.5px solid rgba(212, 175, 55, 0.35) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65) !important;
+  background: #0F1610 !important;
+}
+
+.property-lightbox-arrow {
+  position: absolute !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(212, 175, 55, 0.55) !important;
+  color: #FFFFFF !important;
+  font-size: 1.1rem !important;
+  display: inline-flex;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  transition: background 0.2s ease, transform 0.2s ease !important;
+}
+
+.property-lightbox-arrow:hover {
+  background: #C28B52 !important;
+  border-color: #FFFFFF !important;
+  transform: translateY(-50%) scale(1.08) !important;
+}
+
+.property-lightbox-prev {
+  left: 0.25rem !important;
+}
+
+.property-lightbox-next {
+  right: 0.25rem !important;
+}
+
+.property-lightbox-thumbs {
+  display: flex;
+  justify-content: center !important;
+  gap: 0.5rem !important;
+  overflow-x: auto !important;
+  padding: 0.35rem 0.25rem 0.15rem !important;
+  flex-shrink: 0 !important;
+}
+
+.property-lightbox-thumb {
+  flex: 0 0 auto !important;
+  width: 58px !important;
+  height: 42px !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  border: 2px solid rgba(255, 255, 255, 0.22) !important;
+  background: #141C14 !important;
+  cursor: pointer !important;
+  opacity: 0.65 !important;
+  transition: opacity 0.18s ease, border-color 0.18s ease !important;
+}
+
+.property-lightbox-thumb img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+
+.property-lightbox-thumb.is-active {
+  opacity: 1 !important;
+  border-color: #FFDF73 !important;
+}
+
+@media (max-width: 640px) {
+  #inquiryModal .modal-gallery-stage {
+    height: 168px !important;
+  }
+  #inquiryModal .modal-gallery-thumb {
+    width: 54px !important;
+    height: 40px !important;
+  }
+  .property-lightbox-stage {
+    padding: 0.5rem 0.25rem !important;
+  }
+  .property-lightbox-arrow {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  .property-lightbox-title {
+    font-size: 0.95rem !important;
+  }
 }
 
 #inquiryModal .form-input:focus {

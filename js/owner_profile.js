@@ -577,7 +577,12 @@
         // Handle add property form submission
         document.getElementById('addPropertyForm').addEventListener('submit', async function(e) {
             e.preventDefault();
-            
+
+            const pendingFileInput = document.getElementById('propertyImageFiles');
+            if (pendingFileInput && pendingFileInput.files && pendingFileInput.files.length > 0) {
+                await uploadSelectedImages();
+            }
+
             const formData = new FormData(this);
             let parsedPrice = null;
             if (addPriceEnhancer) {
@@ -842,6 +847,11 @@
 
             const propertyId = document.getElementById('editPropertyId').value;
             if (!propertyId) return;
+
+            const pendingEditFiles = document.getElementById('editPropertyImageFiles');
+            if (pendingEditFiles && pendingEditFiles.files && pendingEditFiles.files.length > 0) {
+                await uploadEditSelectedImages();
+            }
 
             const formData = new FormData(this);
             let parsedEditPrice = null;

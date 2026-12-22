@@ -15,8 +15,8 @@
   
   <!-- Prime Properties Luxury Styles -->
   <link rel="stylesheet" href="/css/aurelia_style.css?v=20261221_rent_sale_01">
-  <link rel="stylesheet" href="/css/properties.css?v=20261216_card_layout_07">
-  <link rel="stylesheet" href="/css/mobile_responsive.css?v=20261216_mobile_all_04">
+  <link rel="stylesheet" href="/css/properties.css?v=20261222_gallery_01">
+  <link rel="stylesheet" href="/css/mobile_responsive.css?v=20261222_gallery_01">
 </head>
 <body>
 
@@ -211,10 +211,32 @@
       </div>
 
       <div class="modal-body">
+        <!-- Property Image Gallery (Above Name, Location & Price) -->
+        <div class="modal-prop-gallery" id="modalPropGallery">
+          <div class="modal-gallery-stage" id="modalGalleryStage">
+            <img src="" alt="Property Image" id="modalGalleryMainImg" class="modal-gallery-main-img">
+            <div class="modal-gallery-placeholder" id="modalGalleryPlaceholder" style="display: none;">
+              <i class="fas fa-images"></i>
+              <div class="modal-gallery-placeholder-title">No Property Images Available</div>
+              <div class="modal-gallery-placeholder-sub">The property owner has not uploaded photos yet.</div>
+            </div>
+            <span class="modal-gallery-counter" id="modalGalleryCounter" style="display: none;">1 / 1</span>
+            <button type="button" class="modal-gallery-nav-btn modal-gallery-prev" id="modalGalleryPrevBtn" aria-label="Previous property image" style="display: none;">
+              <i class="fas fa-chevron-left"></i>
+            </button>
+            <button type="button" class="modal-gallery-nav-btn modal-gallery-next" id="modalGalleryNextBtn" aria-label="Next property image" style="display: none;">
+              <i class="fas fa-chevron-right"></i>
+            </button>
+            <button type="button" class="modal-gallery-full-btn" id="modalViewFullImgBtn" style="display: none;">
+              <i class="fas fa-expand"></i> <span>View Full Image</span>
+            </button>
+          </div>
+          <div class="modal-gallery-thumbs" id="modalGalleryThumbs" style="display: none;"></div>
+        </div>
+
         <!-- Property Summary Badge -->
         <div class="modal-prop-summary">
-          <img src="" alt="Property Preview" id="modalPropImg" class="modal-prop-img">
-          <div>
+          <div class="modal-prop-summary-text">
             <h4 id="modalPropTitle" style="font-family: var(--font-serif); font-size: 1.15rem; color: var(--text-primary); margin-bottom: 2px;">Estate Title</h4>
             <div style="font-size: 0.85rem; color: var(--text-secondary);">
               <i class="fas fa-location-dot" style="color: var(--bronze-primary);"></i> <span id="modalPropLocation">City</span> &bull; <strong id="modalPropPrice" style="color: var(--bronze-dark);">Price</strong>
@@ -234,14 +256,16 @@
             <input type="text" class="form-input" placeholder="e.g. Eleanor Vance" required>
           </div>
 
-          <div class="form-group">
-            <label class="form-label">Email Address *</label>
-            <input type="email" class="form-input" placeholder="e.g. eleanor@example.com" required>
-          </div>
+          <div class="modal-form-row">
+            <div class="form-group">
+              <label class="form-label">Email Address *</label>
+              <input type="email" class="form-input" placeholder="e.g. eleanor@example.com" required>
+            </div>
 
-          <div class="form-group">
-            <label class="form-label">Phone / WhatsApp Number *</label>
-            <input type="tel" class="form-input" placeholder="e.g. +91 98800 12345" required>
+            <div class="form-group">
+              <label class="form-label">Phone / WhatsApp Number *</label>
+              <input type="tel" class="form-input" placeholder="e.g. +91 98800 12345" required>
+            </div>
           </div>
 
           <div class="form-group">
@@ -860,7 +884,7 @@
   
 
     <!-- Aurelia Properties Engine & Auth Scripts -->
-  <script src="/js/aurelia_script.js?v=20261221_rent_sale_01"></script>
+  <script src="/js/aurelia_script.js?v=20261222_gallery_01"></script>
   <script src="/js/auth.js?v=20261216_login_fix_08"></script>
 
 

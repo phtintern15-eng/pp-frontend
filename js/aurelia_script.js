@@ -1289,7 +1289,7 @@ function renderSavedDrawerItems() {
 
   container.innerHTML = savedList.map(p => `
     <div class="saved-drawer-item" onclick="openPropertyInquiryModal('${p.id}'); closeSavedDrawer();" style="cursor: pointer;" title="Click to view details">
-      <img src="${p.image}" alt="${p.title}">
+      <img src="${p.image || NO_IMAGE_PLACEHOLDER_SVG}" alt="${p.title}" onerror="this.onerror=null;this.src=NO_IMAGE_PLACEHOLDER_SVG;">
       <div class="saved-drawer-item-info">
         <div class="saved-drawer-item-title">${p.title}</div>
         <div class="saved-drawer-item-loc"><i class="fas fa-location-dot"></i> ${p.location}</div>
@@ -1324,6 +1324,62 @@ function initWelcomePage() {
 
   // Mobile menu toggle
   initMobileMenu();
+}
+
+const NO_IMAGE_PLACEHOLDER_SVG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">' +
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0%" stop-color="#243023"/><stop offset="100%" stop-color="#141C14"/>' +
+    '</linearGradient></defs>' +
+    '<rect width="800" height="500" fill="url(#g)"/>' +
+    '<rect x="28" y="28" width="744" height="444" rx="18" fill="none" stroke="#C28B52" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="8 8"/>' +
+    '<g fill="none" stroke="#C28B52" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="translate(340,175)">' +
+      '<rect x="0" y="10" width="120" height="90" rx="10" stroke-opacity="0.85"/>' +
+      '<circle cx="36" cy="40" r="9" fill="#C28B52" fill-opacity="0.8"/>' +
+      '<path d="M10 86 L44 54 L70 76 L92 58 L112 86"/>' +
+    '</g>' +
+    '<text x="400" y="325" text-anchor="middle" fill="#F3F5EE" font-family="Georgia,serif" font-size="24" font-weight="700">No Property Images Available</text>' +
+    '<text x="400" y="358" text-anchor="middle" fill="#CBD5E1" font-family="Arial,sans-serif" font-size="15">Photos have not been uploaded by the owner yet</text>' +
+  '</svg>'
+);
+
+function normalizePropertyImageUrl(rawUrl) {
+  if (!rawUrl) return '';
+  let url = String(rawUrl).trim().replace(/\\/g, '/');
+  if (!url) return '';
+  if (/^(https?:|data:|blob:|\/\/)/i.test(url)) return url;
+  url = url.replace(/^\/?static\/(images|uploads)\//i, '/$1/');
+  if (/^(images|uploads)\//i.test(url)) url = '/' + url;
+  if (!url.startsWith('/')) url = '/uploads/' + url;
+  return url;
+}
+
+function extractPropertyImages(prop) {
+  if (!prop) return [];
+  const rawList = [];
+  if (Array.isArray(prop.images) && prop.images.length > 0) {
+    const sorted = [...prop.images].sort((a, b) => {
+      const ap = (a && typeof a === 'object' && a.is_primary) ? 0 : 1;
+      const bp = (b && typeof b === 'object' && b.is_primary) ? 0 : 1;
+      return ap - bp;
+    });
+    sorted.forEach(item => {
+      const candidate = (item && typeof item === 'object') ? (item.image_url || item.url) : item;
+      const norm = normalizePropertyImageUrl(candidate);
+      if (norm) rawList.push(norm);
+    });
+  }
+  if (Array.isArray(prop.image_urls)) {
+    prop.image_urls.forEach(u => {
+      const norm = normalizePropertyImageUrl(u);
+      if (norm) rawList.push(norm);
+    });
+  }
+  if (rawList.length === 0 && !prop.isDbProperty && prop.image) {
+    const norm = normalizePropertyImageUrl(prop.image);
+    if (norm) rawList.push(norm);
+  }
+  return Array.from(new Set(rawList));
 }
 
 // Helper to transform database properties from MySQL into Aurelia card models
@@ -1403,21 +1459,13 @@ function mapDbPropertyToAurelia(p) {
     priceTier = 'tier1';
   }
 
-  // Image handling
-  const luxuryFallbacks = [
-    'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1200&q=80'
-  ];
-  let image = luxuryFallbacks[((p.id || 1) % luxuryFallbacks.length)];
-  if (p.images && p.images.length > 0) {
-    const primary = p.images.find(function(i) { return i.is_primary; }) || p.images[0];
-    if (primary && primary.image_url) {
-      image = primary.image_url;
-    }
-  }
+  // Image handling: preserve all actual owner-uploaded images (primary first), no random defaults
+  const images = extractPropertyImages({
+    images: p.images,
+    image_urls: p.image_urls,
+    isDbProperty: true
+  });
+  const image = images.length > 0 ? images[0] : NO_IMAGE_PLACEHOLDER_SVG;
 
   // Category
   let category = 'Luxury Villa';
@@ -1456,6 +1504,8 @@ function mapDbPropertyToAurelia(p) {
     beds: p.bedrooms ? p.bedrooms + ' BHK' : '4 BHK',
     sqft: p.area_sqft ? Number(p.area_sqft).toLocaleString() + ' sq.ft' : '4,200 sq.ft',
     image: image,
+    images: images,
+    hasRealImages: images.length > 0,
     description: p.description || '',
     owner_name: ownerName,
     owner_email: ownerEmail,
@@ -1679,13 +1729,19 @@ function initPropertiesPage() {
       // Map all database properties
       const mappedDbProps = dbProps.map(mapDbPropertyToAurelia);
 
-      // Create lookup maps by normalized title
+      // Create lookup map by normalized title (keeping extra duplicates in extraDbProps)
       const dbTitleMap = new Map();
+      const extraDbProps = [];
       mappedDbProps.forEach(function(p) {
-        dbTitleMap.set((p.title || '').trim().toLowerCase(), p);
+        const key = (p.title || '').trim().toLowerCase();
+        if (key && !dbTitleMap.has(key)) {
+          dbTitleMap.set(key, p);
+        } else {
+          extraDbProps.push(p);
+        }
       });
 
-      // Update existing static items that match DB properties with real DB data and owner
+      // Update existing static items that match DB properties with real DB data, images and owner
       AURELIA_PROPERTIES = AURELIA_PROPERTIES.map(function(existing) {
         const titleKey = (existing.title || '').trim().toLowerCase();
         if (dbTitleMap.has(titleKey)) {
@@ -1696,11 +1752,12 @@ function initPropertiesPage() {
         return Object.assign({}, existing, { owner_name: existing.owner_name || 'Admin Prime' });
       });
 
-      // Collect all remaining DB properties that were not in static AURELIA_PROPERTIES (e.g. sukoon, ayush, chinmayi, etc.)
+      // Collect all remaining DB properties that were not in static AURELIA_PROPERTIES
       const remainingDbProps = [];
       dbTitleMap.forEach(function(dbItem) {
         remainingDbProps.push(dbItem);
       });
+      remainingDbProps.push(...extraDbProps);
 
       if (remainingDbProps.length > 0) {
         // Prepend user registered properties so newest appear first
@@ -1764,7 +1821,7 @@ function renderPropertyGrid(properties, container) {
       : p.priceDisplay;
     return `
       <div class="property-card" onclick="openPropertyInquiryModal('${p.id}')">
-        <img src="${p.image}" alt="${p.title}" class="property-card-bg" loading="lazy">
+        <img src="${p.image || NO_IMAGE_PLACEHOLDER_SVG}" alt="${p.title}" class="property-card-bg" loading="lazy" onerror="this.onerror=null;this.src=NO_IMAGE_PLACEHOLDER_SVG;">
         
         <!-- Top Floating Pills -->
         <div class="property-top-pills">
@@ -1820,30 +1877,289 @@ function renderPropertyGrid(properties, container) {
   }).join('');
 }
 
-// 6. Interactive Property Inquiry Modal
+// 6. Interactive Property Inquiry Modal & Gallery / Lightbox Controller
+const inquiryGalleryState = {
+  title: '',
+  images: [],
+  activeIndex: 0,
+  openSeq: 0,
+  bound: false
+};
+
+function ensureLightboxElement() {
+  let lb = document.getElementById('propertyImageLightbox');
+  if (lb) return lb;
+  lb = document.createElement('div');
+  lb.id = 'propertyImageLightbox';
+  lb.className = 'property-lightbox-overlay';
+  lb.setAttribute('role', 'dialog');
+  lb.setAttribute('aria-modal', 'true');
+  lb.setAttribute('aria-label', 'Full Property Image Viewer');
+  lb.innerHTML = `
+    <div class="property-lightbox-topbar">
+      <div class="property-lightbox-meta">
+        <span class="property-lightbox-counter" id="lightboxCounter">1 / 1</span>
+        <span class="property-lightbox-title" id="lightboxPropTitle">Property Image</span>
+      </div>
+      <button type="button" class="property-lightbox-close" id="lightboxCloseBtn" aria-label="Close full image view">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="property-lightbox-stage">
+      <button type="button" class="property-lightbox-arrow property-lightbox-prev" id="lightboxPrevBtn" aria-label="Previous image">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      <img src="" alt="Full Property View" class="property-lightbox-img" id="lightboxMainImg">
+      <button type="button" class="property-lightbox-arrow property-lightbox-next" id="lightboxNextBtn" aria-label="Next image">
+        <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+    <div class="property-lightbox-thumbs" id="lightboxThumbs"></div>
+  `;
+  document.body.appendChild(lb);
+
+  const closeBtn = document.getElementById('lightboxCloseBtn');
+  const prevBtn = document.getElementById('lightboxPrevBtn');
+  const nextBtn = document.getElementById('lightboxNextBtn');
+  if (closeBtn) closeBtn.addEventListener('click', closePropertyLightbox);
+  if (prevBtn) prevBtn.addEventListener('click', function(e) { e.stopPropagation(); stepInquiryImage(-1); });
+  if (nextBtn) nextBtn.addEventListener('click', function(e) { e.stopPropagation(); stepInquiryImage(1); });
+  lb.addEventListener('click', function(e) {
+    if (e.target === lb || e.target.classList.contains('property-lightbox-stage')) {
+      closePropertyLightbox();
+    }
+  });
+  return lb;
+}
+
+function renderInquiryGalleryAndLightbox() {
+  const images = inquiryGalleryState.images;
+  const total = images.length;
+  if (total > 0 && inquiryGalleryState.activeIndex >= total) {
+    inquiryGalleryState.activeIndex = 0;
+  }
+  const idx = Math.max(0, inquiryGalleryState.activeIndex);
+
+  const mainImg = document.getElementById('modalGalleryMainImg');
+  const placeholder = document.getElementById('modalGalleryPlaceholder');
+  const counter = document.getElementById('modalGalleryCounter');
+  const prevBtn = document.getElementById('modalGalleryPrevBtn');
+  const nextBtn = document.getElementById('modalGalleryNextBtn');
+  const fullBtn = document.getElementById('modalViewFullImgBtn');
+  const thumbsWrap = document.getElementById('modalGalleryThumbs');
+
+  if (total === 0) {
+    if (mainImg) {
+      mainImg.style.display = 'none';
+      mainImg.removeAttribute('src');
+    }
+    if (placeholder) placeholder.style.display = 'flex';
+    if (counter) counter.style.display = 'none';
+    if (prevBtn) prevBtn.style.display = 'none';
+    if (nextBtn) nextBtn.style.display = 'none';
+    if (fullBtn) fullBtn.style.display = 'none';
+    if (thumbsWrap) {
+      thumbsWrap.style.display = 'none';
+      thumbsWrap.innerHTML = '';
+    }
+    closePropertyLightbox();
+    return;
+  }
+
+  const activeUrl = images[idx];
+  if (placeholder) placeholder.style.display = 'none';
+  if (mainImg) {
+    mainImg.style.display = 'block';
+    mainImg.alt = `${inquiryGalleryState.title || 'Property'} image ${idx + 1}`;
+    mainImg.onerror = function() {
+      inquiryGalleryState.images = inquiryGalleryState.images.filter((_, i) => i !== idx);
+      inquiryGalleryState.activeIndex = 0;
+      renderInquiryGalleryAndLightbox();
+    };
+    mainImg.src = activeUrl;
+  }
+  if (counter) {
+    counter.textContent = `${idx + 1} / ${total}`;
+    counter.style.display = 'inline-block';
+  }
+  if (prevBtn) prevBtn.style.display = total > 1 ? 'inline-flex' : 'none';
+  if (nextBtn) nextBtn.style.display = total > 1 ? 'inline-flex' : 'none';
+  if (fullBtn) fullBtn.style.display = 'inline-flex';
+
+  if (thumbsWrap) {
+    if (total > 1) {
+      thumbsWrap.innerHTML = '';
+      images.forEach((url, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'modal-gallery-thumb' + (i === idx ? ' is-active' : '');
+        btn.setAttribute('aria-label', `View image ${i + 1} of ${total}`);
+        const tImg = document.createElement('img');
+        tImg.src = url;
+        tImg.alt = `${inquiryGalleryState.title || 'Property'} thumbnail ${i + 1}`;
+        tImg.onerror = function() {
+          btn.style.display = 'none';
+        };
+        btn.appendChild(tImg);
+        btn.addEventListener('click', function() {
+          setInquiryActiveImage(i);
+        });
+        thumbsWrap.appendChild(btn);
+      });
+      thumbsWrap.style.display = 'flex';
+    } else {
+      thumbsWrap.style.display = 'none';
+      thumbsWrap.innerHTML = '';
+    }
+  }
+
+  // Sync open lightbox if active
+  const lb = document.getElementById('propertyImageLightbox');
+  if (lb && lb.classList.contains('open')) {
+    const lbTitle = document.getElementById('lightboxPropTitle');
+    const lbCounter = document.getElementById('lightboxCounter');
+    const lbImg = document.getElementById('lightboxMainImg');
+    const lbPrev = document.getElementById('lightboxPrevBtn');
+    const lbNext = document.getElementById('lightboxNextBtn');
+    const lbThumbs = document.getElementById('lightboxThumbs');
+
+    if (lbTitle) lbTitle.textContent = inquiryGalleryState.title || 'Property Gallery';
+    if (lbCounter) lbCounter.textContent = `${idx + 1} / ${total}`;
+    if (lbImg) {
+      lbImg.src = activeUrl;
+      lbImg.alt = `${inquiryGalleryState.title || 'Property'} full image ${idx + 1}`;
+    }
+    if (lbPrev) lbPrev.style.display = total > 1 ? 'inline-flex' : 'none';
+    if (lbNext) lbNext.style.display = total > 1 ? 'inline-flex' : 'none';
+    if (lbThumbs) {
+      if (total > 1) {
+        lbThumbs.innerHTML = '';
+        images.forEach((url, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'property-lightbox-thumb' + (i === idx ? ' is-active' : '');
+          btn.setAttribute('aria-label', `Full view image ${i + 1}`);
+          const tImg = document.createElement('img');
+          tImg.src = url;
+          tImg.alt = '';
+          btn.appendChild(tImg);
+          btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            setInquiryActiveImage(i);
+          });
+          lbThumbs.appendChild(btn);
+        });
+        lbThumbs.style.display = 'flex';
+      } else {
+        lbThumbs.style.display = 'none';
+        lbThumbs.innerHTML = '';
+      }
+    }
+  }
+}
+
+function setInquiryActiveImage(index) {
+  const total = inquiryGalleryState.images.length;
+  if (total === 0) return;
+  inquiryGalleryState.activeIndex = ((index % total) + total) % total;
+  renderInquiryGalleryAndLightbox();
+}
+
+function stepInquiryImage(delta) {
+  if (inquiryGalleryState.images.length <= 1) return;
+  setInquiryActiveImage(inquiryGalleryState.activeIndex + delta);
+}
+
+function openPropertyLightbox() {
+  if (inquiryGalleryState.images.length === 0) return;
+  const lb = ensureLightboxElement();
+  lb.classList.add('open');
+  renderInquiryGalleryAndLightbox();
+}
+
+function closePropertyLightbox() {
+  const lb = document.getElementById('propertyImageLightbox');
+  if (lb) lb.classList.remove('open');
+}
+
+function bindInquiryGalleryEventsOnce() {
+  if (inquiryGalleryState.bound) return;
+  inquiryGalleryState.bound = true;
+
+  const mainImg = document.getElementById('modalGalleryMainImg');
+  const fullBtn = document.getElementById('modalViewFullImgBtn');
+  const prevBtn = document.getElementById('modalGalleryPrevBtn');
+  const nextBtn = document.getElementById('modalGalleryNextBtn');
+  const modal = document.getElementById('inquiryModal');
+
+  if (mainImg) mainImg.addEventListener('click', openPropertyLightbox);
+  if (fullBtn) fullBtn.addEventListener('click', openPropertyLightbox);
+  if (prevBtn) prevBtn.addEventListener('click', function(e) { e.stopPropagation(); stepInquiryImage(-1); });
+  if (nextBtn) nextBtn.addEventListener('click', function(e) { e.stopPropagation(); stepInquiryImage(1); });
+
+  if (modal) {
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) closePropertyInquiryModal();
+    });
+  }
+
+  document.addEventListener('keydown', function(e) {
+    const lb = document.getElementById('propertyImageLightbox');
+    const lbOpen = lb && lb.classList.contains('open');
+    if (lbOpen) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closePropertyLightbox();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepInquiryImage(-1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stepInquiryImage(1);
+      }
+      return;
+    }
+    if (e.key === 'Escape') {
+      const inq = document.getElementById('inquiryModal');
+      if (inq && inq.classList.contains('open')) {
+        closePropertyInquiryModal();
+      }
+    }
+  });
+}
+
 function openPropertyInquiryModal(propId) {
   const prop = AURELIA_PROPERTIES.find(p => p.id === propId || String(p.rawDbId) === String(propId) || String(p.id) === ('db-' + propId));
   if (!prop) return;
+
+  bindInquiryGalleryEventsOnce();
 
   const modal = document.getElementById('inquiryModal');
   const title = document.getElementById('modalPropTitle');
   const loc = document.getElementById('modalPropLocation');
   const price = document.getElementById('modalPropPrice');
-  const img = document.getElementById('modalPropImg');
   const ownerEl = document.getElementById('modalPropOwner');
   const hiddenInput = document.getElementById('modalPropIdInput');
 
-  if (modal && title && loc && img) {
+  if (modal && title && loc) {
     title.textContent = prop.title;
     loc.textContent = prop.location;
     if (price) price.textContent = prop.priceDisplay;
-    img.src = prop.image;
     const ownerName = prop.owner_name || 'Admin Prime';
     if (ownerEl) {
       ownerEl.innerHTML = `<strong>${ownerName}</strong>` + (prop.owner_email ? ` <span style="font-size: 0.78rem; opacity: 0.85;">(${prop.owner_email})</span>` : '');
     }
     if (hiddenInput) hiddenInput.value = `${prop.title} (Owner: ${ownerName})`;
-    
+
+    const initialImages = extractPropertyImages(prop);
+    inquiryGalleryState.openSeq += 1;
+    const mySeq = inquiryGalleryState.openSeq;
+    inquiryGalleryState.title = prop.title || 'Property';
+    inquiryGalleryState.images = initialImages;
+    inquiryGalleryState.activeIndex = 0;
+    closePropertyLightbox();
+    renderInquiryGalleryAndLightbox();
+
     if (modal._closeTimer) {
       clearTimeout(modal._closeTimer);
       modal._closeTimer = null;
@@ -1851,10 +2167,42 @@ function openPropertyInquiryModal(propId) {
     modal.classList.remove('closing');
     modal.classList.add('open');
     document.body.style.overflow = 'hidden';
+
+    const modalBody = modal.querySelector('.modal-body');
+    if (modalBody) modalBody.scrollTop = 0;
+
+    // Fetch latest property details from backend so previously registered or updated properties always show exact DB images
+    if (prop.rawDbId) {
+      fetch(`/api/properties/${prop.rawDbId}`)
+        .then(res => (res.ok ? res.json() : null))
+        .then(fresh => {
+          if (!fresh || inquiryGalleryState.openSeq !== mySeq) return;
+          const freshImages = extractPropertyImages({
+            images: fresh.images,
+            image_urls: fresh.image_urls,
+            isDbProperty: true
+          });
+          prop.images = freshImages;
+          prop.hasRealImages = freshImages.length > 0;
+          prop.image = freshImages[0] || NO_IMAGE_PLACEHOLDER_SVG;
+
+          if (JSON.stringify(freshImages) !== JSON.stringify(inquiryGalleryState.images)) {
+            inquiryGalleryState.images = freshImages;
+            inquiryGalleryState.activeIndex = 0;
+            renderInquiryGalleryAndLightbox();
+          }
+          if (ownerEl && (fresh.owner_name || fresh.owner_email)) {
+            const freshOwner = fresh.owner_name || ownerName;
+            ownerEl.innerHTML = `<strong>${freshOwner}</strong>` + (fresh.owner_email ? ` <span style="font-size: 0.78rem; opacity: 0.85;">(${fresh.owner_email})</span>` : '');
+          }
+        })
+        .catch(() => {});
+    }
   }
 }
 
 function closePropertyInquiryModal() {
+  closePropertyLightbox();
   const modal = document.getElementById('inquiryModal');
   if (modal && modal.classList.contains('open') && !modal.classList.contains('closing')) {
     modal.classList.add('closing');
