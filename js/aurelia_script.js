@@ -2197,7 +2197,7 @@ function renderPropertyGrid(properties, container) {
       : p.priceDisplay;
     const specsMod = window.PrimePropertySpecs || window.PrimeOfficeHelper;
     const isOffice = Boolean(p.isOffice) || (specsMod && specsMod.isOfficeProperty(p));
-    const detailsPanelHtml = specsMod ? specsMod.buildDetailsSection(p) : '';
+    const detailsPanelHtml = specsMod ? specsMod.buildDetailsSection(p, { collapsedByDefault: true }) : '';
     const hasDetailsPanel = Boolean(detailsPanelHtml);
     const specsRowHtml = isOffice
       ? `

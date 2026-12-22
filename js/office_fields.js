@@ -75,7 +75,9 @@
   function formatAreaNumber(n) {
     const num = Number(n);
     if (!Number.isFinite(num) || num <= 0) return '';
-    return Number.isInteger(num) ? String(num) : num.toFixed(2).replace(/\.?0+$/, '');
+    return Number.isInteger(num)
+      ? num.toLocaleString('en-US')
+      : num.toLocaleString('en-US', { maximumFractionDigits: 2 });
   }
 
   function formatFloorDisplay(prop) {
@@ -228,15 +230,15 @@
     const parkingVal = formatCarParkingDisplay(prop);
 
     if (isOffice) {
-      // Office layout keeps office-specific fields alongside entered building fields, never residential bedrooms
-      if (developerVal) specs.push({ key: 'developer', label: 'Developer', value: developerVal });
-      if (projectVal) specs.push({ key: 'project', label: 'Project', value: projectVal });
+      // Exact Private Office / Atelier 3-column order:
+      // Row 1: Carpet Area   | Status           | Floor
+      // Row 2: Transaction   | Furnished Status | Car Parking
+      // Row 3: Bathrooms     | Workstations     | Cabins
+      // Row 4: Meeting Rooms | (plus any entered building fields)
       if (statusVal) specs.push({ key: 'status', label: 'Status', value: statusVal });
       if (floorVal) specs.push({ key: 'floor', label: 'Floor', value: floorVal });
       const txVal = String(prop.transaction_type || '').trim();
       if (txVal) specs.push({ key: 'transaction', label: 'Transaction', value: txVal });
-      if (facingVal) specs.push({ key: 'facing', label: 'Facing', value: facingVal });
-      if (liftsNum !== null) specs.push({ key: 'lifts', label: 'Lifts', value: String(liftsNum) });
       if (furnishVal) specs.push({ key: 'furnishing', label: 'Furnished Status', value: furnishVal });
       if (parkingVal) specs.push({ key: 'car_parking', label: 'Car Parking', value: parkingVal });
       const bathNum = toNonNegativeInt(prop.bathrooms);
@@ -247,6 +249,10 @@
       if (cabNum !== null) specs.push({ key: 'cabins', label: 'Cabins', value: String(cabNum) });
       const mrNum = toNonNegativeInt(prop.meeting_rooms);
       if (mrNum !== null) specs.push({ key: 'meeting_rooms', label: 'Meeting Rooms', value: String(mrNum) });
+      if (developerVal) specs.push({ key: 'developer', label: 'Developer', value: developerVal });
+      if (projectVal) specs.push({ key: 'project', label: 'Project', value: projectVal });
+      if (facingVal) specs.push({ key: 'facing', label: 'Facing', value: facingVal });
+      if (liftsNum !== null) specs.push({ key: 'lifts', label: 'Lifts', value: String(liftsNum) });
 
       const amenities = parseAmenities(prop.office_amenities);
       return { specs, amenities, areaData, isOffice: true };
@@ -308,7 +314,7 @@
 
     const initiallyExpanded = !(options && options.collapsedByDefault);
     const hasMultiRow = specs.length > 3 || amenities.length > 0;
-    const compactCls = hasMultiRow ? '' : ' is-compact-row';
+    const compactCls = hasMultiRow ? '' : ' is-single-row';
 
     const cellsHtml = specs.map((item, idx) => {
       const extraCls = idx >= 3 ? ' is-extra-cell' : '';
@@ -333,25 +339,15 @@
       </div>
     ` : '';
 
-    const summaryCount = specs.length + (amenities.length > 0 ? 1 : 0);
-    const areaLead = specs[0] && specs[0].isAreaCell
-      ? `${specs[0].value}${specs[0].ppsFormatted ? ' • ' + specs[0].ppsFormatted : ''}`
-      : `${summaryCount} ${summaryCount === 1 ? 'Detail' : 'Details'}`;
-    const collapsedHeaderOnly = `
-      <div class="office-details-collapsed-note">
-        <span><i class="fas ${isOffice ? 'fa-briefcase' : 'fa-building'}" style="margin-right: 5px; color: #C28B52;"></i>${isOffice ? 'Office Specifications' : 'Property Specifications'} (${escapeHtml(areaLead)})</span>
-      </div>
-    `;
-
     return `
       <div class="office-details-panel property-details-panel${initiallyExpanded ? '' : ' is-collapsed'}${compactCls}"
            data-expanded="${initiallyExpanded ? 'true' : 'false'}"
            onclick="event.stopPropagation()">
         <div class="office-details-content">
           ${specs.length > 0 ? `<div class="office-details-grid">${cellsHtml}</div>` : ''}
-          ${collapsedHeaderOnly}
           ${amenitiesHtml}
         </div>
+        ${hasMultiRow ? `
         <button type="button"
                 class="office-details-toggle-btn"
                 aria-expanded="${initiallyExpanded ? 'true' : 'false'}"
@@ -359,7 +355,7 @@
                 title="${initiallyExpanded ? 'Collapse details' : 'Expand details'}"
                 onclick="PrimePropertySpecs.togglePanel(this, event)">
           <i class="fas fa-chevron-${initiallyExpanded ? 'up' : 'down'}"></i>
-        </button>
+        </button>` : ''}
       </div>
     `;
   }
