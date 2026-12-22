@@ -1418,8 +1418,25 @@ function mapDbPropertyToAurelia(p) {
   const addr = (p.address || '').trim();
   const zipCode = (p.zip_code || '').trim();
 
-  // Strictly use saved country; never assume India based only on city name.
+  // Strictly use saved country; if null on legacy DB row, infer ONLY from explicit country code or unambiguous state (never from city name alone).
   let country = locHelper ? (locHelper.normalizeCountryCode(p.country) || null) : ((p.country || '').trim().toLowerCase() || null);
+  const stateLower = rawState.toLowerCase();
+  const stateUpper = rawState.toUpperCase();
+  if (!country && rawState) {
+    const explicitStateCountryMap = {
+      IN: 'in', AE: 'ae', US: 'us', UK: 'uk', GB: 'uk', CA: 'ca', AU: 'au', SG: 'sg', FR: 'fr', DE: 'de', CH: 'ch', JP: 'jp',
+      FL: 'us', TX: 'us', NY: 'us', COLORADO: 'us', CALIFORNIA: 'us', TEXAS: 'us', 'NEW YORK': 'us', 'GRAUBÜNDEN': 'ch'
+    };
+    if (explicitStateCountryMap[stateUpper]) {
+      country = explicitStateCountryMap[stateUpper];
+    } else if (locHelper) {
+      const inCfg = locHelper.getCountryConfig('in');
+      const normInState = locHelper.normalizeState('in', rawState);
+      if (inCfg && inCfg.states && inCfg.states.some(s => s.toLowerCase() === normInState.toLowerCase())) {
+        country = 'in';
+      }
+    }
+  }
   const state = (country && locHelper) ? locHelper.normalizeState(country, rawState) : rawState;
 
   // Price formatting
@@ -1637,13 +1654,30 @@ function initPropertiesPage() {
       : AURELIA_PROPERTIES.filter(p => p.country === activeCountryKey);
   }
 
+  function _canonicalCityKey(rawCity) {
+    const lc = String(rawCity || '').trim().toLowerCase();
+    if (!lc) return '';
+    if (lc === 'bangalore' || lc === 'bengaluru' || lc === 'bengalore') return 'bengaluru';
+    if (lc === 'mangalore' || lc === 'mangaluru') return 'mangaluru';
+    if (lc === 'mysore' || lc === 'mysuru') return 'mysuru';
+    if (lc === 'gurgaon' || lc === 'gurugram') return 'gurugram';
+    return lc;
+  }
+
+  function _displayCityName(rawCity) {
+    const trimmed = String(rawCity || '').trim();
+    const key = _canonicalCityKey(trimmed);
+    if (key === 'bengaluru') return trimmed.toLowerCase() === 'bangalore' ? 'Bangalore / Bengaluru' : (trimmed.charAt(0).toUpperCase() + trimmed.slice(1));
+    if (key === 'mangaluru') return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+    if (key === 'mysuru') return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+    if (key === 'gurugram') return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+    return trimmed;
+  }
+
   function _cityMatch(a, b) {
-    const la = String(a || '').trim().toLowerCase();
-    const lb = String(b || '').trim().toLowerCase();
-    if (!la || !lb) return false;
-    if (la === lb) return true;
-    const blr = new Set(['bengaluru', 'bangalore']);
-    return blr.has(la) && blr.has(lb);
+    const ka = _canonicalCityKey(a);
+    const kb = _canonicalCityKey(b);
+    return Boolean(ka && kb && ka === kb);
   }
 
   function populateCityDropdown() {
@@ -1665,16 +1699,20 @@ function initPropertiesPage() {
     scoped.forEach(item => {
       const c = String(item.city || '').trim();
       if (!c) return;
-      const key = c.toLowerCase();
-      if (!cityMap.has(key)) cityMap.set(key, c);
+      const key = _canonicalCityKey(c);
+      if (!cityMap.has(key)) {
+        cityMap.set(key, _displayCityName(c));
+      } else if (c.toLowerCase() === 'bengaluru' || c.toLowerCase() === 'bangalore') {
+        cityMap.set(key, 'Bengaluru');
+      }
     });
 
     const sortedCities = Array.from(cityMap.values()).sort((a, b) => a.localeCompare(b));
     citySelect.innerHTML = `<option value="all">${allCitiesLabel}</option>` +
       sortedCities.map(c => `<option value="${c}">${c}</option>`).join('');
 
-    if (prevCity && sortedCities.some(c => c.toLowerCase() === prevCity.toLowerCase())) {
-      const matched = sortedCities.find(c => c.toLowerCase() === prevCity.toLowerCase());
+    if (prevCity && sortedCities.some(c => _cityMatch(c, prevCity))) {
+      const matched = sortedCities.find(c => _cityMatch(c, prevCity));
       citySelect.value = matched;
     } else {
       citySelect.value = 'all';
@@ -1989,12 +2027,39 @@ function initPropertiesPage() {
   // Initial render with current array
   applyFiltersAndRender();
 
-  // Dynamically load latest live properties from MySQL backend
+  // Dynamically load latest live properties from backend API
+  const apiStatusEl = document.getElementById('portfolioApiStatus');
+  function setPortfolioApiStatus(type, message) {
+    if (!apiStatusEl) return;
+    if (!type) {
+      apiStatusEl.style.display = 'none';
+      apiStatusEl.innerHTML = '';
+      return;
+    }
+    apiStatusEl.style.display = 'flex';
+    if (type === 'loading') {
+      apiStatusEl.className = 'portfolio-api-status is-loading';
+      apiStatusEl.innerHTML = `<i class="fas fa-circle-notch fa-spin"></i> <span>${message}</span>`;
+    } else if (type === 'error') {
+      apiStatusEl.className = 'portfolio-api-status is-error';
+      apiStatusEl.innerHTML = `<i class="fas fa-triangle-exclamation"></i> <span>${message}</span> <button type="button" class="portfolio-retry-btn" id="btnRetryPortfolioApi"><i class="fas fa-rotate-right"></i> Retry</button>`;
+      const retryBtn = document.getElementById('btnRetryPortfolioApi');
+      if (retryBtn) {
+        retryBtn.addEventListener('click', loadLivePropertiesFromDatabase);
+      }
+    }
+  }
+
   async function loadLivePropertiesFromDatabase() {
+    setPortfolioApiStatus('loading', 'Loading live registered properties...');
     try {
       const resp = await fetch('/api/properties?limit=250', { cache: 'no-store' });
-      if (!resp.ok) return;
+      if (!resp.ok) {
+        setPortfolioApiStatus('error', `Unable to load live properties (server returned ${resp.status}).`);
+        return;
+      }
       const dbProps = await resp.json();
+      setPortfolioApiStatus(null, '');
       if (!Array.isArray(dbProps) || dbProps.length === 0) return;
 
       // Map all database properties
@@ -2012,13 +2077,36 @@ function initPropertiesPage() {
         }
       });
 
-      // Update existing static items that match DB properties with real DB data, images and owner
+      // Update existing static items that match DB properties without overwriting non-empty static location with null/placeholder
+      const twoLetterCodes = new Set(['IN', 'AE', 'US', 'UK', 'GB', 'CA', 'AU', 'SG', 'FR', 'DE', 'CH', 'JP']);
       AURELIA_PROPERTIES = AURELIA_PROPERTIES.map(function(existing) {
         const titleKey = (existing.title || '').trim().toLowerCase();
         if (dbTitleMap.has(titleKey)) {
           const dbItem = dbTitleMap.get(titleKey);
           dbTitleMap.delete(titleKey); // mark as consumed
-          return Object.assign({}, existing, dbItem, { id: existing.id, rawDbId: dbItem.rawDbId });
+          const mergedCountry = dbItem.country || existing.country || null;
+          const dbStateClean = (dbItem.state || '').trim();
+          const mergedState = (dbStateClean && !twoLetterCodes.has(dbStateClean.toUpperCase()))
+            ? dbStateClean
+            : (existing.state || dbStateClean || '');
+          const mergedCity = (dbItem.city && existing.city && dbItem.city.toLowerCase().includes(existing.city.toLowerCase()))
+            ? existing.city
+            : (existing.city || dbItem.city || '');
+          const mergedLocality = dbItem.locality || existing.locality || '';
+          const mergedZip = (dbItem.zip_code && dbItem.zip_code !== '400001' && dbItem.zip_code !== '00000')
+            ? dbItem.zip_code
+            : (existing.zip_code || dbItem.zip_code || '');
+          const mergedLocation = existing.location || dbItem.location || '';
+          return Object.assign({}, existing, dbItem, {
+            id: existing.id,
+            rawDbId: dbItem.rawDbId,
+            country: mergedCountry,
+            state: mergedState,
+            city: mergedCity,
+            locality: mergedLocality,
+            zip_code: mergedZip,
+            location: mergedLocation,
+          });
         }
         return Object.assign({}, existing, { owner_name: existing.owner_name || 'Admin Prime' });
       });
@@ -2073,6 +2161,7 @@ function initPropertiesPage() {
       applyFiltersAndRender();
     } catch (err) {
       console.warn('Could not load live properties from database API:', err);
+      setPortfolioApiStatus('error', 'Unable to connect to the property server. Please check your connection and retry.');
     }
   }
 

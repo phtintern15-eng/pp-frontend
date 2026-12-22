@@ -6217,6 +6217,42 @@ svg {
   }
 }
 
+.portfolio-api-status {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.65rem !important;
+  flex-wrap: wrap !important;
+  margin: -0.5rem 0 1rem 0 !important;
+  padding: 0.65rem 1rem !important;
+  border-radius: 10px !important;
+  font-size: 0.86rem !important;
+  font-weight: 600 !important;
+}
+
+.portfolio-api-status.is-loading {
+  background: rgba(212, 175, 55, 0.12) !important;
+  border: 1px solid rgba(212, 175, 55, 0.35) !important;
+  color: #FFDF73 !important;
+}
+
+.portfolio-api-status.is-error {
+  background: rgba(185, 28, 28, 0.18) !important;
+  border: 1px solid rgba(248, 113, 113, 0.45) !important;
+  color: #FECACA !important;
+}
+
+.portfolio-retry-btn {
+  margin-left: auto !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  color: #FFFFFF !important;
+  border-radius: 9999px !important;
+  padding: 0.28rem 0.75rem !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+}
+
 .modal-owner-badge {
   font-size: 0.85rem !important;
   color: #5A6258 !important;
