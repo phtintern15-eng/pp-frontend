@@ -1,0 +1,294 @@
+/* Shared styling for Conditional Office Specifications & Expandable Card Details */
+.office-specs-fieldset {
+  background: rgba(14, 18, 25, 0.72);
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  border-radius: 12px;
+  padding: 1.1rem;
+  margin-bottom: 1.1rem;
+}
+
+.office-specs-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.office-specs-header-title {
+  color: #FFDF73;
+  font-size: 0.92rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.office-specs-header-sub {
+  font-size: 0.75rem;
+  color: #94A3B8;
+}
+
+.office-specs-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.85rem;
+}
+
+.office-specs-fieldset .office-field-label {
+  display: block;
+  color: #D4AF37;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 0.32rem;
+}
+
+.office-specs-fieldset .office-field-control {
+  width: 100%;
+  background: #0A1410;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 8px;
+  color: #FFFFFF;
+  padding: 0.58rem 0.78rem;
+  font-size: 0.88rem;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.office-specs-fieldset .office-field-control:focus {
+  border-color: #FFDF73;
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+}
+
+.office-amenities-picker {
+  margin-top: 0.9rem;
+}
+
+.office-amenity-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.6rem;
+}
+
+.office-amenity-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  color: #CBD5E1;
+  border-radius: 9999px;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.77rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.18s ease;
+}
+
+.office-amenity-chip input {
+  width: 13px;
+  height: 13px;
+  accent-color: #D4AF37;
+  cursor: pointer;
+  margin: 0;
+}
+
+.office-amenity-chip.is-selected,
+.office-amenity-chip:has(input:checked) {
+  background: rgba(212, 175, 55, 0.18);
+  border-color: rgba(255, 223, 115, 0.75);
+  color: #FFDF73;
+}
+
+/* ============================================================================
+   Expandable Office Details Panel on Property Cards (Matches Reference Design)
+   ============================================================================ */
+.property-bento-grid {
+  align-items: start;
+}
+
+.property-card.is-office-card {
+  height: auto;
+  min-height: 460px;
+}
+
+.property-card.is-office-card .property-overlay {
+  padding-top: 4.5rem !important;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.office-details-panel {
+  display: flex;
+  align-items: stretch;
+  background: #FFFFFF !important;
+  border: 1px solid #E5E7EB !important;
+  border-radius: 10px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.14);
+  overflow: hidden;
+  margin-top: 0.55rem;
+  width: 100%;
+  box-sizing: border-box;
+  color: #111827 !important;
+  text-align: left;
+  cursor: default;
+}
+
+.office-details-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.68rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.office-details-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  row-gap: 0.62rem;
+}
+
+.office-detail-cell {
+  min-width: 0;
+  padding: 0.08rem 0.5rem;
+  border-right: 1px solid #E5E7EB;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.office-detail-cell:nth-child(3n),
+.office-detail-cell:last-child {
+  border-right: none;
+}
+
+.office-detail-cell:nth-child(3n + 1) {
+  padding-left: 0.05rem;
+}
+
+.office-detail-label {
+  font-size: 0.56rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.15px;
+  text-transform: uppercase;
+  color: #6B7280 !important;
+  line-height: 1.2;
+  margin-bottom: 0.16rem;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.office-detail-value {
+  font-size: 0.82rem !important;
+  font-weight: 700 !important;
+  color: #111827 !important;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.office-amenities-row {
+  border-top: 1px solid #E5E7EB;
+  padding-top: 0.5rem;
+}
+
+.office-amenities-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+}
+
+.office-amenity-pill {
+  background: #F3F4F6 !important;
+  border: 1px solid #E5E7EB !important;
+  color: #1F2937 !important;
+  font-size: 0.7rem !important;
+  font-weight: 600 !important;
+  padding: 0.16rem 0.52rem;
+  border-radius: 9999px;
+  line-height: 1.35;
+}
+
+.office-details-panel.is-collapsed .office-detail-cell.is-extra-cell,
+.office-details-panel.is-collapsed .office-amenities-row {
+  display: none;
+}
+
+.office-details-panel.is-collapsed .office-details-collapsed-note {
+  display: flex;
+}
+
+.office-details-collapsed-note {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.73rem;
+  color: #6B7280 !important;
+  font-weight: 600;
+  padding-left: 0.1rem;
+}
+
+.office-details-toggle-btn {
+  flex: 0 0 34px;
+  width: 34px;
+  background: #F3F4F6 !important;
+  border: none !important;
+  border-left: 1px solid #E5E7EB !important;
+  color: #374151 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  font-size: 0.85rem;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.office-details-toggle-btn:hover {
+  background: #E5E7EB !important;
+  color: #111827 !important;
+}
+
+.office-details-toggle-btn i {
+  transition: transform 0.22s ease;
+}
+
+/* Home page (index.html) dark obsidian card integration */
+.property-content .office-details-panel {
+  margin-bottom: 1rem;
+}
+
+/* Owner profile horizontal card panel integration */
+.owner-office-details-wrap {
+  width: 100%;
+  margin-top: 0.65rem;
+}
+
+@media (max-width: 640px) {
+  .office-details-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .office-detail-cell:nth-child(3n) {
+    border-right: 1px solid #E5E7EB;
+  }
+  .office-detail-cell:nth-child(3n + 1) {
+    padding-left: 0.5rem;
+  }
+  .office-detail-cell:nth-child(2n),
+  .office-detail-cell:last-child {
+    border-right: none;
+  }
+  .office-detail-cell:nth-child(2n + 1) {
+    padding-left: 0.1rem;
+  }
+  .office-details-panel.is-collapsed .office-detail-cell.is-mobile-collapse-hide {
+    display: none;
+  }
+}

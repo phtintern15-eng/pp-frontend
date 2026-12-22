@@ -274,16 +274,22 @@
             }
             
             const propertiesHTML = propertiesData.map(property => {
+                const isOffice = typeof PrimeOfficeHelper !== 'undefined' && PrimeOfficeHelper.isOfficeProperty(property);
                 const primaryImage = (property.images && property.images.length > 0) ? property.images[0].image_url : null;
                 const imageEl = primaryImage 
                     ? `<img src="${primaryImage}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">`
-                    : '<i class="fas fa-building"></i>';
+                    : `<i class="fas ${isOffice ? 'fa-briefcase' : 'fa-building'}"></i>`;
                 const videoBadge = property.video_url
                     ? `<a href="${property.video_url}" target="_blank" style="margin-left: 0.5rem; color: #FFDF73; font-size: 0.8rem; text-decoration: none;" title="Watch Video Tour"><i class="fas fa-play-circle"></i> Video Tour</a>`
                     : '';
+                const typeLabel = isOffice ? 'Private Office / Atelier' : property.property_type;
+                const officeDetailsHtml = (isOffice && typeof PrimeOfficeHelper !== 'undefined')
+                    ? `<div class="owner-office-details-wrap">${PrimeOfficeHelper.buildOfficeExpandableSection(property)}</div>`
+                    : '';
 
                 return `
-                <div class="property-item" style="display: flex; gap: 1.25rem; align-items: center; justify-content: space-between; background: #F3F5EE; border: 1.5px solid #EAE5DC; border-radius: 16px; padding: 1.15rem 1.35rem; margin-bottom: 1rem;">
+                <div class="property-item" style="display: flex; flex-direction: column; gap: 0.75rem; background: #F3F5EE; border: 1.5px solid #EAE5DC; border-radius: 16px; padding: 1.15rem 1.35rem; margin-bottom: 1rem;">
+                  <div style="display: flex; gap: 1.25rem; align-items: center; justify-content: space-between; width: 100%;">
                     <div style="display: flex; gap: 1.25rem; align-items: center; flex: 1;">
                         <div class="property-image" style="width: 90px; height: 75px; min-width: 90px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 10px; background: #EAE5DC; border: 1px solid #EAE5DC;">
                             ${imageEl}
@@ -292,7 +298,7 @@
                             <h4 class="property-title" style="margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 1.15rem; font-weight: 700; color: #243023;">${property.title} ${videoBadge}</h4>
                             <p class="property-address" style="margin: 0.25rem 0; font-size: 0.88rem; color: #5A6258;"><i class="fas fa-map-marker-alt" style="color: #C28B52; margin-right: 4px;"></i>${property.address}, ${property.city}</p>
                             <div class="property-info" style="display: flex; gap: 0.65rem; align-items: center; margin-top: 0.45rem; flex-wrap: wrap;">
-                                <span class="property-type" style="background: #FFFFFF; color: #243023; border: 1px solid #EAE5DC; padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase;">${property.property_type}</span>
+                                <span class="property-type" style="background: #FFFFFF; color: #243023; border: 1px solid #EAE5DC; padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase;">${typeLabel}</span>
                                 <span style="background: rgba(194, 139, 82, 0.12); border: 1px solid rgba(194, 139, 82, 0.3); color: #9C6C38; padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase;">
                                     ${property.listing_type === 'rent' ? 'For Rent' : 'For Sale'}
                                 </span>
@@ -309,6 +315,8 @@
                             <i class="fas fa-edit" style="color: #C28B52;"></i> Edit Property
                         </button>
                     </div>
+                  </div>
+                  ${officeDetailsHtml}
                 </div>
                 `;
             }).join('');
@@ -594,6 +602,28 @@
         const editPriceEnhancer = (typeof PrimePriceParser !== 'undefined')
             ? PrimePriceParser.attach({ inputId: 'editPropertyPrice', feedbackId: 'editPropertyPriceFeedback', formId: 'editPropertyForm' })
             : null;
+        const addOfficeController = (typeof PrimeOfficeHelper !== 'undefined')
+            ? PrimeOfficeHelper.attachForm({
+                prefix: 'ownerAdd',
+                typeSelectId: 'propertyType',
+                bedroomsInputId: 'propertyBedrooms',
+                bathroomsInputId: 'propertyBathrooms',
+                areaInputId: 'propertyArea',
+                mountBeforeId: 'addPropertyMediaSection',
+                clearPrefilledDefaults: false
+            })
+            : null;
+        const editOfficeController = (typeof PrimeOfficeHelper !== 'undefined')
+            ? PrimeOfficeHelper.attachForm({
+                prefix: 'ownerEdit',
+                typeSelectId: 'editPropertyType',
+                bedroomsInputId: 'editPropertyBedrooms',
+                bathroomsInputId: 'editPropertyBathrooms',
+                areaInputId: 'editPropertyArea',
+                mountBeforeId: 'editPropertyMediaSection',
+                clearPrefilledDefaults: false
+            })
+            : null;
 
         const addImgInputEl = document.getElementById('propertyImageFiles');
         if (addImgInputEl) {
@@ -612,6 +642,7 @@
             // Clear form and media state
             document.getElementById('addPropertyForm').reset();
             if (addPriceEnhancer) addPriceEnhancer.resetFeedback();
+            if (addOfficeController) addOfficeController.reset();
             uploadedPropertyImages = [];
             renderImagesPreview();
             const fileInput = document.getElementById('propertyImageFiles');
@@ -656,6 +687,7 @@
                 }
 
                 const uniqueImages = Array.from(new Set(uploadedPropertyImages.map(u => String(u).trim()).filter(Boolean)));
+                const officeFields = addOfficeController ? addOfficeController.collectPayload() : null;
                 const propertyData = {
                     title: formData.get('title'),
                     description: formData.get('description'),
@@ -665,9 +697,21 @@
                     zip_code: formData.get('zip_code'),
                     property_type: formData.get('property_type'),
                     listing_type: formData.get('listing_type') || 'sale',
-                    bedrooms: formData.get('bedrooms') ? parseInt(formData.get('bedrooms')) : null,
-                    bathrooms: formData.get('bathrooms') ? parseFloat(formData.get('bathrooms')) : null,
-                    area_sqft: formData.get('area_sqft') ? parseFloat(formData.get('area_sqft')) : null,
+                    bedrooms: officeFields ? officeFields.bedrooms : (formData.get('bedrooms') ? parseInt(formData.get('bedrooms')) : null),
+                    bathrooms: officeFields ? officeFields.bathrooms : (formData.get('bathrooms') ? parseFloat(formData.get('bathrooms')) : null),
+                    area_sqft: officeFields ? officeFields.area_sqft : (formData.get('area_sqft') ? parseFloat(formData.get('area_sqft')) : null),
+                    ...(officeFields ? {
+                        carpet_area: officeFields.carpet_area,
+                        possession_status: officeFields.possession_status,
+                        floor_info: officeFields.floor_info,
+                        transaction_type: officeFields.transaction_type,
+                        car_parking: officeFields.car_parking,
+                        furnishing_status: officeFields.furnishing_status,
+                        workstations: officeFields.workstations,
+                        cabins: officeFields.cabins,
+                        meeting_rooms: officeFields.meeting_rooms,
+                        office_amenities: officeFields.office_amenities
+                    } : {}),
                     price: parsedPrice,
                     video_url: formData.get('video_url') ? formData.get('video_url').trim() : null,
                     image_urls: uniqueImages,
@@ -850,6 +894,7 @@
             document.getElementById('editPropertyArea').value = prop.area_sqft ?? '';
             document.getElementById('editPropertyPrice').value = prop.price ?? '';
             if (editPriceEnhancer) editPriceEnhancer.refreshPreview();
+            if (editOfficeController) editOfficeController.populate(prop);
             document.getElementById('editPropertyForeignEligible').checked = prop.foreign_buyer_eligible !== false;
             document.getElementById('editPropertyAvailable').checked = !!prop.is_available;
 
@@ -913,6 +958,7 @@
                 }
 
                 const uniqueEditImages = Array.from(new Set(editPropertyImagesList.map(u => String(u).trim()).filter(Boolean)));
+                const officeEditFields = editOfficeController ? editOfficeController.collectPayload() : null;
                 const propertyUpdateData = {
                     title: formData.get('title'),
                     description: formData.get('description'),
@@ -922,9 +968,21 @@
                     zip_code: formData.get('zip_code'),
                     property_type: formData.get('property_type'),
                     listing_type: formData.get('listing_type') || 'sale',
-                    bedrooms: formData.get('bedrooms') ? parseInt(formData.get('bedrooms')) : null,
-                    bathrooms: formData.get('bathrooms') ? parseFloat(formData.get('bathrooms')) : null,
-                    area_sqft: formData.get('area_sqft') ? parseFloat(formData.get('area_sqft')) : null,
+                    bedrooms: officeEditFields ? officeEditFields.bedrooms : (formData.get('bedrooms') ? parseInt(formData.get('bedrooms')) : null),
+                    bathrooms: officeEditFields ? officeEditFields.bathrooms : (formData.get('bathrooms') ? parseFloat(formData.get('bathrooms')) : null),
+                    area_sqft: officeEditFields ? officeEditFields.area_sqft : (formData.get('area_sqft') ? parseFloat(formData.get('area_sqft')) : null),
+                    ...(officeEditFields ? {
+                        carpet_area: officeEditFields.carpet_area,
+                        possession_status: officeEditFields.possession_status,
+                        floor_info: officeEditFields.floor_info,
+                        transaction_type: officeEditFields.transaction_type,
+                        car_parking: officeEditFields.car_parking,
+                        furnishing_status: officeEditFields.furnishing_status,
+                        workstations: officeEditFields.workstations,
+                        cabins: officeEditFields.cabins,
+                        meeting_rooms: officeEditFields.meeting_rooms,
+                        office_amenities: officeEditFields.office_amenities
+                    } : {}),
                     price: parsedEditPrice,
                     video_url: formData.get('video_url') ? formData.get('video_url').trim() : null,
                     image_urls: uniqueEditImages,

@@ -473,11 +473,25 @@ document.getElementById('newPropImageFiles')?.addEventListener('change', functio
 const newPropPriceEnhancer = (typeof PrimePriceParser !== 'undefined')
     ? PrimePriceParser.attach({ inputId: 'newPropPrice', feedbackId: 'newPropPriceFeedback', formId: 'addPropertyForm' })
     : null;
+const adminPropsOfficeController = (typeof PrimeOfficeHelper !== 'undefined')
+    ? PrimeOfficeHelper.attachForm({
+        prefix: 'adminProps',
+        typeSelectId: 'newPropCategory',
+        bedroomsInputId: 'newPropBeds',
+        bathroomsInputId: 'newPropBaths',
+        areaInputId: 'newPropArea',
+        mountBeforeId: 'newPropMediaSection',
+        mountInsideGrid: true,
+        gridSpanFull: true,
+        clearPrefilledDefaults: true
+    })
+    : null;
 
 function openAddPropertyModal() {
     const form = document.getElementById('addPropertyForm');
     if (form) form.reset();
     if (newPropPriceEnhancer) newPropPriceEnhancer.resetFeedback();
+    if (adminPropsOfficeController) adminPropsOfficeController.reset();
     uploadedNewPropImages = [];
     const fileInput = document.getElementById('newPropImageFiles');
     if (fileInput) fileInput.value = '';
@@ -522,9 +536,10 @@ async function submitNewProperty(e) {
         const state = (document.getElementById('newPropState').value || '').trim();
         const address = (document.getElementById('newPropAddress')?.value || '').trim() || `${city}, ${state}`;
         const zip_code = (document.getElementById('newPropZip')?.value || '').trim() || '00000';
-        const bedrooms = parseInt(document.getElementById('newPropBeds').value, 10) || 0;
-        const bathrooms = parseInt(document.getElementById('newPropBaths').value, 10) || 0;
-        const area_sqft = parseFloat(document.getElementById('newPropArea').value) || 0;
+        const officeFields = adminPropsOfficeController ? adminPropsOfficeController.collectPayload() : null;
+        const bedrooms = officeFields ? officeFields.bedrooms : (parseInt(document.getElementById('newPropBeds').value, 10) || 0);
+        const bathrooms = officeFields ? officeFields.bathrooms : (parseInt(document.getElementById('newPropBaths').value, 10) || 0);
+        const area_sqft = officeFields ? officeFields.area_sqft : (parseFloat(document.getElementById('newPropArea').value) || 0);
         const ownerVal = document.getElementById('newPropOwnerSelect')?.value || '';
         const image_url = (document.getElementById('newPropImage').value || '').trim();
         const description = (document.getElementById('newPropDescription').value || '').trim();
@@ -551,6 +566,18 @@ async function submitNewProperty(e) {
             bedrooms,
             bathrooms,
             area_sqft,
+            ...(officeFields ? {
+                carpet_area: officeFields.carpet_area,
+                possession_status: officeFields.possession_status,
+                floor_info: officeFields.floor_info,
+                transaction_type: officeFields.transaction_type,
+                car_parking: officeFields.car_parking,
+                furnishing_status: officeFields.furnishing_status,
+                workstations: officeFields.workstations,
+                cabins: officeFields.cabins,
+                meeting_rooms: officeFields.meeting_rooms,
+                office_amenities: officeFields.office_amenities
+            } : {}),
             description,
             image_urls,
             foreign_buyer_eligible: Boolean(document.getElementById('newPropForeignEligible')?.checked ?? true),

@@ -1225,6 +1225,19 @@
         const adminPriceEnhancer = (typeof PrimePriceParser !== 'undefined')
             ? PrimePriceParser.attach({ inputId: 'adminPropPrice', feedbackId: 'adminPropPriceFeedback', formId: 'adminAddPropertyForm' })
             : null;
+        const adminOfficeController = (typeof PrimeOfficeHelper !== 'undefined')
+            ? PrimeOfficeHelper.attachForm({
+                prefix: 'adminAdd',
+                typeSelectId: 'adminPropType',
+                bedroomsInputId: 'adminPropBeds',
+                bathroomsInputId: 'adminPropBaths',
+                areaInputId: 'adminPropArea',
+                mountBeforeId: 'adminPropMediaSection',
+                mountInsideGrid: true,
+                gridSpanFull: true,
+                clearPrefilledDefaults: true
+            })
+            : null;
 
         function openAdminAddPropertyModal() {
             const modal = document.getElementById('adminAddPropertyModal');
@@ -1232,6 +1245,7 @@
             const form = document.getElementById('adminAddPropertyForm');
             if (form) form.reset();
             if (adminPriceEnhancer) adminPriceEnhancer.resetFeedback();
+            if (adminOfficeController) adminOfficeController.reset();
             adminUploadedPropertyImages = [];
             renderAdminPropertyImagePreviews();
             const imgInput = document.getElementById('adminPropImageFiles');
@@ -1372,6 +1386,7 @@
                     }
                 }
 
+                const officeFields = adminOfficeController ? adminOfficeController.collectPayload() : null;
                 const payload = {
                     title: (document.getElementById('adminPropTitle')?.value || '').trim(),
                     property_type: document.getElementById('adminPropType')?.value || 'RESIDENTIAL',
@@ -1381,9 +1396,21 @@
                     city: (document.getElementById('adminPropCity')?.value || '').trim(),
                     state: (document.getElementById('adminPropState')?.value || '').trim(),
                     zip_code: (document.getElementById('adminPropZipCode')?.value || '').trim() || '00000',
-                    bedrooms: document.getElementById('adminPropBeds')?.value ? parseInt(document.getElementById('adminPropBeds').value, 10) : null,
-                    bathrooms: document.getElementById('adminPropBaths')?.value ? parseInt(document.getElementById('adminPropBaths').value, 10) : null,
-                    area_sqft: document.getElementById('adminPropArea')?.value ? parseFloat(document.getElementById('adminPropArea').value) : null,
+                    bedrooms: officeFields ? officeFields.bedrooms : (document.getElementById('adminPropBeds')?.value ? parseInt(document.getElementById('adminPropBeds').value, 10) : null),
+                    bathrooms: officeFields ? officeFields.bathrooms : (document.getElementById('adminPropBaths')?.value ? parseInt(document.getElementById('adminPropBaths').value, 10) : null),
+                    area_sqft: officeFields ? officeFields.area_sqft : (document.getElementById('adminPropArea')?.value ? parseFloat(document.getElementById('adminPropArea').value) : null),
+                    ...(officeFields ? {
+                        carpet_area: officeFields.carpet_area,
+                        possession_status: officeFields.possession_status,
+                        floor_info: officeFields.floor_info,
+                        transaction_type: officeFields.transaction_type,
+                        car_parking: officeFields.car_parking,
+                        furnishing_status: officeFields.furnishing_status,
+                        workstations: officeFields.workstations,
+                        cabins: officeFields.cabins,
+                        meeting_rooms: officeFields.meeting_rooms,
+                        office_amenities: officeFields.office_amenities
+                    } : {}),
                     description: (document.getElementById('adminPropDescription')?.value || '').trim() || null,
                     image_urls: imageUrls,
                     video_url: videoVal || null,

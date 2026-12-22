@@ -1479,9 +1479,12 @@ function mapDbPropertyToAurelia(p) {
   // Category
   let category = 'Luxury Villa';
   const rawType = (p.property_type || '').toUpperCase();
+  const isOffice = rawType === 'OFFICE';
   const rawListing = (p.listing_type || '').toLowerCase();
   const titleLower = (p.title || '').toLowerCase();
-  if (titleLower.includes('penthouse') || rawListing.includes('penthouse')) {
+  if (isOffice) {
+    category = 'Private Office / Atelier';
+  } else if (titleLower.includes('penthouse') || rawListing.includes('penthouse')) {
     category = 'Penthouse';
   } else if (titleLower.includes('haven') || titleLower.includes('estate') || titleLower.includes('chateau') || titleLower.includes('manor') || rawListing.includes('estate')) {
     category = 'Heritage Estate';
@@ -1498,9 +1501,18 @@ function mapDbPropertyToAurelia(p) {
   const ownerName = p.owner_name || (p.owner ? (p.owner.name || p.owner.first_name) : '') || 'Admin Prime';
   const ownerEmail = p.owner_email || (p.owner ? p.owner.email : '') || '';
 
+  const resolvedCarpetRaw = (p.carpet_area !== null && p.carpet_area !== undefined && p.carpet_area !== '')
+    ? p.carpet_area
+    : p.area_sqft;
+  const resolvedAreaNum = (resolvedCarpetRaw !== null && resolvedCarpetRaw !== undefined && resolvedCarpetRaw !== '')
+    ? Number(resolvedCarpetRaw)
+    : null;
+
   return {
     id: 'db-' + p.id,
     rawDbId: p.id,
+    property_type: rawType || 'RESIDENTIAL',
+    isOffice: isOffice,
     country: country,
     title: p.title || 'Prime Property',
     location: locDisplay,
@@ -1510,8 +1522,22 @@ function mapDbPropertyToAurelia(p) {
     priceValue: numPrice,
     priceDisplay: priceDisplay,
     priceTier: priceTier,
-    beds: p.bedrooms ? p.bedrooms + ' BHK' : '4 BHK',
-    sqft: p.area_sqft ? Number(p.area_sqft).toLocaleString() + ' sq.ft' : '4,200 sq.ft',
+    beds: isOffice ? null : (p.bedrooms ? p.bedrooms + ' BHK' : '4 BHK'),
+    bathrooms: p.bathrooms ?? null,
+    area_sqft: p.area_sqft ?? null,
+    carpet_area: p.carpet_area ?? null,
+    possession_status: p.possession_status || null,
+    floor_info: p.floor_info || null,
+    transaction_type: p.transaction_type || null,
+    car_parking: p.car_parking || null,
+    furnishing_status: p.furnishing_status || null,
+    workstations: p.workstations ?? null,
+    cabins: p.cabins ?? null,
+    meeting_rooms: p.meeting_rooms ?? null,
+    office_amenities: p.office_amenities || [],
+    sqft: isOffice
+      ? (Number.isFinite(resolvedAreaNum) && resolvedAreaNum > 0 ? resolvedAreaNum.toLocaleString() + ' sq.ft' : '')
+      : (p.area_sqft ? Number(p.area_sqft).toLocaleString() + ' sq.ft' : '4,200 sq.ft'),
     image: image,
     images: images,
     hasRealImages: images.length > 0,
@@ -1828,8 +1854,46 @@ function renderPropertyGrid(properties, container) {
     const displayPrice = (rawInr > 0 && window.formatCurrencyAmount)
       ? window.formatCurrencyAmount(rawInr) + (isRent ? ' / mo' : '')
       : p.priceDisplay;
+    const isOffice = Boolean(p.isOffice) || (window.PrimeOfficeHelper && window.PrimeOfficeHelper.isOfficeProperty(p));
+    const officeDetailsHtml = (isOffice && window.PrimeOfficeHelper)
+      ? window.PrimeOfficeHelper.buildOfficeExpandableSection(p)
+      : '';
+    const specsRowHtml = isOffice
+      ? `
+          <div class="property-specs">
+            <div class="spec-item">
+              <i class="fas fa-briefcase"></i>
+              <span>Private Office</span>
+            </div>
+            ${p.sqft ? `
+            <div class="spec-item">
+              <i class="fas fa-ruler-combined"></i>
+              <span>${p.sqft}</span>
+            </div>` : ''}
+            <div class="spec-item">
+              <i class="fas fa-eye"></i>
+              <span>View Details</span>
+            </div>
+          </div>
+        `
+      : `
+          <div class="property-specs">
+            <div class="spec-item">
+              <i class="fas fa-bed"></i>
+              <span>${p.beds}</span>
+            </div>
+            <div class="spec-item">
+              <i class="fas fa-ruler-combined"></i>
+              <span>${p.sqft}</span>
+            </div>
+            <div class="spec-item">
+              <i class="fas fa-eye"></i>
+              <span>View Details</span>
+            </div>
+          </div>
+        `;
     return `
-      <div class="property-card" onclick="openPropertyInquiryModal('${p.id}')">
+      <div class="property-card${isOffice ? ' is-office-card' : ''}" onclick="openPropertyInquiryModal('${p.id}')">
         <img src="${p.image || NO_IMAGE_PLACEHOLDER_SVG}" alt="${p.title}" class="property-card-bg" loading="lazy" onerror="this.onerror=null;this.src=NO_IMAGE_PLACEHOLDER_SVG;">
         
         <!-- Top Floating Pills -->
@@ -1866,20 +1930,8 @@ function renderPropertyGrid(properties, container) {
             <i class="fas fa-location-dot"></i>
             <span>${p.location}</span>
           </div>
-          <div class="property-specs">
-            <div class="spec-item">
-              <i class="fas fa-bed"></i>
-              <span>${p.beds}</span>
-            </div>
-            <div class="spec-item">
-              <i class="fas fa-ruler-combined"></i>
-              <span>${p.sqft}</span>
-            </div>
-            <div class="spec-item">
-              <i class="fas fa-eye"></i>
-              <span>View Details</span>
-            </div>
-          </div>
+          ${specsRowHtml}
+          ${officeDetailsHtml}
         </div>
       </div>
     `;

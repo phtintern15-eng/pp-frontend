@@ -535,8 +535,18 @@ async function loadBackendProperties() {
           archCategory = 'office';
         }
 
+        const isOffice = rawType === 'office';
+        const resolvedCarpetRaw = (p.carpet_area !== null && p.carpet_area !== undefined && p.carpet_area !== '')
+          ? p.carpet_area
+          : p.area_sqft;
+        const resolvedOfficeAmenities = (typeof PrimeOfficeHelper !== 'undefined')
+          ? PrimeOfficeHelper.parseAmenities(p.office_amenities)
+          : [];
+
         propertiesData.push({
           id: p.id,
+          property_type: (p.property_type || 'RESIDENTIAL').toUpperCase(),
+          isOffice: isOffice,
           title: p.title,
           type: archType,
           category: archCategory,
@@ -545,9 +555,23 @@ async function loadBackendProperties() {
           price: priceStr,
           priceRaw: Number(p.price || 0),
           location: `${p.city || ''}, ${p.state || ''}`.trim() || p.address || 'Beverly Hills, CA',
-          beds: p.bedrooms || 4,
-          baths: p.bathrooms || 4,
-          sqft: p.area_sqft ? Number(p.area_sqft).toLocaleString() : '5,000',
+          beds: isOffice ? null : (p.bedrooms || 4),
+          baths: isOffice ? (p.bathrooms ?? null) : (p.bathrooms || 4),
+          bathrooms: p.bathrooms ?? null,
+          area_sqft: p.area_sqft ?? null,
+          carpet_area: p.carpet_area ?? null,
+          possession_status: p.possession_status || null,
+          floor_info: p.floor_info || null,
+          transaction_type: p.transaction_type || null,
+          car_parking: p.car_parking || null,
+          furnishing_status: p.furnishing_status || null,
+          workstations: p.workstations ?? null,
+          cabins: p.cabins ?? null,
+          meeting_rooms: p.meeting_rooms ?? null,
+          office_amenities: resolvedOfficeAmenities,
+          sqft: isOffice
+            ? (resolvedCarpetRaw ? Number(resolvedCarpetRaw).toLocaleString() : '')
+            : (p.area_sqft ? Number(p.area_sqft).toLocaleString() : '5,000'),
           image: imageUrl,
           description: p.description || 'Stunning architectural property featuring master craftsmanship and prime positioning.',
           foreign_buyer_eligible: p.foreign_buyer_eligible !== false,
@@ -555,7 +579,9 @@ async function loadBackendProperties() {
             name: "Prime Properties Concierge",
             avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&q=80"
           },
-          amenities: ["Architectural Design", "Panoramic Views", "Chef Kitchen", "Private Grounds", "Smart Home"]
+          amenities: isOffice
+            ? resolvedOfficeAmenities
+            : ["Architectural Design", "Panoramic Views", "Chef Kitchen", "Private Grounds", "Smart Home"]
         });
       });
       applyCurrentFilters();
@@ -592,8 +618,50 @@ function renderProperties(list) {
       ? window.formatCurrencyAmount(rawInr) + (isRent ? ' / mo' : '')
       : prop.price;
 
+    const isOffice = Boolean(prop.isOffice) || (typeof PrimeOfficeHelper !== 'undefined' && PrimeOfficeHelper.isOfficeProperty(prop));
+    const officeDetailsHtml = (isOffice && typeof PrimeOfficeHelper !== 'undefined')
+      ? PrimeOfficeHelper.buildOfficeExpandableSection(prop)
+      : '';
+    const specsAndAmenitiesHtml = isOffice
+      ? `
+          <div class="property-specs">
+            <div class="spec-item" title="Property Type">
+              <i class="fas fa-briefcase"></i>
+              <span>Private Office / Atelier</span>
+            </div>
+            ${prop.sqft ? `
+            <div class="spec-item" title="Carpet Area">
+              <i class="fas fa-vector-square"></i>
+              <span>${prop.sqft} sq ft</span>
+            </div>` : ''}
+          </div>
+          ${officeDetailsHtml}
+        `
+      : `
+          <div class="property-specs">
+            <div class="spec-item" title="Bedrooms">
+              <i class="fas fa-bed"></i>
+              <span>${prop.beds} Beds</span>
+            </div>
+            <div class="spec-item" title="Bathrooms">
+              <i class="fas fa-bath"></i>
+              <span>${prop.baths} Baths</span>
+            </div>
+            <div class="spec-item" title="Living Area">
+              <i class="fas fa-vector-square"></i>
+              <span>${prop.sqft} sq ft</span>
+            </div>
+          </div>
+
+          <div class="card-amenities">
+            ${(prop.amenities || []).slice(0, 2).map(a => `
+              <span class="amenity-tag"><i class="fas fa-check"></i> ${a}</span>
+            `).join('')}
+          </div>
+        `;
+
     return `
-      <article class="property-card" data-id="${prop.id}" data-price-inr="${rawInr}" data-price-rent="${isRent}">
+      <article class="property-card${isOffice ? ' is-office-card' : ''}" data-id="${prop.id}" data-price-inr="${rawInr}" data-price-rent="${isRent}">
         <div class="property-media">
           <img class="property-image" src="${prop.image}" alt="${prop.title}" loading="lazy">
           <div class="property-badges">
@@ -617,26 +685,7 @@ function renderProperties(list) {
           </div>
           <h3 class="property-title">${prop.title}</h3>
 
-          <div class="property-specs">
-            <div class="spec-item" title="Bedrooms">
-              <i class="fas fa-bed"></i>
-              <span>${prop.beds} Beds</span>
-            </div>
-            <div class="spec-item" title="Bathrooms">
-              <i class="fas fa-bath"></i>
-              <span>${prop.baths} Baths</span>
-            </div>
-            <div class="spec-item" title="Living Area">
-              <i class="fas fa-vector-square"></i>
-              <span>${prop.sqft} sq ft</span>
-            </div>
-          </div>
-
-          <div class="card-amenities">
-            ${(prop.amenities || []).slice(0, 2).map(a => `
-              <span class="amenity-tag"><i class="fas fa-check"></i> ${a}</span>
-            `).join('')}
-          </div>
+          ${specsAndAmenitiesHtml}
 
           <div class="property-footer">
             <button class="btn-card-action" onclick="openPropertyModal(${prop.id})">
@@ -810,6 +859,35 @@ function openPropertyModal(id) {
     <div class="property-price-tag" data-price-inr="${rawInr}" data-price-suffix="${isRent ? ' / mo' : ''}" style="bottom: 1.5rem; left: 1.5rem; font-size: 1.65rem;">${displayPrice}</div>
   `;
 
+  const modalIsOffice = Boolean(prop.isOffice) || (typeof PrimeOfficeHelper !== 'undefined' && PrimeOfficeHelper.isOfficeProperty(prop));
+  const modalOfficeSpecs = (modalIsOffice && typeof PrimeOfficeHelper !== 'undefined')
+    ? PrimeOfficeHelper.getEnteredOfficeSpecs(prop)
+    : { specs: [], amenities: [] };
+  const modalSpecsBlock = modalIsOffice
+    ? (modalOfficeSpecs.specs.length > 0 ? `
+        <div class="property-specs" style="margin: 1.5rem 0; padding: 1.25rem 0; border-top: 1px solid rgba(255,255,255,0.08); border-bottom: 1px solid rgba(255,255,255,0.08); flex-wrap: wrap; gap: 1rem;">
+          ${modalOfficeSpecs.specs.map(s => `<div class="spec-item" style="font-size: 0.95rem; color: #CBD3DD;"><strong style="color: var(--color-gold);">${s.label}:</strong> ${s.value}</div>`).join('')}
+        </div>
+      ` : '')
+    : `
+        <div class="property-specs" style="margin: 1.5rem 0; padding: 1.25rem 0; border-top: 1px solid rgba(255,255,255,0.08); border-bottom: 1px solid rgba(255,255,255,0.08);">
+          <div class="spec-item" style="font-size: 1rem; color: #CBD3DD;"><i class="fas fa-bed" style="color: var(--color-gold);"></i> ${prop.beds} Bedrooms</div>
+          <div class="spec-item" style="font-size: 1rem; color: #CBD3DD;"><i class="fas fa-bath" style="color: var(--color-gold);"></i> ${prop.baths} Bathrooms</div>
+          <div class="spec-item" style="font-size: 1rem; color: #CBD3DD;"><i class="fas fa-vector-square" style="color: var(--color-gold);"></i> ${prop.sqft} Living Sq Ft</div>
+        </div>
+      `;
+  const modalAmenitiesList = modalIsOffice ? modalOfficeSpecs.amenities : (prop.amenities || []);
+  const modalAmenitiesBlock = modalAmenitiesList.length > 0 ? `
+    <h4 style="font-family: var(--font-serif); font-size: 1.35rem; margin-bottom: 0.85rem; color: var(--color-gold-light);">${modalIsOffice ? 'Available Office Amenities' : 'Curated Amenities & Highlights'}</h4>
+    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 2.5rem;">
+      ${modalAmenitiesList.map(amenity => `
+        <span style="background: rgba(22, 27, 36, 0.85); border: 1px solid rgba(212, 175, 55, 0.25); padding: 0.45rem 1rem; border-radius: var(--radius-xs); font-size: 0.85rem; font-weight: 600; color: #F8F9FA; display: flex; align-items: center; gap: 0.5rem;">
+          <i class="fas fa-check" style="color: var(--color-emerald); font-size: 0.8rem;"></i> ${amenity}
+        </span>
+      `).join('')}
+    </div>
+  ` : '';
+
   modalDetails.innerHTML = `
     <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap;">
       <div>
@@ -835,23 +913,12 @@ function openPropertyModal(id) {
       </div>
     </div>
 
-    <div class="property-specs" style="margin: 1.5rem 0; padding: 1.25rem 0; border-top: 1px solid rgba(255,255,255,0.08); border-bottom: 1px solid rgba(255,255,255,0.08);">
-      <div class="spec-item" style="font-size: 1rem; color: #CBD3DD;"><i class="fas fa-bed" style="color: var(--color-gold);"></i> ${prop.beds} Bedrooms</div>
-      <div class="spec-item" style="font-size: 1rem; color: #CBD3DD;"><i class="fas fa-bath" style="color: var(--color-gold);"></i> ${prop.baths} Bathrooms</div>
-      <div class="spec-item" style="font-size: 1rem; color: #CBD3DD;"><i class="fas fa-vector-square" style="color: var(--color-gold);"></i> ${prop.sqft} Living Sq Ft</div>
-    </div>
+    ${modalSpecsBlock}
 
     <h4 style="font-family: var(--font-serif); font-size: 1.35rem; margin-bottom: 0.75rem; color: var(--color-gold-light);">Architectural Overview</h4>
     <p style="color: var(--color-text-secondary); line-height: 1.85; margin-bottom: 2rem;">${prop.description}</p>
 
-    <h4 style="font-family: var(--font-serif); font-size: 1.35rem; margin-bottom: 0.85rem; color: var(--color-gold-light);">Curated Amenities & Highlights</h4>
-    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 2.5rem;">
-      ${(prop.amenities || []).map(amenity => `
-        <span style="background: rgba(22, 27, 36, 0.85); border: 1px solid rgba(212, 175, 55, 0.25); padding: 0.45rem 1rem; border-radius: var(--radius-xs); font-size: 0.85rem; font-weight: 600; color: #F8F9FA; display: flex; align-items: center; gap: 0.5rem;">
-          <i class="fas fa-check" style="color: var(--color-emerald); font-size: 0.8rem;"></i> ${amenity}
-        </span>
-      `).join('')}
-    </div>
+    ${modalAmenitiesBlock}
 
     <div style="background: var(--color-obsidian-card); padding: 1.5rem; border-radius: var(--radius-sm); border: 1px solid var(--color-gold-border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
       <div style="display: flex; align-items: center; gap: 1rem;">
