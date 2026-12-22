@@ -1195,11 +1195,16 @@
             selectEl.innerHTML = options.length > 0 ? options.join('') : '<option value="">Current Authenticated Admin</option>';
         }
 
+        const adminPriceEnhancer = (typeof PrimePriceParser !== 'undefined')
+            ? PrimePriceParser.attach({ inputId: 'adminPropPrice', feedbackId: 'adminPropPriceFeedback', formId: 'adminAddPropertyForm' })
+            : null;
+
         function openAdminAddPropertyModal() {
             const modal = document.getElementById('adminAddPropertyModal');
             if (!modal) return;
             const form = document.getElementById('adminAddPropertyForm');
             if (form) form.reset();
+            if (adminPriceEnhancer) adminPriceEnhancer.resetFeedback();
             adminUploadedPropertyImages = [];
             renderAdminPropertyImagePreviews();
             modal.style.display = 'flex';
@@ -1299,11 +1304,24 @@
                 const ownerVal = document.getElementById('adminPropOwnerSelect')?.value;
                 const videoVal = (document.getElementById('adminPropVideoUrl')?.value || '').trim();
 
+                let parsedAdminPrice = null;
+                if (adminPriceEnhancer) {
+                    parsedAdminPrice = adminPriceEnhancer.validateAndGetValue();
+                    if (parsedAdminPrice === null) {
+                        throw new Error(adminPriceEnhancer.input?.validationMessage || 'Please enter a valid property price.');
+                    }
+                } else {
+                    parsedAdminPrice = parseFloat(document.getElementById('adminPropPrice')?.value);
+                    if (!Number.isFinite(parsedAdminPrice) || parsedAdminPrice <= 0) {
+                        throw new Error('Please enter a valid positive price.');
+                    }
+                }
+
                 const payload = {
                     title: (document.getElementById('adminPropTitle')?.value || '').trim(),
                     property_type: document.getElementById('adminPropType')?.value || 'RESIDENTIAL',
                     listing_type: document.getElementById('adminPropListingType')?.value || 'sale',
-                    price: parseFloat(document.getElementById('adminPropPrice')?.value),
+                    price: parsedAdminPrice,
                     address: (document.getElementById('adminPropAddress')?.value || '').trim(),
                     city: (document.getElementById('adminPropCity')?.value || '').trim(),
                     state: (document.getElementById('adminPropState')?.value || '').trim(),

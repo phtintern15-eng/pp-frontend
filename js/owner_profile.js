@@ -548,6 +548,13 @@
             }
         }
 
+        const addPriceEnhancer = (typeof PrimePriceParser !== 'undefined')
+            ? PrimePriceParser.attach({ inputId: 'propertyPrice', feedbackId: 'propertyPriceFeedback', formId: 'addPropertyForm' })
+            : null;
+        const editPriceEnhancer = (typeof PrimePriceParser !== 'undefined')
+            ? PrimePriceParser.attach({ inputId: 'editPropertyPrice', feedbackId: 'editPropertyPriceFeedback', formId: 'editPropertyForm' })
+            : null;
+
         // Add Property Modal Functions
         function openAddPropertyModal() {
             const modal = document.getElementById('addPropertyModal');
@@ -555,6 +562,7 @@
             
             // Clear form and media state
             document.getElementById('addPropertyForm').reset();
+            if (addPriceEnhancer) addPriceEnhancer.resetFeedback();
             uploadedPropertyImages = [];
             renderImagesPreview();
             const previewBox = document.getElementById('propertyVideoPreview');
@@ -571,6 +579,22 @@
             e.preventDefault();
             
             const formData = new FormData(this);
+            let parsedPrice = null;
+            if (addPriceEnhancer) {
+                parsedPrice = addPriceEnhancer.validateAndGetValue();
+                if (parsedPrice === null) {
+                    const priceErr = addPriceEnhancer.input?.validationMessage || 'Please enter a valid property price.';
+                    showNotification(priceErr, 'error');
+                    return;
+                }
+            } else {
+                parsedPrice = parseFloat(formData.get('price'));
+                if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) {
+                    showNotification('Please enter a valid property price.', 'error');
+                    return;
+                }
+            }
+
             const propertyData = {
                 title: formData.get('title'),
                 description: formData.get('description'),
@@ -583,7 +607,7 @@
                 bedrooms: formData.get('bedrooms') ? parseInt(formData.get('bedrooms')) : null,
                 bathrooms: formData.get('bathrooms') ? parseFloat(formData.get('bathrooms')) : null,
                 area_sqft: formData.get('area_sqft') ? parseFloat(formData.get('area_sqft')) : null,
-                price: parseFloat(formData.get('price')),
+                price: parsedPrice,
                 video_url: formData.get('video_url') ? formData.get('video_url').trim() : null,
                 image_urls: uploadedPropertyImages,
                 foreign_buyer_eligible: document.getElementById('propertyForeignEligible')?.checked ?? true,
@@ -601,7 +625,8 @@
                 });
                 
                 if (!response.ok) {
-                    throw new Error('Failed to add property');
+                    const errBody = await response.json().catch(() => ({}));
+                    throw new Error(errBody.detail || errBody.error || 'Failed to add property');
                 }
                 
                 const result = await response.json();
@@ -617,7 +642,7 @@
                 
             } catch (error) {
                 console.error('Error adding property:', error);
-                showNotification('Failed to add property. Please try again.', 'error');
+                showNotification(error.message || 'Failed to add property. Please try again.', 'error');
             }
         });
 
@@ -781,6 +806,7 @@
             document.getElementById('editPropertyBathrooms').value = prop.bathrooms ?? '';
             document.getElementById('editPropertyArea').value = prop.area_sqft ?? '';
             document.getElementById('editPropertyPrice').value = prop.price ?? '';
+            if (editPriceEnhancer) editPriceEnhancer.refreshPreview();
             document.getElementById('editPropertyForeignEligible').checked = prop.foreign_buyer_eligible !== false;
             document.getElementById('editPropertyAvailable').checked = !!prop.is_available;
 
@@ -818,6 +844,22 @@
             if (!propertyId) return;
 
             const formData = new FormData(this);
+            let parsedEditPrice = null;
+            if (editPriceEnhancer) {
+                parsedEditPrice = editPriceEnhancer.validateAndGetValue();
+                if (parsedEditPrice === null) {
+                    const priceErr = editPriceEnhancer.input?.validationMessage || 'Please enter a valid property price.';
+                    showNotification(priceErr, 'error');
+                    return;
+                }
+            } else {
+                parsedEditPrice = parseFloat(formData.get('price'));
+                if (!Number.isFinite(parsedEditPrice) || parsedEditPrice <= 0) {
+                    showNotification('Please enter a valid property price.', 'error');
+                    return;
+                }
+            }
+
             const propertyUpdateData = {
                 title: formData.get('title'),
                 description: formData.get('description'),
@@ -830,7 +872,7 @@
                 bedrooms: formData.get('bedrooms') ? parseInt(formData.get('bedrooms')) : null,
                 bathrooms: formData.get('bathrooms') ? parseFloat(formData.get('bathrooms')) : null,
                 area_sqft: formData.get('area_sqft') ? parseFloat(formData.get('area_sqft')) : null,
-                price: parseFloat(formData.get('price')),
+                price: parsedEditPrice,
                 video_url: formData.get('video_url') ? formData.get('video_url').trim() : null,
                 image_urls: editPropertyImagesList,
                 foreign_buyer_eligible: document.getElementById('editPropertyForeignEligible')?.checked ?? true,

@@ -1199,8 +1199,9 @@ body.dark-dashboard {
                         </select>
                     </div>
                     <div>
-                        <label style="color: #D4AF37; font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Price (&#8377; / USD) *</label>
-                        <input type="number" id="newPropPrice" required min="0" step="0.01" placeholder="e.g. 2450000" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                        <label for="newPropPrice" style="color: #D4AF37; font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Price (&#8377; / USD) *</label>
+                        <input type="text" id="newPropPrice" required inputmode="text" autocomplete="off" placeholder="e.g. 50 Lakh or 1.5 Cr" style="width: 100%; background: #0A1410; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; color: #FFFFFF; padding: 0.65rem 0.85rem;">
+                        <div id="newPropPriceFeedback" class="price-input-feedback" aria-live="polite"></div>
                     </div>
                     <div>
                         <label style="color: #D4AF37; font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Owner *</label>
@@ -1269,7 +1270,8 @@ body.dark-dashboard {
     </div>
 
     <!-- JavaScript Application -->
-    <script src="/js/admin_properties.js?v=20261221_add_prop_fix_02"></script>
+    <script src="/js/price_parser.js?v=20261222_01"></script>
+    <script src="/js/admin_properties.js?v=20261222_price_text_01"></script>
 
     <script>
     (function initAdminPropertiesHeroSlider() {

@@ -442,9 +442,14 @@ async function uploadNewPropImages() {
     }
 }
 
+const newPropPriceEnhancer = (typeof PrimePriceParser !== 'undefined')
+    ? PrimePriceParser.attach({ inputId: 'newPropPrice', feedbackId: 'newPropPriceFeedback', formId: 'addPropertyForm' })
+    : null;
+
 function openAddPropertyModal() {
     const form = document.getElementById('addPropertyForm');
     if (form) form.reset();
+    if (newPropPriceEnhancer) newPropPriceEnhancer.resetFeedback();
     uploadedNewPropImages = [];
     const fileInput = document.getElementById('newPropImageFiles');
     if (fileInput) fileInput.value = '';
@@ -476,7 +481,15 @@ async function submitNewProperty(e) {
         const title = (document.getElementById('newPropTitle').value || '').trim();
         const category = document.getElementById('newPropCategory').value;
         const listing_type = document.getElementById('newPropListingType')?.value || 'sale';
-        const price = parseFloat(document.getElementById('newPropPrice').value);
+        let price = null;
+        if (newPropPriceEnhancer) {
+            price = newPropPriceEnhancer.validateAndGetValue();
+            if (price === null) {
+                throw new Error(newPropPriceEnhancer.input?.validationMessage || 'Please enter a valid property price.');
+            }
+        } else {
+            price = parseFloat(document.getElementById('newPropPrice').value);
+        }
         const city = (document.getElementById('newPropCity').value || '').trim();
         const state = (document.getElementById('newPropState').value || '').trim();
         const address = (document.getElementById('newPropAddress')?.value || '').trim() || `${city}, ${state}`;
@@ -491,8 +504,8 @@ async function submitNewProperty(e) {
         if (!title || !city || !state) {
             throw new Error('Title, city, and state are required.');
         }
-        if (!Number.isFinite(price) || price < 0) {
-            throw new Error('Please enter a valid non-negative price.');
+        if (!Number.isFinite(price) || price <= 0) {
+            throw new Error('Please enter a valid positive price.');
         }
 
         const image_urls = [...uploadedNewPropImages];
@@ -560,9 +573,23 @@ async function editPropertyPrompt(propId) {
     const newTitle = prompt('Edit Property Title:', prop.title);
     if (newTitle === null) return;
 
-    const newPriceStr = prompt('Edit Price:', prop.price);
+    const newPriceStr = prompt('Edit Price (e.g. 50 Lakh, 1.5 Cr, or 4850000):', prop.price);
     if (newPriceStr === null) return;
-    const newPrice = parseFloat(newPriceStr) || prop.price;
+    let newPrice = prop.price;
+    if (typeof PrimePriceParser !== 'undefined') {
+        const parsed = PrimePriceParser.parsePrice(newPriceStr);
+        if (!parsed.valid) {
+            alert(parsed.error);
+            return;
+        }
+        newPrice = parsed.value;
+    } else {
+        newPrice = parseFloat(newPriceStr);
+        if (!Number.isFinite(newPrice) || newPrice <= 0) {
+            alert('Please enter a valid positive price.');
+            return;
+        }
+    }
 
     try {
         const headers = {

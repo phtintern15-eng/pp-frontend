@@ -1103,6 +1103,16 @@
             box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.35), 0 6px 20px rgba(0, 0, 0, 0.7) !important;
         }
 
+        .form-input.price-input-invalid,
+        .form-input.price-input-invalid:focus,
+        #addPropertyModal input.price-input-invalid,
+        #addPropertyModal input.price-input-invalid:focus,
+        #editPropertyModal input.price-input-invalid,
+        #editPropertyModal input.price-input-invalid:focus {
+            border-color: rgba(248, 113, 113, 0.9) !important;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25), 0 6px 20px rgba(0, 0, 0, 0.7) !important;
+        }
+
         .form-input[type="number"] {
             -moz-appearance: textfield;
             appearance: textfield;

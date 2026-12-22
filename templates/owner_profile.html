@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -11,7 +11,7 @@
     <script src="/js/auth.js?v=20261216_login_fix_08"></script>
     <script src="/js/page-transition.js?v=20261015_13"></script>
     <script src="/js/navigation.js"></script>
-  <link rel="stylesheet" href="/css/owner_profile.css?v=20261204_hide_dup_logout">
+  <link rel="stylesheet" href="/css/owner_profile.css?v=20261222_price_text_01">
   <link rel="stylesheet" href="/css/mobile_responsive.css?v=20261216_mobile_all_04">
 </head>
 <body class="dark-dashboard">
@@ -365,9 +365,10 @@
                         <label class="form-label" for="propertyArea">Area (sq ft)</label>
                         <input type="number" id="propertyArea" name="area_sqft" class="form-input" min="0" placeholder="e.g. 6500">
                     </div>
-                    <div class="form-group">
+                    <div class="form-group" style="grid-column: 1 / -1;">
                         <label class="form-label" for="propertyPrice">Price (₹) *</label>
-                        <input type="number" id="propertyPrice" name="price" class="form-input" min="0" step="0.01" placeholder="e.g. 48500000" required>
+                        <input type="text" id="propertyPrice" name="price" class="form-input" inputmode="text" autocomplete="off" placeholder="e.g. 50 Lakh or 1.5 Cr" required>
+                        <div id="propertyPriceFeedback" class="price-input-feedback" aria-live="polite"></div>
                     </div>
                 </div>
 
@@ -509,7 +510,8 @@
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="editPropertyPrice">Price (₹)</label>
-                    <input type="number" id="editPropertyPrice" name="price" class="form-input" min="0" step="0.01" required>
+                    <input type="text" id="editPropertyPrice" name="price" class="form-input" inputmode="text" autocomplete="off" placeholder="e.g. 50 Lakh or 1.5 Cr" required>
+                    <div id="editPropertyPriceFeedback" class="price-input-feedback" aria-live="polite"></div>
                 </div>
 
                 <!-- Edit Property Media: Images & Video Upload -->
@@ -707,6 +709,7 @@
             </div>
         </div>
     </div>
-  <script src="/js/owner_profile.js"></script>
+  <script src="/js/price_parser.js?v=20261222_01"></script>
+  <script src="/js/owner_profile.js?v=20261222_price_text_01"></script>
 </body>
 </html>
