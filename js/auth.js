@@ -486,6 +486,18 @@ function syncAuthUI() {
 
     const dashboardLink = getDashboardLink(user);
     const displayName = user ? (user.first_name || (user.email ? user.email.split('@')[0] : 'My Account')) : 'My Account';
+    const profileImgUrl = user && user.profile_image ? String(user.profile_image).trim() : '';
+    const navAvatarHtml = profileImgUrl
+        ? `<img src="${profileImgUrl.replace(/"/g, '&quot;')}" alt="${displayName}" style="width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 1.5px solid #D4AF37;">`
+        : `<i class="fas fa-user-circle" style="color: #FFDF73; font-size: 1.1rem;"></i>`;
+
+    // Sync any portal/sidebar avatar elements on the page
+    if (isAuthed && user && profileImgUrl) {
+        document.querySelectorAll('#avatarInitial, .client-avatar, .user-avatar, .profile-avatar').forEach(el => {
+            el.style.overflow = 'hidden';
+            el.innerHTML = `<img src="${profileImgUrl.replace(/"/g, '&quot;')}" alt="${displayName}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block;">`;
+        });
+    }
 
     // 1. Desktop Nav Auth Container (#navAuthContainer) - skip if page already has .user-profile pill
     const navAuth = document.getElementById('navAuthContainer');
@@ -496,7 +508,7 @@ function syncAuthUI() {
         if (isAuthed && user) {
             navAuth.innerHTML = `
                 <a href="${dashboardLink}" class="nav-link" style="font-weight: 700; color: #D4AF37; display: inline-flex; align-items: center; gap: 0.45rem;">
-                    <i class="fas fa-user-circle" style="color: #FFDF73; font-size: 1.1rem;"></i> 
+                    ${navAvatarHtml} 
                     <span>${displayName}</span>
                 </a>
                 <button type="button" onclick="logout()" class="direct-logout-btn" title="Logout of your account">
@@ -524,7 +536,7 @@ function syncAuthUI() {
             if (isAuthed && user) {
                 drawer.innerHTML = `
                     <a href="${dashboardLink}" class="btn-drawer-login" style="text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
-                        <i class="fas fa-user-circle"></i> <span>${displayName}</span>
+                        ${navAvatarHtml} <span>${displayName}</span>
                     </a>
                     <button type="button" onclick="logout()" class="btn-drawer-logout">
                         <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
