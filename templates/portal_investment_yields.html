@@ -5,27 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Investment Yields - Client Portal | Prime Property</title>
     <link rel="icon" type="image/png" href="/images/prime_logo.png">
-    <link rel="stylesheet" href="/css/index.css?v=20261028_dark_noir_01">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/index.css?v=20261120_mobile_relocation_fix">
+    <link rel="stylesheet" href="/css/foreign_investors.css?v=20261120_mobile_relocation_fix">
+    <link rel="stylesheet" href="/css/investment_dashboard.css?v=20261120_mobile_relocation_fix">
+    <link rel="stylesheet" href="/css/home_theme_shared.css?v=20261120_mobile_relocation_fix">
+    <link rel="stylesheet" href="/css/user_dashboard.css?v=20261204_contrast_fix">
+    <link rel="stylesheet" href="/css/dashboard_luxury_cream.css?v=20261030_cream_01">
     <script src="/js/auth.js?v=20261223_keep_session_01"></script>
     <script src="/js/page-transition.js?v=20261015_13"></script>
     <script src="/js/navigation.js"></script>
-    <link rel="stylesheet" href="/css/user_dashboard.css?v=20261204_contrast_fix">
-    <link rel="stylesheet" href="/css/dashboard_luxury_cream.css?v=20261030_cream_01">
     <style>
-        .calc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1rem; }
-        @media (max-width: 900px) { .calc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-        @media (max-width: 560px) { .calc-grid { grid-template-columns: 1fr; } }
-        .calc-field label { display: block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; margin-bottom: 0.35rem; }
-        .calc-field input { width: 100%; box-sizing: border-box; padding: 0.65rem 0.85rem; border-radius: 10px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #0F172A; font-size: 0.92rem; }
-        .calc-result-box { background: #11221C; color: #F8FAFC; border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 14px; padding: 1.15rem 1.35rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-        @media (max-width: 768px) { .calc-result-box { grid-template-columns: 1fr; } }
-        .calc-res-item span { display: block; font-size: 0.75rem; text-transform: uppercase; color: #CBD5E1; letter-spacing: 0.04em; }
-        .calc-res-item strong { font-size: 1.25rem; color: #FFDF73; font-family: 'Playfair Display', Georgia, serif; }
+        .portal-workspace .section-wrap { padding: 1.5rem 0; max-width: 100%; }
+        .portal-workspace .section-heading-dark { font-size: 1.85rem; }
     </style>
 </head>
-<body>
+<body class="investment-dashboard-page">
     <aside class="portal-sidebar" id="portalSidebar">
         <a href="/" class="sidebar-brand">
             <img src="/images/prime_logo.png" alt="Prime Property">
@@ -33,7 +29,7 @@
         </a>
         <div class="sidebar-nav">
             <div class="nav-label">Client Portal</div>
-            <a href="/user-dashboard" class="nav-item">
+            <a href="/templates/user_dashboard.html" class="nav-item">
                 <i class="fas fa-chart-pie"></i>
                 <span>Portfolio Overview</span>
             </a>
@@ -46,11 +42,11 @@
                 <span>Service Requests</span>
             </a>
             <div class="nav-label">Direct Portals</div>
-            <a href="/portal/foreign-desk" class="nav-item">
+            <a href="/templates/portal_foreign_desk.html" class="nav-item">
                 <i class="fas fa-passport"></i>
                 <span>Foreign Buyer Desk</span>
             </a>
-            <a href="/portal/investment-yields" class="nav-item active">
+            <a href="/templates/portal_investment_yields.html" class="nav-item active">
                 <i class="fas fa-chart-line"></i>
                 <span>Investment Yields</span>
             </a>
@@ -82,146 +78,379 @@
             <button class="mobile-menu-toggle" id="mobileSidebarToggle" aria-label="Toggle Menu" style="margin-right: 1rem;"><i class="fas fa-bars"></i></button>
             <div class="header-title">
                 <h1>Investment <span class="script-font">Yields</span></h1>
-                <p>City market benchmarks, commercial &amp; luxury rental yields, and 5-year ROI projections.</p>
+                <p>Global market benchmarks, quarterly intelligence reports, Sub-Registrar SR guidance calculator, and relocation advisory.</p>
             </div>
             <div class="header-actions">
-                <a href="/property" class="gold-pill-btn">
-                    <i class="fas fa-building"></i> Browse High-Yield Assets
-                </a>
-                <a href="/user-dashboard" class="outline-pill-btn">
-                    <i class="fas fa-arrow-left"></i> Back to Overview
-                </a>
+                <a href="/property" class="gold-pill-btn"><i class="fas fa-building"></i> Browse High-Yield Assets</a>
+                <a href="/templates/user_dashboard.html" class="outline-pill-btn"><i class="fas fa-arrow-left"></i> Back to Overview</a>
             </div>
         </header>
 
-        <section class="metric-cards-row">
-            <div class="metric-card">
-                <div class="metric-header"><span>Prime Commercial Yield</span><div class="metric-icon-wrap"><i class="fas fa-briefcase"></i></div></div>
-                <div class="metric-value">7.5% – 9.2%</div>
-                <div class="metric-subtext"><i class="fas fa-arrow-up"></i> Grade-A Offices &amp; Ateliers</div>
-            </div>
-            <div class="metric-card">
-                <div class="metric-header"><span>Luxury Residential Yield</span><div class="metric-icon-wrap"><i class="fas fa-home"></i></div></div>
-                <div class="metric-value">3.8% – 5.2%</div>
-                <div class="metric-subtext"><i class="fas fa-check-circle"></i> Villas &amp; Penthouses</div>
-            </div>
-            <div class="metric-card">
-                <div class="metric-header"><span>5-Yr Capital Growth</span><div class="metric-icon-wrap"><i class="fas fa-chart-line"></i></div></div>
-                <div class="metric-value">9.5% CAGR</div>
-                <div class="metric-subtext"><i class="fas fa-globe"></i> Tier-1 Indian Corridors</div>
-            </div>
-            <div class="metric-card">
-                <div class="metric-header"><span>Global Benchmarks</span><div class="metric-icon-wrap"><i class="fas fa-crown"></i></div></div>
-                <div class="metric-value">6 Markets</div>
-                <div class="metric-subtext"><i class="fas fa-gem"></i> India, UAE, UK &amp; Global</div>
-            </div>
-        </section>
+        <!-- ================= Section 1: Macro Velocity Matrix (Market Trends Benchmark) ================= -->
+    <section class="section-wrap">
+      <div style="text-align: center; margin-bottom: 3rem;">
+        <span class="section-eyebrow">Macro Velocity Matrix</span>
+        <h2 class="section-heading-dark">Q4 2026 Key City Market Trend Benchmark</h2>
+        <p class="section-subtitle-dark">
+          Institutional yield benchmarks, pricing velocity, and deterministic hourly momentum across prime global corridors.
+        </p>
+        <div id="marketTrendsHourlyPill" style="display: inline-flex; align-items: center; gap: 0.55rem; margin-top: 1rem; font-size: 0.82rem; background: #F3F5EE; border: 1.5px solid #EAE5DC; padding: 0.4rem 1.15rem; border-radius: 9999px;">
+          <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #059669; box-shadow: 0 0 8px #059669;"></span>
+          <span style="color: #243023; font-weight: 700;">Hourly Benchmark: <span id="trendCurrentHour" style="color: #065F46;">Active</span></span>
+          <span style="color: #CBD5E1;">•</span>
+          <span style="color: #526053;">Next hourly update in: <strong id="trendCountdown" style="color: #9C6C38;">calculating...</strong></span>
+        </div>
+      </div>
 
-        <div class="panel-box" style="margin-bottom: 1.5rem;">
-            <div class="panel-header">
-                <h2 class="panel-title"><i class="fas fa-city"></i> Q4 2026 Key City Market Trend Benchmarks</h2>
-            </div>
-            <div class="table-container">
-                <table class="portal-table">
-                    <thead>
-                        <tr>
-                            <th>Market / Corridor</th>
-                            <th>Asset Class</th>
-                            <th>Gross Rental Yield</th>
-                            <th>Annual Appreciation</th>
-                            <th>Outlook</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><strong>Bengaluru (ORR / Whitefield / Indiranagar)</strong></td>
-                            <td>Grade-A Office &amp; Luxury Villa</td>
-                            <td style="font-weight:700; color:#15803D;">6.2% – 8.8%</td>
-                            <td>10.4%</td>
-                            <td><span class="badge-status active">Strong Buy</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Mumbai (BKC / Worli / South Mumbai)</strong></td>
-                            <td>Ultra-Luxury &amp; Commercial</td>
-                            <td style="font-weight:700; color:#15803D;">4.5% – 7.4%</td>
-                            <td>9.1%</td>
-                            <td><span class="badge-status active">High Liquidity</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Hyderabad (HITEC City / Jubilee Hills)</strong></td>
-                            <td>IT Park &amp; Gated Villas</td>
-                            <td style="font-weight:700; color:#15803D;">6.8% – 8.5%</td>
-                            <td>11.2%</td>
-                            <td><span class="badge-status active">Growth Leader</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Delhi NCR (Golf Course Rd / Noida)</strong></td>
-                            <td>Penthouse &amp; Commercial</td>
-                            <td style="font-weight:700; color:#15803D;">4.8% – 7.2%</td>
-                            <td>9.8%</td>
-                            <td><span class="badge-status active">Appreciating</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Dubai (Downtown / Palm Jumeirah)</strong></td>
-                            <td>Tax-Free Luxury &amp; Waterfront</td>
-                            <td style="font-weight:700; color:#15803D;">6.5% – 8.0%</td>
-                            <td>8.5%</td>
-                            <td><span class="badge-status active">Tax-Free Yield</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>London (Mayfair / Canary Wharf)</strong></td>
-                            <td>Prime Residential &amp; Mixed-Use</td>
-                            <td style="font-weight:700; color:#15803D;">4.2% – 5.5%</td>
-                            <td>5.8%</td>
-                            <td><span class="badge-status pending">Core Safe Haven</span></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+      <div class="hub-table-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-bottom: 1.5px solid #EAE5DC; padding-bottom: 1.25rem;">
+          <div>
+            <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.45rem; color: #243023; margin: 0; font-weight: 700;">
+              Global Corridor Benchmark Matrix
+            </h3>
+            <span id="trendLastUpdatedText" style="font-size: 0.85rem; color: #64748B;">Simulated hourly benchmark (sample model)</span>
+          </div>
+          <button type="button" class="btn-primary" id="btnRefreshTrends" style="padding: 0.55rem 1.35rem; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.45rem;">
+            <i class="fas fa-sync-alt" id="refreshTrendsIcon"></i> <span id="refreshTrendsLabel">Refresh Trends</span>
+          </button>
         </div>
 
-        <div class="panel-box" style="margin-bottom: 1.5rem;">
-            <div class="panel-header">
-                <h2 class="panel-title"><i class="fas fa-calculator"></i> Investment Yield &amp; ROI Projector</h2>
-            </div>
-            <div class="calc-grid">
-                <div class="calc-field">
-                    <label for="iyCapital">Investment Capital (₹)</label>
-                    <input type="number" id="iyCapital" value="30000000" min="500000" step="500000">
-                </div>
-                <div class="calc-field">
-                    <label for="iyYield">Annual Rental Yield (%)</label>
-                    <input type="number" id="iyYield" value="6.5" min="0" max="30" step="0.1">
-                </div>
-                <div class="calc-field">
-                    <label for="iyGrowth">Annual Appreciation (%)</label>
-                    <input type="number" id="iyGrowth" value="9.0" min="0" max="30" step="0.1">
-                </div>
-                <div class="calc-field">
-                    <label for="iyYears">Holding Period (Years)</label>
-                    <input type="number" id="iyYears" value="5" min="1" max="30" step="1">
-                </div>
-            </div>
-            <div class="calc-result-box">
-                <div class="calc-res-item"><span>Est. Monthly Rental Income</span><strong id="iyMonthlyOut">₹1,62,500</strong></div>
-                <div class="calc-res-item"><span>Projected Property Value</span><strong id="iyFutureValOut">₹4,61,58,719</strong></div>
-                <div class="calc-res-item"><span>Total Net Gain (Rent + Growth)</span><strong id="iyNetGainOut">₹2,59,08,719</strong></div>
-            </div>
+        <div id="marketTrendsStatus" role="status" aria-live="polite" style="display: none; margin-top: 1rem; padding: 0.75rem 1rem; border-radius: 10px; font-size: 0.85rem; font-weight: 600;"></div>
+
+        <div class="table-container" style="overflow-x: auto;">
+          <table class="hub-table">
+            <thead>
+              <tr>
+                <th>Global Hub &amp; Corridor</th>
+                <th>Avg. Price / Sq Ft</th>
+                <th>YoY Appreciation</th>
+                <th>Net Rental Yield</th>
+                <th>Liquidity Velocity</th>
+                <th>Institutional Sentiment</th>
+              </tr>
+            </thead>
+            <tbody id="marketTrendsBody">
+              <tr>
+                <td><strong style="color: #243023; font-size: 1.05rem;">🇦🇪 Dubai, UAE</strong><br><small style="color: #64748B; font-size: 0.82rem; font-weight: 500;">Palm Jumeirah, Downtown, Dubai Hills</small></td>
+                <td><strong style="color: #1A241A; font-family: monospace; font-size: 1rem; font-weight: 700;">$1,120</strong></td>
+                <td><span style="color: #065F46; font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem;"><i class="fas fa-arrow-up" style="color: #059669;"></i> +18.4%</span></td>
+                <td><strong style="color: #9C6C38; font-size: 1.05rem; font-weight: 800;">8.6%</strong></td>
+                <td><span style="color: #1E40AF; font-weight: 600; font-size: 0.92rem;">High (24 days)</span></td>
+                <td><span style="background: #E8ECE3; color: #065F46; border: 1.5px solid rgba(5, 150, 105, 0.4); padding: 0.25rem 0.75rem; border-radius: 99px; font-weight: 700; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 0.3rem;"><i class="fas fa-bolt" style="color: #059669;"></i> Very Bullish</span></td>
+              </tr>
+              <tr>
+                <td><strong style="color: #243023; font-size: 1.05rem;">🇮🇳 Bangalore, India</strong><br><small style="color: #64748B; font-size: 0.82rem; font-weight: 500;">Indiranagar, Whitefield, North Airport Corridor</small></td>
+                <td><strong style="color: #1A241A; font-family: monospace; font-size: 1rem; font-weight: 700;">$295 (₹24,500)</strong></td>
+                <td><span style="color: #065F46; font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem;"><i class="fas fa-arrow-up" style="color: #059669;"></i> +14.2%</span></td>
+                <td><strong style="color: #9C6C38; font-size: 1.05rem; font-weight: 800;">7.8%</strong></td>
+                <td><span style="color: #1E40AF; font-weight: 600; font-size: 0.92rem;">High (18 days)</span></td>
+                <td><span style="background: #E8ECE3; color: #065F46; border: 1.5px solid rgba(5, 150, 105, 0.3); padding: 0.25rem 0.75rem; border-radius: 99px; font-weight: 700; font-size: 0.8rem;">Bullish</span></td>
+              </tr>
+              <tr>
+                <td><strong style="color: #243023; font-size: 1.05rem;">🇬🇧 London, UK</strong><br><small style="color: #64748B; font-size: 0.82rem; font-weight: 500;">Mayfair, Kensington, Belgravia</small></td>
+                <td><strong style="color: #1A241A; font-family: monospace; font-size: 1rem; font-weight: 700;">£2,450</strong></td>
+                <td><span style="color: #065F46; font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem;"><i class="fas fa-arrow-up" style="color: #059669;"></i> +6.8%</span></td>
+                <td><strong style="color: #9C6C38; font-size: 1.05rem; font-weight: 800;">5.4%</strong></td>
+                <td><span style="color: #475569; font-weight: 600; font-size: 0.92rem;">Moderate (42 days)</span></td>
+                <td><span style="background: #EFF6FF; color: #1E40AF; border: 1.5px solid rgba(59, 130, 246, 0.35); padding: 0.25rem 0.75rem; border-radius: 99px; font-weight: 700; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 0.3rem;"><i class="fas fa-shield-alt" style="color: #2563EB;"></i> Safe-Haven</span></td>
+              </tr>
+              <tr>
+                <td><strong style="color: #243023; font-size: 1.05rem;">🇺🇸 Miami, USA</strong><br><small style="color: #64748B; font-size: 0.82rem; font-weight: 500;">Brickell, Star Island, Coconut Grove</small></td>
+                <td><strong style="color: #1A241A; font-family: monospace; font-size: 1rem; font-weight: 700;">$1,450</strong></td>
+                <td><span style="color: #065F46; font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem;"><i class="fas fa-arrow-up" style="color: #059669;"></i> +12.1%</span></td>
+                <td><strong style="color: #9C6C38; font-size: 1.05rem; font-weight: 800;">6.9%</strong></td>
+                <td><span style="color: #1E40AF; font-weight: 600; font-size: 0.92rem;">High (31 days)</span></td>
+                <td><span style="background: #E8ECE3; color: #065F46; border: 1.5px solid rgba(5, 150, 105, 0.3); padding: 0.25rem 0.75rem; border-radius: 99px; font-weight: 700; font-size: 0.8rem;">Bullish</span></td>
+              </tr>
+              <tr>
+                <td><strong style="color: #243023; font-size: 1.05rem;">🇸🇬 Singapore</strong><br><small style="color: #64748B; font-size: 0.82rem; font-weight: 500;">District 9, Marina Bay, Sentosa Cove</small></td>
+                <td><strong style="color: #1A241A; font-family: monospace; font-size: 1rem; font-weight: 700;">S$3,200</strong></td>
+                <td><span style="color: #065F46; font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem;"><i class="fas fa-arrow-up" style="color: #059669;"></i> +7.5%</span></td>
+                <td><strong style="color: #9C6C38; font-size: 1.05rem; font-weight: 800;">4.8%</strong></td>
+                <td><span style="color: #475569; font-weight: 600; font-size: 0.92rem;">Stable (38 days)</span></td>
+                <td><span style="background: #FEF3C7; color: #92400E; border: 1.5px solid rgba(217, 119, 6, 0.35); padding: 0.25rem 0.75rem; border-radius: 99px; font-weight: 700; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 0.3rem;"><i class="fas fa-landmark" style="color: #B45309;"></i> Preservation</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ================= Section 2: Quarterly Publications ================= -->
+      <div style="margin-top: 5rem;">
+        <div style="text-align: center; margin-bottom: 3rem;">
+          <span class="section-eyebrow">Quarterly Publications</span>
+          <h2 class="section-heading-dark">Download Private Market Intelligence Reports</h2>
+          <p class="section-subtitle-dark">
+            Confidential quarterly wealth advisory dossiers, macro real estate indexes, and regulatory clearance summaries.
+          </p>
         </div>
 
-        <section class="concierge-card">
-            <div class="concierge-details">
-                <h3 style="color: #FFFFFF !important;">Want a Custom Portfolio Yield Analysis?</h3>
-                <p style="color: #E2E8F0 !important;">Request a tailored institutional valuation or off-market commercial yield briefing from a Prime Property advisor.</p>
+        <div class="grid-3">
+          <!-- Report 1 -->
+          <div class="card-luxury">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <span style="background: rgba(194, 139, 82, 0.15); color: var(--color-bronze-dark); padding: 0.3rem 0.85rem; border-radius: 99px; font-size: 0.78rem; font-weight: 700;">Macro Wealth Index</span>
+                <span style="color: #64748B; font-size: 0.8rem; font-weight: 600;">October 2026</span>
+              </div>
+              <h3 style="font-size: 1.35rem; color: #243023; line-height: 1.35; margin-bottom: 0.75rem;">2026 Global Ultra-Prime Wealth &amp; Real Estate Report</h3>
+              <p style="color: #526053; font-size: 0.92rem; line-height: 1.65;">
+                Analyzing capital flight patterns, cross-border currency hedges, and the surge in residential tech corridors across Bangalore, Dubai, and Miami.
+              </p>
             </div>
-            <button type="button" class="gold-pill-btn" onclick="if (window.openNewRequestModal) window.openNewRequestModal();" style="border:none; cursor:pointer;">
-                <i class="fas fa-chart-line"></i> Request Yield Briefing
+            <div style="margin-top: 2rem; border-top: 1.5px solid var(--color-sage-border); padding-top: 1.15rem; display: flex; justify-content: space-between; align-items: center;">
+              <span style="color: #64748B; font-size: 0.85rem; font-weight: 600;"><i class="fas fa-file-pdf" style="color: #EF4444; margin-right: 0.3rem;"></i> PDF · 38 Pages</span>
+              <button onclick="openRegisterModal()" class="btn-primary" style="padding: 0.5rem 1.25rem; font-size: 0.82rem;">
+                <i class="fas fa-download"></i> Access Report
+              </button>
+            </div>
+          </div>
+
+          <!-- Report 2 -->
+          <div class="card-luxury">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <span style="background: rgba(36, 48, 35, 0.12); color: var(--color-forest); padding: 0.3rem 0.85rem; border-radius: 99px; font-size: 0.78rem; font-weight: 700;">FEMA &amp; Tax Compliance</span>
+                <span style="color: #64748B; font-size: 0.8rem; font-weight: 600;">September 2026</span>
+              </div>
+              <h3 style="font-size: 1.35rem; color: #243023; line-height: 1.35; margin-bottom: 0.75rem;">Cross-Border NRI &amp; Foreign Acquisition Dossier</h3>
+              <p style="color: #526053; font-size: 0.92rem; line-height: 1.65;">
+                A deep dive into remote Embassy POA registration, DTAA double-tax agreements, and Form 15CA/CB fast-track capital repatriation.
+              </p>
+            </div>
+            <div style="margin-top: 2rem; border-top: 1.5px solid var(--color-sage-border); padding-top: 1.15rem; display: flex; justify-content: space-between; align-items: center;">
+              <span style="color: #64748B; font-size: 0.85rem; font-weight: 600;"><i class="fas fa-file-pdf" style="color: #EF4444; margin-right: 0.3rem;"></i> PDF · 24 Pages</span>
+              <button onclick="openRegisterModal()" class="btn-primary" style="padding: 0.5rem 1.25rem; font-size: 0.82rem;">
+                <i class="fas fa-download"></i> Access Report
+              </button>
+            </div>
+          </div>
+
+          <!-- Report 3 -->
+          <div class="card-luxury">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <span style="background: rgba(59, 130, 246, 0.12); color: #2563EB; padding: 0.3rem 0.85rem; border-radius: 99px; font-size: 0.78rem; font-weight: 700;">Global Mobility</span>
+                <span style="color: #64748B; font-size: 0.8rem; font-weight: 600;">August 2026</span>
+              </div>
+              <h3 style="font-size: 1.35rem; color: #243023; line-height: 1.35; margin-bottom: 0.75rem;">Golden Visa &amp; Sovereign Residency Benchmark</h3>
+              <p style="color: #526053; font-size: 0.92rem; line-height: 1.65;">
+                Comparative breakdown of real estate acquisition thresholds for 10-year Golden Visas across UAE, Portugal, Spain, and Greece.
+              </p>
+            </div>
+            <div style="margin-top: 2rem; border-top: 1.5px solid var(--color-sage-border); padding-top: 1.15rem; display: flex; justify-content: space-between; align-items: center;">
+              <span style="color: #64748B; font-size: 0.85rem; font-weight: 600;"><i class="fas fa-file-pdf" style="color: #EF4444; margin-right: 0.3rem;"></i> PDF · 31 Pages</span>
+              <button onclick="openRegisterModal()" class="btn-primary" style="padding: 0.5rem 1.25rem; font-size: 0.82rem;">
+                <i class="fas fa-download"></i> Access Report
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= Section 3: Sub-Registrar (SR) Guidance Value Valuation Suite ================= -->
+      <div class="sr-valuation-suite" id="sr-valuation-tool">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-bottom: 1.5px solid var(--color-sage-border); padding-bottom: 1.5rem; margin-bottom: 2rem;">
+          <div>
+            <span class="section-eyebrow">
+              <i class="fas fa-stamp" style="margin-right: 0.35rem;"></i> Sub-Registrar Guidance Registry
+            </span>
+            <h2 class="section-heading-dark" style="margin: 0.35rem 0 0.25rem;">
+              Government SR (Guidance) Value Calculator
+            </h2>
+            <p class="section-subtitle-dark" style="margin: 0; text-align: left;">
+              Official circle rates, stamp duties, and statutory registration fees across notified jurisdictions.
+            </p>
+          </div>
+          <span style="font-size: 0.82rem; background: #E8ECE3; color: #065F46; border: 1.5px solid rgba(5, 150, 105, 0.35); padding: 0.45rem 1rem; border-radius: 9999px; font-weight: 700; display: inline-flex; align-items: center; gap: 0.45rem;">
+            <i class="fas fa-check-circle" style="color: #059669;"></i> Live Q4 Registry Rates
+          </span>
+        </div>
+
+        <!-- 2x2 Dropdown Hierarchy Grid matching user design -->
+        <div class="grid-2" style="gap: 1.75rem 2.25rem;">
+          <!-- STATE & DISTRICT ROW -->
+          <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+            <label class="sr-label" for="srState">State</label>
+            <select id="srState" class="sr-select" onchange="onSRStateChange()">
+              <option value="Karnataka" selected>KARNATAKA</option>
+              <option value="Maharashtra">MAHARASHTRA</option>
+              <option value="Delhi">DELHI-NCR</option>
+              <option value="Tamil Nadu">TAMIL NADU</option>
+              <option value="Telangana">TELANGANA</option>
+              <option value="Goa">GOA</option>
+            </select>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+            <label class="sr-label" for="srDistrict">District</label>
+            <select id="srDistrict" class="sr-select" onchange="onSRDistrictChange()">
+              <option value="">-- SELECT DISTRICT --</option>
+            </select>
+          </div>
+
+          <!-- TALUKA & HOBLI ROW -->
+          <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+            <label class="sr-label" for="srTaluk">Taluka</label>
+            <select id="srTaluk" class="sr-select" onchange="onSRTalukChange()">
+              <option value="">-- SELECT TALUKA --</option>
+            </select>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+            <label class="sr-label" for="srHobli">Hobli/Town</label>
+            <select id="srHobli" class="sr-select" onchange="onSRHobliChange()">
+              <option value="">-- SELECT HOBLI/TOWN --</option>
+            </select>
+          </div>
+
+          <!-- INDEX II: VILLAGE ROW -->
+          <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+            <label class="sr-label" for="srVillage">
+              Index II: <span style="background: rgba(36, 48, 35, 0.1); color: var(--color-forest); border: 1px solid rgba(194, 139, 82, 0.4); padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 700;">Village</span>
+            </label>
+            <select id="srVillage" class="sr-select" onchange="onSRVillageChange()">
+              <option value="">-- SELECT VILLAGE / SECTOR --</option>
+            </select>
+          </div>
+
+          <!-- PROPERTY EXTENT / SQ FT -->
+          <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+            <label class="sr-label" for="srAreaSqft">Property Extent (Sq Ft)</label>
+            <input type="number" id="srAreaSqft" class="sr-input" value="1500" placeholder="e.g. 1500" oninput="calculateSRValuation()">
+          </div>
+        </div>
+
+        <!-- Calculation Trigger CTA Button -->
+        <div style="margin-top: 2rem; display: flex; justify-content: flex-end; gap: 1rem; align-items: center; flex-wrap: wrap;">
+          <button type="button" onclick="calculateSRValuation()" class="btn-primary" style="padding: 0.85rem 2.25rem; font-weight: 700; font-size: 0.95rem;">
+            <i class="fas fa-calculator" style="margin-right: 0.45rem;"></i> Fetch Official SR Value &amp; Stamp Duty
+          </button>
+        </div>
+
+        <!-- Dynamic Output Valuation Matrix Display -->
+        <div id="srResultsContainer" class="sr-results-box">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; border-bottom: 1.5px solid #D8DFD0; padding-bottom: 0.85rem;">
+            <div>
+              <span style="color: #526053; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700;">Notified Location Jurisdiction</span>
+              <h4 id="srOutLocationTitle" style="color: #243023; margin: 0.25rem 0 0; font-size: 1.4rem; font-family: 'Playfair Display', Georgia, serif; font-weight: 700;">
+                Bengaluru Urban &bull; Bengaluru South &bull; Begur Hobli &bull; Electronic City Phase 1
+              </h4>
+            </div>
+            <span style="background: #E8ECE3; color: #065F46; border: 1px solid rgba(5, 150, 105, 0.4); padding: 0.35rem 0.85rem; border-radius: 99px; font-size: 0.8rem; font-weight: 700;">
+              <i class="fas fa-file-contract"></i> Kaveri 2.0 / IGR Compliant
+            </span>
+          </div>
+
+          <div class="grid-4" style="margin-top: 1.5rem; gap: 1.25rem;">
+            <div class="card-luxury" style="padding: 1.25rem; border-radius: 14px;">
+              <div style="color: #526053; font-size: 0.78rem; text-transform: uppercase; font-weight: 700;">Official Govt SR Rate</div>
+              <div id="srOutRatePerSqft" data-price-inr="6800" data-price-suffix=" / sq ft" style="color: #243023; font-size: 1.4rem; font-weight: 800; margin-top: 0.35rem; font-family: 'Playfair Display', Georgia, serif;">₹6,800 / sq ft</div>
+              <small style="color: #64748B;">Notified Minimum Base</small>
+            </div>
+
+            <div class="card-luxury" style="padding: 1.25rem; border-radius: 14px;">
+              <div style="color: #526053; font-size: 0.78rem; text-transform: uppercase; font-weight: 700;">Total Guidance Value</div>
+              <div id="srOutTotalGuidance" data-price-inr="10200000" style="color: #9C6C38; font-size: 1.4rem; font-weight: 800; margin-top: 0.35rem; font-family: 'Playfair Display', Georgia, serif;">₹1,02,00,000</div>
+              <small style="color: #64748B;">Minimum Registration Base</small>
+            </div>
+
+            <div class="card-luxury" style="padding: 1.25rem; border-radius: 14px;">
+              <div style="color: #526053; font-size: 0.78rem; text-transform: uppercase; font-weight: 700;">Est. Stamp Duty (5.1%)</div>
+              <div id="srOutStampDuty" data-price-inr="520200" style="color: #1E40AF; font-size: 1.4rem; font-weight: 800; margin-top: 0.35rem; font-family: 'Playfair Display', Georgia, serif;">₹5,20,200</div>
+              <small style="color: #64748B;">Payable to State Treasury</small>
+            </div>
+
+            <div class="card-luxury" style="padding: 1.25rem; border-radius: 14px;">
+              <div style="color: #526053; font-size: 0.78rem; text-transform: uppercase; font-weight: 700;">Registration Fee (1%)</div>
+              <div id="srOutRegistrationFee" data-price-inr="102000" style="color: #065F46; font-size: 1.4rem; font-weight: 800; margin-top: 0.35rem; font-family: 'Playfair Display', Georgia, serif;">₹1,02,000</div>
+              <small style="color: #64748B;">Sub-Registrar Office Fee</small>
+            </div>
+          </div>
+
+          <div style="margin-top: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; padding-top: 1rem; border-top: 1.5px solid #D8DFD0;">
+            <div style="color: #475569; font-size: 0.88rem; max-width: 680px;">
+              <i class="fas fa-info-circle" style="color: var(--color-bronze); margin-right: 0.35rem;"></i>
+              Guidance value (Circle Rate) is the statutory base below which property cannot be registered. Need legal deed preparation or encumbrance verification?
+            </div>
+            <button onclick="window.openWhatsAppConcierge('Hi, I need legal assistance for sub-registrar deed registration and guidance valuation verification.')" class="btn-primary" style="padding: 0.65rem 1.4rem; font-size: 0.85rem; background: linear-gradient(135deg, #25D366, #128C7E); border: none; white-space: normal; text-align: center;">
+              <i class="fab fa-whatsapp"></i> Speak to Legal Counsel
             </button>
-        </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= Section 4: Full Relocation Services Feature Banner ================= -->
+      <div class="section-dark-banner">
+        <div class="grid-2 relocation-banner-grid">
+          <div class="relocation-info-col">
+            <div class="relocation-badge">
+              <i class="fas fa-plane-arrival"></i> Turnkey Mobility &amp; Settlement
+            </div>
+            <h2 class="relocation-banner-heading">
+              Comprehensive <span class="relocation-heading-highlight">Full Relocation Services</span> for Buyers &amp; Families
+            </h2>
+            <p class="relocation-banner-desc">
+              End-to-end global family relocation advisory:
+            </p>
+            <div class="grid-2 relocation-bullets-grid">
+              <div class="relocation-bullet-item">
+                <i class="fas fa-check-circle" style="color: #34D399; margin-top: 4px; flex-shrink: 0;"></i>
+                <span style="color: #F8FAFC !important; font-size: 0.92rem;"><strong style="color: #FFFFFF !important;">Golden Visa &amp; Residency:</strong> Fast-track residency filing and family visas.</span>
+              </div>
+              <div class="relocation-bullet-item">
+                <i class="fas fa-check-circle" style="color: #34D399; margin-top: 4px; flex-shrink: 0;"></i>
+                <span style="color: #F8FAFC !important; font-size: 0.92rem;"><strong style="color: #FFFFFF !important;">Elite School Admissions:</strong> Private interviews &amp; British/IB curriculum placement.</span>
+              </div>
+              <div class="relocation-bullet-item">
+                <i class="fas fa-check-circle" style="color: #34D399; margin-top: 4px; flex-shrink: 0;"></i>
+                <span style="color: #F8FAFC !important; font-size: 0.92rem;"><strong style="color: #FFFFFF !important;">Private Wealth Banking:</strong> Multicurrency NRE/NRO and private bank onboarding.</span>
+              </div>
+              <div class="relocation-bullet-item">
+                <i class="fas fa-check-circle" style="color: #34D399; margin-top: 4px; flex-shrink: 0;"></i>
+                <span style="color: #F8FAFC !important; font-size: 0.92rem;"><strong style="color: #FFFFFF !important;">Diplomatic Freight &amp; Customs:</strong> Fine art, exotic vehicles, and pet relocation.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dark-banner-form-card">
+            <h3 class="dark-banner-form-title">
+              <i class="fas fa-passport" style="color: var(--color-bronze, #C28B52); flex-shrink: 0;"></i> Request Relocation Mandate
+            </h3>
+            <p class="dark-banner-form-desc">
+              Connect for confidential relocation briefing.
+            </p>
+            <div class="dark-banner-form-fields">
+              <input type="text" id="reloName" placeholder="Your Full Name">
+              <input type="text" id="reloDest" placeholder="Relocation Destination (e.g. Bangalore, Dubai, London)">
+              <button onclick="requestRelocationMandate()" class="btn-primary btn-relocation-submit">
+                <i class="fas fa-paper-plane" style="margin-right: 0.4rem;"></i> Submit Confidential Relocation Request
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  
+
+
     </main>
 
+    <script src="/js/karnataka_sr_data.js?v=20261027_01"></script>
+    <script src="/js/international.js?v=20261216_currency_fix_05"></script>
+    <script src="/js/investment_dashboard.js?v=20261216_trends_fix_08"></script>
     <script src="/js/new_request_modal.js?v=20261223_02"></script>
     <script>
+        if (!window.openRegisterModal) {
+            window.openRegisterModal = function() {
+                if (window.openNewRequestModal) window.openNewRequestModal();
+            };
+        }
+        if (!window.openWhatsAppConcierge) {
+            window.openWhatsAppConcierge = function() {
+                if (window.openNewRequestModal) window.openNewRequestModal();
+            };
+        }
         document.addEventListener('DOMContentLoaded', () => {
             const auth = window.authManager;
             if (!auth || !auth.isAuthenticated()) { window.location.href = '/'; return; }
@@ -235,25 +464,6 @@
                     document.getElementById('userTierLabel').textContent = 'Administrator';
                 }
             }
-            const capEl = document.getElementById('iyCapital');
-            const yEl = document.getElementById('iyYield');
-            const gEl = document.getElementById('iyGrowth');
-            const yrEl = document.getElementById('iyYears');
-            function recalc() {
-                const cap = Number(capEl.value || 0);
-                const y = Number(yEl.value || 0) / 100;
-                const g = Number(gEl.value || 0) / 100;
-                const yrs = Math.max(1, Number(yrEl.value || 5));
-                const monthly = Math.round((cap * y) / 12);
-                const futureVal = Math.round(cap * Math.pow(1 + g, yrs));
-                const totalRent = Math.round(cap * y * yrs);
-                const netGain = (futureVal - cap) + totalRent;
-                document.getElementById('iyMonthlyOut').textContent = '₹' + monthly.toLocaleString('en-IN');
-                document.getElementById('iyFutureValOut').textContent = '₹' + futureVal.toLocaleString('en-IN');
-                document.getElementById('iyNetGainOut').textContent = '₹' + netGain.toLocaleString('en-IN');
-            }
-            [capEl, yEl, gEl, yrEl].forEach(el => el.addEventListener('input', recalc));
-            recalc();
         });
         function handlePortalLogout() {
             if (window.authManager) window.authManager.logout();

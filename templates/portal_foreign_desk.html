@@ -5,30 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Foreign Buyer Desk - Client Portal | Prime Property</title>
     <link rel="icon" type="image/png" href="/images/prime_logo.png">
-    <link rel="stylesheet" href="/css/index.css?v=20261028_dark_noir_01">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/index.css?v=20261028_dark_noir_01">
+    <link rel="stylesheet" href="/css/foreign_investors.css?v=20261113_universal_login_final">
+    <link rel="stylesheet" href="/css/home_theme_shared.css?v=20261113_universal_login_final">
+    <link rel="stylesheet" href="/css/user_dashboard.css?v=20261204_contrast_fix">
+    <link rel="stylesheet" href="/css/dashboard_luxury_cream.css?v=20261030_cream_01">
     <script src="/js/auth.js?v=20261223_keep_session_01"></script>
     <script src="/js/page-transition.js?v=20261015_13"></script>
     <script src="/js/navigation.js"></script>
-    <link rel="stylesheet" href="/css/user_dashboard.css?v=20261204_contrast_fix">
-    <link rel="stylesheet" href="/css/dashboard_luxury_cream.css?v=20261030_cream_01">
     <style>
-        .portal-info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem; }
-        @media (max-width: 900px) { .portal-info-grid { grid-template-columns: 1fr; } }
-        .portal-feature-card { background: #F8F7F2; border: 1px solid #EAE5DC; border-radius: 16px; padding: 1.35rem; }
-        .portal-feature-card h3 { margin: 0 0 0.6rem; color: #243023; font-family: 'Playfair Display', Georgia, serif; font-size: 1.15rem; display: flex; align-items: center; gap: 0.55rem; }
-        .portal-feature-card h3 i { color: #9C6C38; }
-        .portal-feature-card p, .portal-feature-card li { color: #475569; font-size: 0.92rem; line-height: 1.55; }
-        .portal-feature-card ul { margin: 0.5rem 0 0; padding-left: 1.15rem; }
-        .calc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1rem; }
-        @media (max-width: 768px) { .calc-grid { grid-template-columns: 1fr; } }
-        .calc-field label { display: block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; margin-bottom: 0.35rem; }
-        .calc-field input, .calc-field select, .calc-field textarea { width: 100%; box-sizing: border-box; padding: 0.65rem 0.85rem; border-radius: 10px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #0F172A; font-size: 0.92rem; }
-        .calc-result-box { background: #11221C; color: #F8FAFC; border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 14px; padding: 1.15rem 1.35rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-        @media (max-width: 768px) { .calc-result-box { grid-template-columns: 1fr; } }
-        .calc-res-item span { display: block; font-size: 0.75rem; text-transform: uppercase; color: #CBD5E1; letter-spacing: 0.04em; }
-        .calc-res-item strong { font-size: 1.25rem; color: #FFDF73; font-family: 'Playfair Display', Georgia, serif; }
+        .portal-workspace .section-wrap { padding: 1.5rem 0; max-width: 100%; }
+        .portal-workspace .section-heading-dark { font-size: 1.85rem; }
     </style>
 </head>
 <body>
@@ -39,7 +28,7 @@
         </a>
         <div class="sidebar-nav">
             <div class="nav-label">Client Portal</div>
-            <a href="/user-dashboard" class="nav-item">
+            <a href="/templates/user_dashboard.html" class="nav-item">
                 <i class="fas fa-chart-pie"></i>
                 <span>Portfolio Overview</span>
             </a>
@@ -52,11 +41,11 @@
                 <span>Service Requests</span>
             </a>
             <div class="nav-label">Direct Portals</div>
-            <a href="/portal/foreign-desk" class="nav-item active">
+            <a href="/templates/portal_foreign_desk.html" class="nav-item active">
                 <i class="fas fa-passport"></i>
                 <span>Foreign Buyer Desk</span>
             </a>
-            <a href="/portal/investment-yields" class="nav-item">
+            <a href="/templates/portal_investment_yields.html" class="nav-item">
                 <i class="fas fa-chart-line"></i>
                 <span>Investment Yields</span>
             </a>
@@ -88,126 +77,557 @@
             <button class="mobile-menu-toggle" id="mobileSidebarToggle" aria-label="Toggle Menu" style="margin-right: 1rem;"><i class="fas fa-bars"></i></button>
             <div class="header-title">
                 <h1>Foreign <span class="script-font">Buyer Desk</span></h1>
-                <p>FEMA &amp; RBI compliance, NRI/OCI acquisition guidelines, repatriation rules, and cross-border advisory.</p>
+                <p>Complete NRI, OCI &amp; Foreign National acquisition guide, FEMA compliance, POA workflow, and ROI simulator.</p>
             </div>
             <div class="header-actions">
-                <a href="/property" class="gold-pill-btn">
-                    <i class="fas fa-globe"></i> NRI-Eligible Listings
-                </a>
-                <a href="/user-dashboard" class="outline-pill-btn">
-                    <i class="fas fa-arrow-left"></i> Back to Overview
-                </a>
+                <a href="/property" class="gold-pill-btn"><i class="fas fa-globe"></i> NRI-Eligible Listings</a>
+                <a href="/templates/user_dashboard.html" class="outline-pill-btn"><i class="fas fa-arrow-left"></i> Back to Overview</a>
             </div>
         </header>
 
-        <section class="metric-cards-row">
-            <div class="metric-card">
-                <div class="metric-header"><span>Repatriation Limit</span><div class="metric-icon-wrap"><i class="fas fa-exchange-alt"></i></div></div>
-                <div class="metric-value">$1M / FY</div>
-                <div class="metric-subtext"><i class="fas fa-check-circle"></i> Per NRO account under FEMA</div>
-            </div>
-            <div class="metric-card">
-                <div class="metric-header"><span>Eligible Buyers</span><div class="metric-icon-wrap"><i class="fas fa-passport"></i></div></div>
-                <div class="metric-value">NRI &amp; OCI</div>
-                <div class="metric-subtext"><i class="fas fa-shield-alt"></i> Automatic RBI route</div>
-            </div>
-            <div class="metric-card">
-                <div class="metric-header"><span>Permissible Assets</span><div class="metric-icon-wrap"><i class="fas fa-building"></i></div></div>
-                <div class="metric-value" style="font-size: 1.35rem; padding-top: 0.35rem;">Residential &amp; Commercial</div>
-                <div class="metric-subtext"><i class="fas fa-info-circle"></i> Agricultural land restricted</div>
-            </div>
-            <div class="metric-card">
-                <div class="metric-header"><span>Banking Channels</span><div class="metric-icon-wrap"><i class="fas fa-university"></i></div></div>
-                <div class="metric-value" style="font-size: 1.35rem; padding-top: 0.35rem;">NRE / NRO / FCNR</div>
-                <div class="metric-subtext"><i class="fas fa-lock"></i> Inward remittance compliant</div>
-            </div>
-        </section>
+        <section class="section-wrap">
+    <div style="text-align: center; margin-bottom: 3.5rem;">
+      <span class="section-eyebrow">
+        Seamless Remote Execution
+      </span>
+      <h2 class="section-heading-dark">
+        4 Steps To Acquire From Abroad
+      </h2>
+      <p class="section-subtitle-dark">
+        Complete end-to-end foreign acquisition with zero cross-border friction and full legal compliance.
+      </p>
+    </div>
 
-        <div class="panel-box" style="margin-bottom: 1.5rem;">
-            <div class="panel-header">
-                <h2 class="panel-title"><i class="fas fa-balance-scale"></i> FEMA &amp; RBI Regulatory Framework</h2>
+    <div class="grid-4">
+      <div class="card-luxury" onclick="window.openVirtualTourModal('Bel-Air Skyline Architectural Villa'); setTimeout(() => switchTourMode('video'), 100);" style="cursor: pointer; border-color: rgba(212,175,55,0.4);" title="Click to Watch AI 4K Video Walkthrough">
+        <div class="step-num">01</div>
+        <h3 style="font-size: 1.25rem; color: var(--color-bronze-dark); margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: space-between;">
+          <span>AI 4K Video Walkthrough</span>
+          <i class="fas fa-play-circle" style="font-size: 1.1rem; color: var(--color-bronze-dark);"></i>
+        </h3>
+        <p style="color: var(--color-text-muted); line-height: 1.6; font-size: 0.88rem; margin-bottom: 0.75rem;">
+          360° virtual tours and consultations.
+        </p>
+        <span style="color: var(--color-bronze-dark); font-weight: 700; font-size: 0.82rem; text-decoration: underline; display: inline-flex; align-items: center; gap: 0.35rem;">
+          <i class="fas fa-play-circle"></i> Watch AI Walkthrough &rarr;
+        </span>
+      </div>
+
+      <div class="card-luxury">
+        <div class="step-num">02</div>
+        <h3 style="font-size: 1.25rem; color: var(--color-bronze-dark); margin-bottom: 0.75rem;">Legal &amp; FEMA Clearance</h3>
+        <p style="color: var(--color-text-muted); line-height: 1.6; font-size: 0.88rem;">
+          30-year title verification and compliance.
+        </p>
+      </div>
+
+      <div class="card-luxury" style="border-color: rgba(212,175,55,0.4);">
+        <div class="step-num">03</div>
+        <h3 style="font-size: 1.25rem; color: var(--color-bronze-dark); margin-bottom: 0.75rem;">Consular POA Execution</h3>
+        <p style="color: #1E293B; line-height: 1.6; font-size: 0.88rem;">
+          Embassy-attested Power of Attorney.
+        </p>
+      </div>
+
+      <div class="card-luxury">
+        <div class="step-num">04</div>
+        <h3 style="font-size: 1.25rem; color: var(--color-bronze-dark); margin-bottom: 0.75rem;">Paperless Closing &amp; Handover</h3>
+        <p style="color: var(--color-text-muted); line-height: 1.6; font-size: 0.88rem;">
+          Secure SWIFT transfer and deed delivery.
+        </p>
+      </div>
+    </div>
+
+    <!-- Deep-Dive Spotlight: Consular Power of Attorney & Paperless Closing -->
+    <div id="poa-guide" style="margin-top: 3.5rem; background: var(--color-sage-light); border: 1.5px solid var(--color-sage-border); border-radius: 20px; padding: 2.75rem 2.5rem; box-shadow: 0 15px 40px rgba(35, 44, 34, 0.06);">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem; border-bottom: 1px solid var(--color-sage-border); padding-bottom: 1.5rem;">
+        <div>
+          <span style="background: rgba(194,139,82,0.12); border: 1px solid rgba(194,139,82,0.3); color: var(--color-bronze-dark); padding: 0.35rem 0.85rem; border-radius: 99px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; display: inline-flex; align-items: center; gap: 0.4rem;">
+            <i class="fas fa-stamp"></i> Remote Legal Instrument
+          </span>
+          <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 2.25rem; color: var(--color-forest); margin: 0.5rem 0 0.25rem; letter-spacing: -0.5px;">
+            Step 3 &amp; 4: Consular Power of Attorney (POA) &amp; Paperless Closing Explained
+          </h3>
+          <p style="color: var(--color-text-muted); font-size: 0.92rem; margin: 0.35rem 0 0;">
+            Compliant zero-travel acquisition process.
+          </p>
+        </div>
+        <button onclick="window.openWhatsAppConcierge('Hello, I would like to request the Draft Special Power of Attorney (POA) template and document checklist for overseas buyers.')" class="btn-primary" style="padding: 0.8rem 1.6rem; font-size: 0.9rem; background: linear-gradient(135deg, #25D366, #128C7E); border: none; box-shadow: 0 6px 18px rgba(37,211,102,0.25); display: inline-flex; align-items: center; gap: 0.6rem; border-radius: 10px; cursor: pointer;">
+          <i class="fab fa-whatsapp" style="font-size: 1.15rem;"></i> Request Draft POA Template
+        </button>
+      </div>
+
+      <!-- Connected Process Stepper -->
+      <div class="poa-stepper-wrap">
+        <div class="poa-stepper-line"></div>
+        <div class="poa-steps-grid">
+          
+          <!-- Step 1 -->
+          <div class="poa-step-card">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+              <div class="poa-node-badge">01</div>
+              <span class="poa-chip" style="background: rgba(212,175,55,0.14); color: var(--color-bronze-dark); border: 1px solid rgba(212,175,55,0.3);">
+                <i class="fas fa-gavel"></i> In-House Legal
+              </span>
             </div>
-            <div class="portal-info-grid">
-                <div class="portal-feature-card">
-                    <h3><i class="fas fa-user-check"></i> Who Can Buy Without Prior RBI Approval</h3>
-                    <ul>
-                        <li><strong>NRIs (Non-Resident Indians)</strong> holding an Indian passport.</li>
-                        <li><strong>OCIs (Overseas Citizens of India)</strong> holding a valid OCI card.</li>
-                        <li><strong>Foreign Nationals</strong> residing in India for 182+ days in the preceding financial year (subject to FEMA residency rules).</li>
-                    </ul>
-                </div>
-                <div class="portal-feature-card">
-                    <h3><i class="fas fa-landmark"></i> Permitted Payment &amp; Repatriation</h3>
-                    <ul>
-                        <li>Funds must arrive via normal banking channels from abroad or through <strong>NRE / NRO / FCNR(B)</strong> accounts.</li>
-                        <li>Sale proceeds of up to <strong>2 residential properties</strong> purchased via NRE/FCNR funds can be freely repatriated.</li>
-                        <li>NRO account repatriation is permitted up to <strong>USD 1 Million per financial year</strong> after applicable taxes.</li>
-                    </ul>
-                </div>
-                <div class="portal-feature-card">
-                    <h3><i class="fas fa-file-contract"></i> Essential Documentation Checklist</h3>
-                    <ul>
-                        <li>Valid Passport &amp; OCI/PIO Card (if applicable)</li>
-                        <li>Indian PAN Card (mandatory for property registration &amp; TDS)</li>
-                        <li>NRE / NRO Bank Account details &amp; inward remittance certificates (FIRC)</li>
-                        <li>Registered Power of Attorney (if signing remotely via Indian Embassy/Consulate)</li>
-                    </ul>
-                </div>
-                <div class="portal-feature-card">
-                    <h3><i class="fas fa-percentage"></i> Tax &amp; Stamp Duty Overview</h3>
-                    <ul>
-                        <li><strong>TDS on Purchase from NRI Seller:</strong> 12.5% + surcharge &amp; cess on LTCG (or lower deduction certificate via Form 13).</li>
-                        <li><strong>Capital Gains Exemptions:</strong> Sections 54 / 54EC available on qualifying reinvestments.</li>
-                        <li><strong>DTAA Benefits:</strong> Double Taxation Avoidance Agreements reduce withholding with valid TRC.</li>
-                    </ul>
-                </div>
+            <h4 style="color: var(--color-forest); font-size: 1.15rem; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.5rem;">
+              <i class="fas fa-file-signature" style="color: var(--color-bronze-dark);"></i> 1. Draft Preparation
+            </h4>
+            <p style="color: var(--color-text-muted); font-size: 0.88rem; line-height: 1.65; margin: 0; flex-grow: 1;">
+              Drafting unit-specific Power of Attorney.
+            </p>
+            <div style="margin-top: 1.25rem; padding-top: 0.85rem; border-top: 1px solid var(--color-sage-border); font-size: 0.78rem; color: var(--color-text-muted); display: flex; align-items: center; gap: 0.4rem;">
+              <i class="fas fa-clock" style="color: #D4AF37;"></i> Turnaround: 24–48 Hours
             </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="poa-step-card">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+              <div class="poa-node-badge">02</div>
+              <span class="poa-chip" style="background: rgba(59,130,246,0.14); color: #60A5FA; border: 1px solid rgba(59,130,246,0.3);">
+                <i class="fas fa-passport"></i> Overseas
+              </span>
+            </div>
+            <h4 style="color: var(--color-forest); font-size: 1.15rem; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.5rem;">
+              <i class="fas fa-landmark" style="color: #60A5FA;"></i> 2. Embassy Attestation
+            </h4>
+            <p style="color: var(--color-text-muted); font-size: 0.88rem; line-height: 1.65; margin: 0; flex-grow: 1;">
+              Embassy signing in your country.
+            </p>
+            <div style="margin-top: 1.25rem; padding-top: 0.85rem; border-top: 1px solid var(--color-sage-border); font-size: 0.78rem; color: var(--color-text-muted); display: flex; align-items: center; gap: 0.4rem;">
+              <i class="fas fa-check-circle" style="color: #34D399;"></i> Apostille / Consular Stamp
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="poa-step-card">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+              <div class="poa-node-badge">03</div>
+              <span class="poa-chip" style="background: rgba(16,185,129,0.14); color: #34D399; border: 1px solid rgba(16,185,129,0.3);">
+                <i class="fas fa-shield-alt"></i> India Sub-Registrar
+              </span>
+            </div>
+            <h4 style="color: var(--color-forest); font-size: 1.15rem; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.5rem;">
+              <i class="fas fa-award" style="color: #34D399;"></i> 3. Registration &amp; Vault
+            </h4>
+            <p style="color: var(--color-text-muted); font-size: 0.88rem; line-height: 1.65; margin: 0; flex-grow: 1;">
+              Fast registry and digital deed storage.
+            </p>
+            <div style="margin-top: 1.25rem; padding-top: 0.85rem; border-top: 1px solid var(--color-sage-border); font-size: 0.78rem; color: var(--color-text-muted); display: flex; align-items: center; gap: 0.4rem;">
+              <i class="fas fa-box" style="color: #D4AF37;"></i> Insured Courier Delivery
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Required Documents Checklist Strip -->
+      <div style="margin-top: 2rem; background: #FFFFFF; border: 1.5px solid var(--color-sage-border); border-radius: 14px; padding: 1.35rem 1.75rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.25rem;">
+        <div style="max-width: 760px;">
+          <div style="color: var(--color-forest); font-size: 0.98rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fas fa-clipboard-check" style="color: var(--color-bronze-dark); font-size: 1.1rem;"></i>
+            Mandatory Documents Checklist for Overseas &amp; Foreign Buyers
+          </div>
+          <div style="color: var(--color-text-muted); font-size: 0.86rem; margin-top: 0.45rem; line-height: 1.55; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem;">
+            <span><i class="fas fa-check" style="color: var(--color-bronze-dark); font-size: 0.75rem;"></i> Valid Passport &amp; Visa / OCI</span>
+            <span><i class="fas fa-check" style="color: var(--color-bronze-dark); font-size: 0.75rem;"></i> Indian PAN Card (or Form 60)</span>
+            <span><i class="fas fa-check" style="color: var(--color-bronze-dark); font-size: 0.75rem;"></i> Overseas Address Proof</span>
+            <span><i class="fas fa-check" style="color: var(--color-bronze-dark); font-size: 0.75rem;"></i> NRE / NRO Bank Account Details</span>
+          </div>
+        </div>
+        <button onclick="window.openWhatsAppConcierge('Hi, please send me the Overseas Buyer Document Checklist and PAN application assistance details.')" class="btn-outline" style="padding: 0.65rem 1.35rem; font-size: 0.85rem; border-color: rgba(212,175,55,0.5); color: var(--color-bronze-dark); border-radius: 8px; white-space: nowrap; cursor: pointer; transition: all 0.25s ease;">
+          <i class="fas fa-download"></i> Get Document Checklist
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Legal & FEMA Compliance Table ================= -->
+  <section class="section-wrap">
+  <div class="section-compliance-box">
+    <div style="text-align: center; margin-bottom: 2.5rem;">
+      <span style="color: #E6BC8A; font-weight: 700; font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase;">
+        Statutory &amp; Banking Regulations
+      </span>
+      <h2 class="section-heading-light">
+        Foreign Ownership &amp; FEMA Eligibility Matrix
+      </h2>
+      <p class="section-subtitle-light" style="color: #F1F5F9 !important; font-weight: 500; font-size: 1.05rem; line-height: 1.65; max-width: 680px; margin: 0 auto; text-shadow: 0 1px 4px rgba(0,0,0,0.6);">
+        Direct statutory clarity on RBI, FEMA, and NRE/NRO banking guidelines for international buyers and NRIs.
+      </p>
+    </div>
+
+    <!-- Interactive Scroll Controls & Instructions for FEMA Table -->
+    <div class="fema-scroll-header">
+      <div class="fema-scroll-hint" id="femaScrollHint" onclick="scrollFemaTable(280)" title="Click or swipe to scroll">
+        <i class="fas fa-arrows-left-right"></i>
+        <span>Swipe, drag or click arrows to view complete FEMA &amp; RBI compliance guidelines</span>
+      </div>
+      <div class="fema-scroll-actions">
+        <button type="button" class="fema-scroll-nav-btn" id="femaScrollLeftBtn" onclick="scrollFemaTable(-320)" aria-label="Scroll table left">
+          <i class="fas fa-chevron-left"></i> <span>Scroll Left</span>
+        </button>
+        <button type="button" class="fema-scroll-nav-btn" id="femaScrollRightBtn" onclick="scrollFemaTable(320)" aria-label="Scroll table right">
+          <span>Scroll Right</span> <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="table-container fema-table-container" id="femaTableContainer" tabindex="0" role="region" aria-label="FEMA and RBI Statutory Matrix">
+      <table class="table-compliance" id="femaTable">
+        <thead>
+          <tr>
+            <th scope="col" style="min-width: 260px;">Buyer Category</th>
+            <th scope="col" style="min-width: 270px;">Residential &amp; Commercial</th>
+            <th scope="col" style="min-width: 270px;">Agricultural / Farm Land</th>
+            <th scope="col" style="min-width: 280px;">Repatriation of Sale Funds</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Non-Resident Indian (NRI)</strong><br><small style="color: #E2E8F0; font-weight: 600;">Holds valid Indian Passport abroad</small></td>
+            <td><span class="status-allowed"><i class="fas fa-check-circle"></i> 100% Permitted</span></td>
+            <td><span class="status-restricted"><i class="fas fa-times-circle"></i> Requires Special RBI Approval</span></td>
+            <td><span class="status-allowed"><i class="fas fa-check-circle"></i> Allowed via NRE/NRO (Up to $1M USD/yr)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Overseas Citizen of India (OCI)</strong><br><small style="color: #E2E8F0; font-weight: 600;">Foreign passport with OCI Card</small></td>
+            <td><span class="status-allowed"><i class="fas fa-check-circle"></i> 100% Permitted (General Permission)</span></td>
+            <td><span class="status-restricted"><i class="fas fa-times-circle"></i> Not Permitted</span></td>
+            <td><span class="status-allowed"><i class="fas fa-check-circle"></i> Permitted under FEMA General Route</span></td>
+          </tr>
+          <tr>
+            <td><strong>Foreign Nationals (Non-Indian Origin)</strong><br><small style="color: #E2E8F0; font-weight: 600;">Living abroad with no Indian ancestry</small></td>
+            <td><span class="status-allowed"><i class="fas fa-info-circle"></i> Permitted via FDI / Joint Venture Entity</span></td>
+            <td><span class="status-restricted"><i class="fas fa-times-circle"></i> Strictly Restricted</span></td>
+            <td><span class="status-allowed"><i class="fas fa-check-circle"></i> Through Corporate FDI channels</span></td>
+          </tr>
+          <tr>
+            <td><strong>Foreign Corporate Entities</strong><br><small style="color: #E2E8F0; font-weight: 600;">Registered outside territory</small></td>
+            <td><span class="status-allowed"><i class="fas fa-check-circle"></i> Allowed for Branch/Liaison Office premises</span></td>
+            <td><span class="status-restricted"><i class="fas fa-times-circle"></i> Not Permitted</span></td>
+            <td><span class="status-allowed"><i class="fas fa-check-circle"></i> Free repatriation post taxes</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Bottom Scroll Indicator & Drag Hint -->
+    <div class="fema-scroll-footer">
+      <span class="fema-scroll-status" id="femaScrollStatus">
+        <i class="fas fa-hand-pointer"></i> Drag horizontally or use mouse wheel / arrows to explore full matrix
+      </span>
+      <div class="fema-scroll-track-visual">
+        <div class="fema-scroll-thumb-visual" id="femaScrollThumbVisual"></div>
+      </div>
+    </div>
+
+    <div style="margin-top: 1.5rem; padding: 1.25rem 1.5rem; background: rgba(212, 175, 55, 0.12); border: 1.5px solid rgba(212, 175, 55, 0.35); border-radius: 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+      <div style="color: #FFFFFF; font-size: 0.95rem; font-weight: 500;">
+        <i class="fas fa-shield-alt" style="color: #E6BC8A; margin-right: 0.5rem;"></i> Have a specific country of origin or visa status? Speak directly to our cross-border tax attorneys.
+      </div>
+      <button onclick="window.openWhatsAppConcierge('Hi, I need legal guidance regarding property acquisition under my specific passport/citizenship status.')" class="btn-primary" style="padding: 0.65rem 1.6rem; font-size: 0.88rem; font-weight: 700;">
+        Consult Legal Counsel
+      </button>
+    </div>
+  </div> <!-- Closes section-compliance-box -->
+  </section>
+
+  <!-- ================= Interactive Overseas ROI & Currency Calculator ================= -->
+  <section class="section-wrap">
+    <div class="grid-2">
+      <div>
+        <span class="section-eyebrow">
+          Financial Yield Intelligence
+        </span>
+        <h2 class="section-heading-dark">
+          Cross-Border Yield &amp; ROI Calculator
+        </h2>
+        <p class="section-subtitle-dark" style="margin-bottom: 2rem; margin-left: 0;">
+          Simulate projected net rental cashflows, capital appreciation, and currency returns tailored for overseas wealth preservation.
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+          <div style="display: flex; gap: 1rem; align-items: center; background: #FFFFFF; padding: 1.25rem 1.4rem; border-radius: 16px; border: 1.5px solid var(--color-sage-border); box-shadow: 0 6px 18px rgba(35, 44, 34, 0.04);">
+            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(36, 48, 35, 0.1); color: var(--color-forest); display: flex; align-items: center; justify-content: center; font-size: 1.15rem;">
+              <i class="fas fa-chart-line"></i>
+            </div>
+            <div>
+              <strong style="color: var(--color-forest); font-size: 1rem;">Average Luxury Yield:</strong>
+              <div style="color: var(--color-text-muted); font-size: 0.9rem; margin-top: 0.2rem;">6.8% - 9.2% annual net return in high-demand tech &amp; metro corridors.</div>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 1rem; align-items: center; background: #FFFFFF; padding: 1.25rem 1.4rem; border-radius: 16px; border: 1.5px solid var(--color-sage-border); box-shadow: 0 6px 18px rgba(35, 44, 34, 0.04);">
+            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(194, 139, 82, 0.15); color: var(--color-bronze-dark); display: flex; align-items: center; justify-content: center; font-size: 1.15rem;">
+              <i class="fas fa-coins"></i>
+            </div>
+            <div>
+              <strong style="color: var(--color-forest); font-size: 1rem;">Repatriation Support:</strong>
+              <div style="color: var(--color-text-muted); font-size: 0.9rem; margin-top: 0.2rem;">Assistance with Form 15CA/15CB chartered accountant certifications and NRE/NRO banking.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calculator Card -->
+      <div class="calc-card">
+        <h3 class="calc-card-title">
+          <i class="fas fa-calculator"></i> Investment Yield Simulator
+        </h3>
+
+        <div class="calc-grid-row">
+          <div>
+            <label class="calc-field-label">Investment Currency</label>
+            <select id="calcCurrency" class="calc-input" onchange="calculateYield()">
+              <option value="USD">🇺🇸 USD ($)</option>
+              <option value="AED">🇦🇪 AED (AED)</option>
+              <option value="EUR">🇪🇺 EUR (€)</option>
+              <option value="GBP">🇬🇧 GBP (£)</option>
+              <option value="SGD">🇸🇬 SGD (S$)</option>
+              <option value="INR">🇮🇳 INR (₹)</option>
+            </select>
+          </div>
+          <div>
+            <label class="calc-field-label">Property Value</label>
+            <input type="number" id="calcPriceUSD" value="500000" step="25000" class="calc-input" oninput="calculateYield()">
+          </div>
         </div>
 
-        <div class="panel-box" style="margin-bottom: 1.5rem;">
-            <div class="panel-header">
-                <h2 class="panel-title"><i class="fas fa-calculator"></i> NRI Acquisition &amp; Stamp Duty Estimator</h2>
-            </div>
-            <div class="calc-grid">
-                <div class="calc-field">
-                    <label for="fdPrice">Property Value (INR ₹)</label>
-                    <input type="number" id="fdPrice" value="25000000" min="100000" step="100000">
-                </div>
-                <div class="calc-field">
-                    <label for="fdState">State / Stamp Duty</label>
-                    <select id="fdState">
-                        <option value="0.056">Karnataka (5.6%)</option>
-                        <option value="0.06">Maharashtra (6.0%)</option>
-                        <option value="0.07">Tamil Nadu (7.0%)</option>
-                        <option value="0.06">Delhi NCR (6.0%)</option>
-                        <option value="0.055">Telangana (5.5%)</option>
-                    </select>
-                </div>
-                <div class="calc-field">
-                    <label for="fdFxRate">USD / INR Rate</label>
-                    <input type="number" id="fdFxRate" value="84.5" min="1" step="0.1">
-                </div>
-            </div>
-            <div class="calc-result-box">
-                <div class="calc-res-item"><span>Est. Stamp Duty &amp; Reg. (1%)</span><strong id="fdStampOut">₹16,50,000</strong></div>
-                <div class="calc-res-item"><span>Total Acquisition Outlay</span><strong id="fdTotalInrOut">₹2,66,50,000</strong></div>
-                <div class="calc-res-item"><span>Approx. USD Equivalent</span><strong id="fdUsdOut">$315,385</strong></div>
-            </div>
+        <div class="calc-grid-row">
+          <div>
+            <label class="calc-field-label">Projected Gross Rental Yield (%)</label>
+            <input type="number" id="calcRentYield" value="7.5" step="0.25" class="calc-input" oninput="calculateYield()">
+          </div>
+          <div>
+            <label class="calc-field-label">Investment Horizon (Years)</label>
+            <input type="number" id="calcHorizon" value="5" min="1" max="25" class="calc-input" oninput="calculateYield()">
+          </div>
         </div>
 
-        <section class="concierge-card">
-            <div class="concierge-details">
-                <h3 style="color: #FFFFFF !important;">Need Cross-Border FEMA or Legal Assistance?</h3>
-                <p style="color: #E2E8F0 !important;">Submit a service request or connect with our Foreign Buyer Desk for remote Power of Attorney, PAN/NRE setup, and verified NRI-eligible listings.</p>
+        <div class="calc-grid-row">
+          <div>
+            <label class="calc-field-label">Expected Capital Appreciation (%/yr)</label>
+            <input type="number" id="calcCapGrowth" value="8.0" step="0.5" class="calc-input" oninput="calculateYield()">
+          </div>
+          <div>
+            <label class="calc-field-label">Maintenance &amp; Taxes (%)</label>
+            <input type="number" id="calcExpenses" value="1.2" step="0.1" class="calc-input" oninput="calculateYield()">
+          </div>
+        </div>
+
+        <div class="calc-output-box">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem;">
+            <span style="color: #F1F5F9 !important; font-weight: 600; font-size: 0.95rem; font-weight: 500;">Estimated Net Annual Rental Cashflow:</span>
+            <strong id="outAnnualRent" style="color: #34D399; font-size: 1.25rem; font-weight: 800;">$31,500 / yr</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem;">
+            <span style="color: #F1F5F9 !important; font-weight: 600; font-size: 0.95rem; font-weight: 500;">Estimated Property Value at Exit:</span>
+            <strong id="outExitValue" style="color: #60A5FA; font-size: 1.25rem; font-weight: 800;">$734,664</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem;">
+            <span style="color: #F1F5F9 !important; font-weight: 600; font-size: 0.95rem; font-weight: 500;">Total Net Gains (Rent + Appreciation):</span>
+            <strong id="outTotalReturns" style="color: #E6BC8A; font-size: 1.3rem; font-weight: 800;">$392,164</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(194, 139, 82, 0.3); padding-top: 1rem;">
+            <span style="color: #E2E8DE; font-size: 0.95rem; font-weight: 600;">Total ROI on Capital:</span>
+            <strong id="outTotalROI" style="color: #34D399; font-size: 1.25rem; font-weight: 800;">+78.4%</strong>
+          </div>
+        </div>
+
+        <button onclick="window.openWhatsAppConcierge('Hi, I simulated an investment of ' + document.getElementById('calcCurrency').value + ' ' + document.getElementById('calcPriceUSD').value + ' with ' + document.getElementById('calcRentYield').value + '% rental yield on your calculator and want to see matching inventory.')" class="btn-primary" style="width: 100%; margin-top: 1.5rem; padding: 1.05rem; font-weight: 700; font-size: 1rem; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;">
+          <i class="fab fa-whatsapp" style="font-size: 1.2rem;"></i> Inquire About Matching Yield Inventory
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= International Client Testimonials ================= -->
+  <section class="section-wrap" id="testimonials">
+    <div style="text-align: center; margin-bottom: 3.5rem;">
+      <span class="section-eyebrow">
+        Global Client Trust &amp; Verified Closings
+      </span>
+      <h2 class="section-heading-dark">
+        What Overseas Buyers Say
+      </h2>
+      <p class="section-subtitle-dark">
+        Verified remote acquisition experiences from non-resident executives, fund managers, and international investors.
+      </p>
+    </div>
+
+    <div class="grid-3">
+      <!-- Testimonial 1: NRI Dubai -->
+      <div class="card-luxury" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+            <div style="display: flex; gap: 0.25rem; color: var(--color-bronze-dark); font-size: 0.85rem;">
+              <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
             </div>
-            <button type="button" class="gold-pill-btn" onclick="if (window.openNewRequestModal) window.openNewRequestModal();" style="border:none; cursor:pointer;">
-                <i class="fas fa-concierge-bell"></i> Request NRI Desk Support
-            </button>
-        </section>
+            <span style="font-size: 1.25rem;">🇦🇪 Dubai, UAE</span>
+          </div>
+          <p style="color: #2D372E; font-style: italic; line-height: 1.7; font-size: 0.95rem; font-weight: 500; margin-bottom: 1.5rem;">
+            "Closed smoothly within 21 days remotely."
+          </p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.85rem; border-top: 1.5px solid var(--color-sage-border); padding-top: 1rem;">
+          <div style="width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--color-forest) 0%, #152014 100%); color: #E6BC8A; border: 1px solid var(--color-bronze); font-weight: 800; display: flex; align-items: center; justify-content: center;">
+            RK
+          </div>
+          <div>
+            <strong style="color: var(--color-forest); font-size: 0.95rem;">Rajesh Krishnamurthy</strong>
+            <div style="color: #4A5648; font-size: 0.85rem; font-weight: 600;">Fintech VP &amp; NRI Investor</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Testimonial 2: US Tech Exec -->
+      <div class="card-luxury" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+            <div style="display: flex; gap: 0.25rem; color: var(--color-bronze-dark); font-size: 0.85rem;">
+              <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+            </div>
+            <span style="font-size: 1.25rem;">🇺🇸 San Francisco, USA</span>
+          </div>
+          <p style="color: #2D372E; font-style: italic; line-height: 1.7; font-size: 0.95rem; font-weight: 500; margin-bottom: 1.5rem;">
+            "Inspected and bought entirely from Silicon Valley."
+          </p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.85rem; border-top: 1.5px solid var(--color-sage-border); padding-top: 1rem;">
+          <div style="width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #38BDF8, #0284C7); color: #07090C; font-weight: 800; display: flex; align-items: center; justify-content: center;">
+            SM
+          </div>
+          <div>
+            <strong style="color: var(--color-forest); font-size: 0.95rem;">Siddharth &amp; Maya Mehta</strong>
+            <div style="color: #4A5648; font-size: 0.85rem; font-weight: 600;">Cloud Architect, OCI Holders</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Testimonial 3: UK Portfolio Owner -->
+      <div class="card-luxury" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+            <div style="display: flex; gap: 0.25rem; color: var(--color-bronze-dark); font-size: 0.85rem;">
+              <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+            </div>
+            <span style="font-size: 1.25rem;">🇬🇧 London, UK</span>
+          </div>
+          <p style="color: #2D372E; font-style: italic; line-height: 1.7; font-size: 0.95rem; font-weight: 500; margin-bottom: 1.5rem;">
+            "Zero-friction tax advisory and 8.4% returns."
+          </p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.85rem; border-top: 1.5px solid var(--color-sage-border); padding-top: 1rem;">
+          <div style="width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #10B981, #047857); color: #07090C; font-weight: 800; display: flex; align-items: center; justify-content: center;">
+            AL
+          </div>
+          <div>
+            <strong style="color: var(--color-forest); font-size: 0.95rem;">Arthur &amp; Elena Lewis</strong>
+            <div style="color: #4A5648; font-size: 0.85rem; font-weight: 600;">Global Real Estate Fund Partners</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= NRI / Foreign Buyer Comprehensive FAQ ================= -->
+  <section class="section-wrap" id="foreign-faq">
+  <div class="faq-container-box">
+    <div style="text-align: center; margin-bottom: 3rem;">
+      <span style="color: #E6BC8A; font-weight: 700; font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase;">
+        Clarity &amp; Compliance
+      </span>
+      <h2 class="section-heading-light">
+        NRI &amp; Foreign Buyer FAQ
+      </h2>
+      <p class="section-subtitle-light" style="color: #F1F5F9 !important; font-weight: 500;">
+        Key legal, FEMA repatriation, and Embassy Power of Attorney answers for overseas residents.
+      </p>
+    </div>
+
+    <div style="max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 1rem;">
+      <!-- FAQ 1 -->
+      <details class="faq-item" open>
+        <summary style="font-weight: 700; font-size: 1.05rem; color: #FFFFFF; display: flex; justify-content: space-between; align-items: center;">
+          <span>Can NRIs and OCIs buy unlimited residential and commercial properties?</span>
+          <i class="fas fa-chevron-down" style="font-size: 0.85rem; color: #E6BC8A;"></i>
+        </summary>
+        <p style="color: #F1F5F9 !important; margin-top: 1rem; line-height: 1.75; font-size: 0.95rem;">
+          Full permission to acquire residential properties.
+        </p>
+      </details>
+
+      <!-- FAQ 2 -->
+      <details class="faq-item">
+        <summary style="font-weight: 700; font-size: 1.05rem; color: #FFFFFF; display: flex; justify-content: space-between; align-items: center;">
+          <span>How can I repatriate rental income and sales proceeds back to my foreign bank account?</span>
+          <i class="fas fa-chevron-down" style="font-size: 0.85rem; color: #E6BC8A;"></i>
+        </summary>
+        <p style="color: #F1F5F9 !important; margin-top: 1rem; line-height: 1.75; font-size: 0.95rem;">
+          Rental yields can be freely repatriated post local tax deduction (TDS) via your NRO account with Form 15CA &amp; 15CB from our Chartered Accountants. For property sales, capital proceeds up to <strong>USD $1,000,000 per financial year</strong> can be remitted abroad freely under the FEMA Liberalized Remittance Scheme.
+        </p>
+      </details>
+
+      <!-- FAQ 3 -->
+      <details class="faq-item">
+        <summary style="font-weight: 700; font-size: 1.05rem; color: #FFFFFF; display: flex; justify-content: space-between; align-items: center;">
+          <span>Is physical presence required in India for registry and paperwork?</span>
+          <i class="fas fa-chevron-down" style="font-size: 0.85rem; color: #E6BC8A;"></i>
+        </summary>
+        <p style="color: #F1F5F9 !important; margin-top: 1rem; line-height: 1.75; font-size: 0.95rem;">
+          No. You can execute a <strong>Special Power of Attorney (SPOA)</strong> from your home country, attested at the Indian Embassy or Consulate. Our authorized legal team signs on your behalf at the Sub-Registrar's office, and original verified title deeds are couriered to your foreign residence.
+        </p>
+      </details>
+
+      <!-- FAQ 4 -->
+      <details class="faq-item">
+        <summary style="font-weight: 700; font-size: 1.05rem; color: #FFFFFF; display: flex; justify-content: space-between; align-items: center;">
+          <span>Can I get a home loan or mortgage in India as an NRI?</span>
+          <i class="fas fa-chevron-down" style="font-size: 0.85rem; color: #E6BC8A;"></i>
+        </summary>
+        <p style="color: #F1F5F9 !important; margin-top: 1rem; line-height: 1.75; font-size: 0.95rem;">
+          Up to 80% financing available.
+        </p>
+      </details>
+
+      <!-- FAQ 5 -->
+      <details class="faq-item">
+        <summary style="font-weight: 700; font-size: 1.05rem; color: #FFFFFF; display: flex; justify-content: space-between; align-items: center;">
+          <span>What documents do I need to prepare before starting?</span>
+          <i class="fas fa-chevron-down" style="font-size: 0.85rem; color: #E6BC8A;"></i>
+        </summary>
+        <p style="color: #F1F5F9 !important; margin-top: 1rem; line-height: 1.75; font-size: 0.95rem;">
+          Passport, PAN, address proof, and NRE/NRO.
+        </p>
+      </details>
+    </div>
+
+    <div style="text-align: center; margin-top: 2.5rem;">
+      <button onclick="window.openWhatsAppConcierge('Hi, I have a specific question about property acquisition as an overseas citizen.')" class="btn-primary" style="padding: 0.85rem 2rem; font-size: 0.95rem; background: linear-gradient(135deg, #25D366, #128C7E); border: none;">
+        <i class="fab fa-whatsapp"></i> Ask Our Legal Team on WhatsApp
+      </button>
+    </div>
+  </section>
+
+  
     </main>
 
+    <script src="/js/international.js?v=20261216_currency_fix_05"></script>
+    <script src="/js/foreign_investors.js"></script>
     <script src="/js/new_request_modal.js?v=20261223_02"></script>
     <script>
+        if (!window.openWhatsAppConcierge) {
+            window.openWhatsAppConcierge = function(msg) {
+                if (window.openNewRequestModal) window.openNewRequestModal();
+            };
+        }
+        if (!window.openVirtualTourModal) {
+            window.openVirtualTourModal = function() {
+                window.location.href = '/property';
+            };
+        }
         document.addEventListener('DOMContentLoaded', () => {
             const auth = window.authManager;
             if (!auth || !auth.isAuthenticated()) { window.location.href = '/'; return; }
@@ -221,22 +641,6 @@
                     document.getElementById('userTierLabel').textContent = 'Administrator';
                 }
             }
-            const priceEl = document.getElementById('fdPrice');
-            const stateEl = document.getElementById('fdState');
-            const fxEl = document.getElementById('fdFxRate');
-            function recalc() {
-                const price = Number(priceEl.value || 0);
-                const stampRate = Number(stateEl.value || 0.056) + 0.01;
-                const fx = Math.max(1, Number(fxEl.value || 84.5));
-                const stamp = Math.round(price * stampRate);
-                const total = price + stamp;
-                document.getElementById('fdStampOut').textContent = '₹' + stamp.toLocaleString('en-IN');
-                document.getElementById('fdTotalInrOut').textContent = '₹' + total.toLocaleString('en-IN');
-                document.getElementById('fdUsdOut').textContent = '$' + Math.round(total / fx).toLocaleString('en-US');
-            }
-            [priceEl, stateEl, fxEl].forEach(el => el.addEventListener('input', recalc));
-            stateEl.addEventListener('change', recalc);
-            recalc();
         });
         function handlePortalLogout() {
             if (window.authManager) window.authManager.logout();
