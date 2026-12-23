@@ -7314,3 +7314,110 @@ html, body {
     display: none !important;
   }
 }
+
+/* ==========================================================================
+   PROPERTIES CATALOG PAGE: OPTION 2 HORIZONTAL PROPERTY ROW CARD
+   ========================================================================== */
+body.properties-catalog-page .properties-grid {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 1.5rem !important;
+}
+
+body.properties-catalog-page .properties-grid .property-card,
+body.properties-catalog-page .properties-grid .property-card.is-office-card,
+body.properties-catalog-page .properties-grid .property-card.has-details-panel {
+  display: grid !important;
+  grid-template-columns: 360px minmax(0, 1fr) !important;
+  grid-template-rows: auto 1fr !important;
+  min-height: 290px !important;
+  height: auto !important;
+  background: linear-gradient(145deg, #0D1B16 0%, #07100D 100%) !important;
+  border: 1.5px solid rgba(212, 175, 55, 0.38) !important;
+  border-radius: 20px !important;
+  overflow: hidden !important;
+}
+
+body.properties-catalog-page .properties-grid .property-card:hover {
+  background: linear-gradient(145deg, #10221B 0%, #091410 100%) !important;
+  border-color: #D4AF37 !important;
+  transform: translateY(-3px) !important;
+}
+
+body.properties-catalog-page .properties-grid .property-card > img.property-card-bg {
+  grid-column: 1 / 2 !important;
+  grid-row: 1 / 3 !important;
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 290px !important;
+  object-fit: cover !important;
+  z-index: 1 !important;
+}
+
+body.properties-catalog-page .properties-grid .property-card > .property-top-pills {
+  grid-column: 2 / 3 !important;
+  grid-row: 1 / 2 !important;
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  padding: 1.15rem 1.5rem 0.5rem !important;
+  z-index: 2 !important;
+}
+
+body.properties-catalog-page .properties-grid .property-card > .property-overlay {
+  grid-column: 2 / 3 !important;
+  grid-row: 2 / 3 !important;
+  position: relative !important;
+  inset: auto !important;
+  margin-top: 0 !important;
+  background: transparent !important;
+  padding: 0.25rem 1.5rem 1.25rem !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 0.55rem !important;
+  z-index: 2 !important;
+}
+
+body.properties-catalog-page .properties-grid .property-card > .property-overlay .property-title {
+  color: #FFFFFF !important;
+  font-size: 1.4rem !important;
+  -webkit-line-clamp: 2 !important;
+}
+
+body.properties-catalog-page .properties-grid .property-card > .property-overlay .property-location {
+  color: #CBD5E1 !important;
+  -webkit-line-clamp: 2 !important;
+}
+
+@media (max-width: 860px) {
+  body.properties-catalog-page .properties-grid .property-card,
+  body.properties-catalog-page .properties-grid .property-card.is-office-card,
+  body.properties-catalog-page .properties-grid .property-card.has-details-panel {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: 220px auto auto !important;
+    min-height: unset !important;
+  }
+
+  body.properties-catalog-page .properties-grid .property-card > img.property-card-bg {
+    grid-column: 1 / 2 !important;
+    grid-row: 1 / 2 !important;
+    min-height: 220px !important;
+    height: 220px !important;
+  }
+
+  body.properties-catalog-page .properties-grid .property-card > .property-top-pills {
+    grid-column: 1 / 2 !important;
+    grid-row: 2 / 3 !important;
+    padding: 1rem 1.15rem 0.35rem !important;
+  }
+
+  body.properties-catalog-page .properties-grid .property-card > .property-overlay {
+    grid-column: 1 / 2 !important;
+    grid-row: 3 / 4 !important;
+    padding: 0.25rem 1.15rem 1.15rem !important;
+  }
+}
