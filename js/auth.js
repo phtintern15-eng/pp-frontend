@@ -568,7 +568,9 @@ function syncAuthUI() {
     // 4. Ensure Sidebars on Admin / Dashboard pages have a Logout option
     const sidebarNavs = document.querySelectorAll('.sidebar-nav');
     sidebarNavs.forEach(nav => {
-        if (!nav.querySelector('.logout-section')) {
+        const sidebarRoot = nav.closest('aside, .sidebar') || nav.parentElement;
+        const hasFooterLogout = !!(sidebarRoot && sidebarRoot.querySelector('.sidebar-footer .logout-btn, .logout-btn'));
+        if (!nav.querySelector('.logout-section') && !hasFooterLogout) {
             const sec = document.createElement('div');
             sec.className = 'nav-section logout-section';
             sec.style.cssText = 'margin-top: auto; padding-top: 1rem; border-top: 1px solid rgba(212, 175, 55, 0.15);';
