@@ -58,12 +58,6 @@
 
       <!-- Nav Actions -->
       <div class="nav-actions">
-        <button class="saved-btn" id="savedPropertiesBtn" title="View Saved Collections">
-          <i class="fas fa-bookmark" style="color: var(--color-gold);"></i>
-          <span>Saved</span>
-          <span class="saved-badge" id="savedCountBadge">0</span>
-        </button>
-
         <div id="navAuthContainer" style="display: inline-flex; align-items: center; gap: 0.85rem;">
           <button onclick="openLoginModal()" class="nav-link"
             style="font-weight: 600; background: none; border: none; cursor: pointer;">
@@ -285,25 +279,6 @@
             Request Viewing &amp; Details <i class="fas fa-paper-plane"></i>
           </button>
         </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= Saved Properties Drawer Modal ================= -->
-  <div class="saved-drawer-overlay" id="savedDrawerOverlay" onclick="closeSavedDrawer(event)">
-    <div class="saved-drawer" onclick="event.stopPropagation()">
-      <div class="saved-drawer-header">
-        <h3><i class="fas fa-bookmark" style="color: #FFDF73;"></i> Saved Properties (<span id="savedDrawerCount">0</span>)</h3>
-        <button class="saved-drawer-close" onclick="closeSavedDrawer()" aria-label="Close saved drawer">
-          <i class="fas fa-times"></i>
-        </button>
-      </div>
-      <div class="saved-drawer-body" id="savedDrawerList">
-        <!-- Rendered dynamically -->
-      </div>
-      <div class="saved-drawer-footer">
-        <button class="btn-outline" style="flex: 1;" onclick="closeSavedDrawer()">Continue Browsing</button>
-        <button class="btn-primary" style="flex: 1.5;" onclick="clearAllSavedProperties()">Clear All</button>
       </div>
     </div>
   </div>
