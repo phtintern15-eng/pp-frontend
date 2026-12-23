@@ -28,17 +28,28 @@
         .btn-secondary { background: #F3F5EE; color: #243023; border: 1px solid #D5D0C5; }
         .edit-profile-btn { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 1.15rem; border-radius: 9999px; background: #11221C; color: #FFDF73; font-weight: 700; font-size: 0.85rem; text-decoration: none; cursor: pointer; }
         .lead-item, .client-item, .consultation-item { background: #F8F7F2; border: 1px solid #EAE5DC; border-radius: 14px; padding: 1rem 1.2rem; margin-bottom: 0.85rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
-        /* Modals matching dark-emerald & gold theme */
-        .modal { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(4, 10, 8, 0.78); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 1rem; overflow-y: auto; }
+        /* Modals matching New Service Request dark-emerald & gold template */
+        .modal { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(4, 10, 8, 0.78) !important; backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 1rem; overflow-y: auto; }
         .modal.show, .modal.active { display: flex !important; }
-        .modal-content { width: 100%; max-width: 560px; background: linear-gradient(160deg, #0F211B 0%, #091511 100%); border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 18px; padding: 1.5rem; color: #F8FAFC; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6); margin: auto; }
-        .modal-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(212, 175, 55, 0.22); padding-bottom: 0.9rem; margin-bottom: 1.15rem; }
-        .modal-header h2, .modal-title { margin: 0; font-size: 1.25rem; color: #FFDF73 !important; font-family: 'Playfair Display', Georgia, serif; }
-        .close-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(212,175,55,0.35); color: #F8FAFC; width: 34px; height: 34px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-        .form-group { margin-bottom: 1rem; }
-        .form-group label { display: block; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #E2E8F0 !important; margin-bottom: 0.35rem; }
-        .form-input { width: 100%; box-sizing: border-box; background: #0B1914 !important; color: #F8FAFC !important; border: 1px solid rgba(212, 175, 55, 0.38) !important; border-radius: 10px; padding: 0.65rem 0.85rem; font-size: 0.92rem; }
-        .form-actions { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.25rem; }
+        .modal-content { width: 100%; max-width: 560px; background: linear-gradient(160deg, #0F211B 0%, #091511 100%) !important; border: 1px solid rgba(212, 175, 55, 0.45) !important; border-radius: 18px !important; padding: 0 !important; color: #F8FAFC !important; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6) !important; margin: auto; overflow: hidden; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 1.5rem !important; border-bottom: 1px solid rgba(212, 175, 55, 0.22) !important; background: rgba(212, 175, 55, 0.08) !important; margin-bottom: 0 !important; }
+        .modal-header h2, .modal-title, .modal-header h2 span, .modal-header i { margin: 0; font-size: 1.25rem !important; font-weight: 700 !important; color: #FFDF73 !important; font-family: 'Plus Jakarta Sans', sans-serif !important; display: inline-flex; align-items: center; gap: 0.5rem; }
+        .close-btn { width: 34px !important; height: 34px !important; border-radius: 50% !important; border: 1px solid rgba(212, 175, 55, 0.35) !important; background: rgba(255, 255, 255, 0.06) !important; color: #F8FAFC !important; font-size: 1.1rem !important; cursor: pointer; display: inline-flex !important; align-items: center; justify-content: center; transition: all 0.2s ease; }
+        .close-btn:hover { background: rgba(212, 175, 55, 0.22) !important; color: #FFDF73 !important; }
+        .modal-content form { padding: 1.5rem !important; display: flex; flex-direction: column; gap: 0.9rem; }
+        .modal-content .form-group { margin-bottom: 0 !important; display: flex; flex-direction: column; gap: 0.4rem; }
+        .modal-content .form-group label { display: block; font-size: 0.8rem !important; font-weight: 600 !important; text-transform: uppercase; letter-spacing: 0.04em; color: #E2E8F0 !important; margin-bottom: 0 !important; }
+        .modal-content .form-input,
+        .modal-content select.form-input,
+        .modal-content textarea.form-input,
+        .modal-content input.form-input { width: 100%; box-sizing: border-box; background: #0B1914 !important; background-color: #0B1914 !important; color: #F8FAFC !important; border: 1px solid rgba(212, 175, 55, 0.4) !important; border-radius: 10px !important; padding: 0.7rem 0.85rem !important; font-size: 0.92rem !important; font-family: inherit !important; outline: none; color-scheme: dark; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+        .modal-content .form-input:focus { border-color: #D4AF37 !important; box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.16) !important; }
+        .modal-content select.form-input option { background: #0B1914 !important; color: #F8FAFC !important; }
+        .modal-content .form-input::placeholder { color: #94A3B8 !important; }
+        .modal-content .form-actions { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 0.5rem !important; padding-top: 1rem !important; border-top: 1px solid rgba(212, 175, 55, 0.16) !important; }
+        .modal-content .btn-secondary { padding: 0.65rem 1.2rem !important; border-radius: 10px !important; border: 1px solid rgba(203, 213, 225, 0.35) !important; background: rgba(255, 255, 255, 0.06) !important; color: #F8FAFC !important; font-weight: 600 !important; }
+        .modal-content .btn-primary { padding: 0.65rem 1.35rem !important; border-radius: 10px !important; border: none !important; background: linear-gradient(135deg, #D4AF37 0%, #B8860B 100%) !important; color: #08120E !important; font-weight: 700 !important; }
+        #consultationRequestDetailsBody { padding: 1.5rem !important; color: #F8FAFC !important; }
     </style>
 </head>
 <body>
