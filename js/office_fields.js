@@ -280,6 +280,26 @@
     return { specs, amenities: [], areaData, isOffice: false };
   }
 
+  function getSpecIcon(key) {
+    const map = {
+      area: 'fa-ruler-combined',
+      developer: 'fa-building',
+      project: 'fa-city',
+      floor: 'fa-layer-group',
+      status: 'fa-circle-check',
+      facing: 'fa-compass',
+      lifts: 'fa-arrows-up-down',
+      furnishing: 'fa-couch',
+      car_parking: 'fa-car',
+      transaction: 'fa-file-signature',
+      bathrooms: 'fa-bath',
+      workstations: 'fa-laptop',
+      cabins: 'fa-door-closed',
+      meeting_rooms: 'fa-users',
+    };
+    return map[key] || 'fa-circle-info';
+  }
+
   function renderAreaCellHtml(item, extraCls, mobileHideCls) {
     const toggleBtn = item.bothAreas
       ? `<button type="button" class="prop-area-basis-btn" onclick="PrimePropertySpecs.toggleAreaBasis(this, event)" title="Switch between Super Built-Up Area and Carpet Area">&#9662;</button>`
@@ -289,14 +309,14 @@
       : `<div class="prop-detail-pps-sub" data-role="pps-sub" style="display: none;"></div>`;
 
     return `
-      <div class="office-detail-cell${extraCls}${mobileHideCls}"
+      <div class="office-detail-cell prop-pill-badge${extraCls}${mobileHideCls}"
            data-role="area-cell"
            data-basis="${escapeHtml(item.activeBasis)}"
            data-sb-val="${escapeHtml(item.sbValue)}"
            data-sb-pps="${escapeHtml(item.sbPps)}"
            data-ca-val="${escapeHtml(item.caValue)}"
            data-ca-pps="${escapeHtml(item.caPps)}">
-        <div class="office-detail-label" data-role="area-label">${escapeHtml(item.label)}</div>
+        <div class="office-detail-label" data-role="area-label"><i class="fas fa-ruler-combined prop-pill-icon"></i><span>${escapeHtml(item.label)}</span></div>
         <div class="office-detail-value">
           <span data-role="area-val">${escapeHtml(item.value)}</span>
           ${toggleBtn}
@@ -323,8 +343,8 @@
         return renderAreaCellHtml(item, extraCls, mobileHideCls);
       }
       return `
-        <div class="office-detail-cell${extraCls}${mobileHideCls}">
-          <div class="office-detail-label">${escapeHtml(item.label)}</div>
+        <div class="office-detail-cell prop-pill-badge${extraCls}${mobileHideCls}">
+          <div class="office-detail-label"><i class="fas ${getSpecIcon(item.key)} prop-pill-icon"></i><span>${escapeHtml(item.label)}</span></div>
           <div class="office-detail-value"><span>${escapeHtml(item.value)}</span></div>
         </div>
       `;

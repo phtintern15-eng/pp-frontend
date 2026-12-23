@@ -257,15 +257,14 @@ body .property-bento-grid .property-card .property-overlay .property-specs .spec
 .office-details-panel,
 .property-details-panel {
   display: flex;
-  align-items: stretch;
-  background: rgba(14, 22, 18, 0.84) !important;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(212, 175, 55, 0.38) !important;
-  border-radius: 14px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-  overflow: hidden;
-  margin-top: 0.55rem;
+  align-items: flex-start;
+  gap: 0.4rem;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0;
+  box-shadow: none !important;
+  overflow: visible;
+  margin-top: 0.45rem;
   width: 100%;
   box-sizing: border-box;
   color: #F8FAFC !important;
@@ -276,7 +275,7 @@ body .property-bento-grid .property-card .property-overlay .property-specs .spec
 .office-details-content {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 0.56rem 0.62rem;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
@@ -285,26 +284,25 @@ body .property-bento-grid .property-card .property-overlay .property-specs .spec
 .office-details-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  row-gap: 0.58rem;
-  column-gap: 0;
+  gap: 0.42rem;
 }
 
 .office-detail-cell {
   min-width: 0;
-  padding: 0.04rem 0.44rem;
-  border-right: 1px solid rgba(212, 175, 55, 0.22);
+  background: rgba(18, 28, 22, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border-radius: 16px !important;
+  padding: 0.36rem 0.58rem !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  justify-content: center;
 }
 
-.office-detail-cell:nth-child(3n),
-.office-detail-cell:last-child {
-  border-right: none;
-}
-
-.office-detail-cell:nth-child(3n + 1) {
-  padding-left: 0.06rem;
+.prop-pill-icon {
+  color: #FFDF73 !important;
+  font-size: 0.68rem !important;
+  flex-shrink: 0;
 }
 
 .office-detail-label {
@@ -398,23 +396,26 @@ body .property-bento-grid .property-card .property-overlay .property-specs .spec
 }
 
 .office-details-toggle-btn {
-  flex: 0 0 26px;
-  width: 26px;
-  background: rgba(212, 175, 55, 0.1) !important;
-  border: none !important;
-  border-left: 1px solid rgba(212, 175, 55, 0.25) !important;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  margin-top: 0.12rem;
+  background: rgba(18, 28, 22, 0.78) !important;
+  border: 1px solid rgba(212, 175, 55, 0.42) !important;
+  border-radius: 9999px !important;
   color: #FFDF73 !important;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   padding: 0;
-  font-size: 0.85rem;
-  transition: background-color 0.18s ease, color 0.18s ease;
+  font-size: 0.78rem;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 
 .office-details-toggle-btn:hover {
   background: rgba(212, 175, 55, 0.22) !important;
+  border-color: #FFDF73 !important;
   color: #FFFFFF !important;
 }
 
@@ -436,19 +437,6 @@ body .property-bento-grid .property-card .property-overlay .property-specs .spec
 @media (max-width: 640px) {
   .office-details-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .office-detail-cell:nth-child(3n) {
-    border-right: 1px solid rgba(212, 175, 55, 0.22);
-  }
-  .office-detail-cell:nth-child(3n + 1) {
-    padding-left: 0.5rem;
-  }
-  .office-detail-cell:nth-child(2n),
-  .office-detail-cell:last-child {
-    border-right: none;
-  }
-  .office-detail-cell:nth-child(2n + 1) {
-    padding-left: 0.06rem;
   }
   .office-details-panel.is-collapsed .office-detail-cell.is-mobile-collapse-hide {
     display: none;

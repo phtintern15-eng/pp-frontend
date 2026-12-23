@@ -22,7 +22,8 @@ I can assist you with:
 How may I assist your portfolio today?`;
 
   const SUGGESTED_CHIPS = [
-    { label: "🏰 Available Villas", text: "Show me luxury villas available for sale" },
+    { label: "🏰 Bengaluru Villas", text: "Show villas in Bengaluru" },
+    { label: "🏢 Private Offices", text: "Show Private Office / Atelier listings" },
     { label: "🏛️ Karnataka SR Valuation", text: "What is the SR guidance value and stamp duty in Karnataka?" },
     { label: "🌍 Foreign Buyer / NRI Guide", text: "How can NRIs and foreign citizens buy property remotely?" },
     { label: "🎥 4K Virtual Walkthrough", text: "Can I watch an AI 4K video walkthrough of your properties?" }
@@ -787,6 +788,9 @@ How may I assist your portfolio today?`;
             } else if (act.action === 'search') {
               const q = encodeURIComponent(act.query || '');
               return `<a href="/properties.html?search=${q}&location=${q}" class="chat-action-btn chat-search-link" data-query="${q}">${act.label}</a>`;
+            } else if (act.action === 'call') {
+              const phone = String(act.phone || '').replace(/[^+\d]/g, '');
+              return `<a href="tel:${phone}" class="chat-action-btn chat-call-link">${act.label}</a>`;
             }
             return '';
           }).join('')}
