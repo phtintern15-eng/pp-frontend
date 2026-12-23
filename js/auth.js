@@ -397,14 +397,27 @@ const ACCOUNT_PORTAL_PATHS = new Set([
     '/templates/service_requests', '/service_requests', '/service-requests'
 ]);
 
+const PORTAL_BROWSABLE_PATHS = new Set([
+    '/property', '/properties', '/templates/properties',
+    '/service', '/services', '/templates/service',
+    '/foreign-investors', '/foreign_investors', '/templates/foreign_investors',
+    '/investment-dashboard', '/templates/investment_dashboard'
+]);
+
 function isAccountPortalPath(pathname = window.location.pathname) {
     const normalized = (pathname || '/').toLowerCase().replace(/\.html$/, '').replace(/\/+$/, '') || '/';
     return ACCOUNT_PORTAL_PATHS.has(normalized);
 }
 
+function isPortalBrowsablePath(pathname = window.location.pathname) {
+    const normalized = (pathname || '/').toLowerCase().replace(/\.html$/, '').replace(/\/+$/, '') || '/';
+    return PORTAL_BROWSABLE_PATHS.has(normalized);
+}
+
 function enforceAccountExitLogout() {
     const auth = window.authManager || new AuthManager();
     const onPortal = isAccountPortalPath();
+    const onBrowsable = isPortalBrowsablePath();
     let cameFromPortal = false;
     try {
         cameFromPortal = sessionStorage.getItem('prime_in_account_portal') === '1';
@@ -419,6 +432,10 @@ function enforceAccountExitLogout() {
         try {
             sessionStorage.setItem('prime_in_account_portal', '1');
         } catch (e) {}
+        return false;
+    }
+
+    if (onBrowsable) {
         return false;
     }
 
