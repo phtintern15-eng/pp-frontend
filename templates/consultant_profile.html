@@ -50,6 +50,13 @@
         .modal-content .btn-secondary { padding: 0.65rem 1.2rem !important; border-radius: 10px !important; border: 1px solid rgba(203, 213, 225, 0.35) !important; background: rgba(255, 255, 255, 0.06) !important; color: #F8FAFC !important; font-weight: 600 !important; }
         .modal-content .btn-primary { padding: 0.65rem 1.35rem !important; border-radius: 10px !important; border: none !important; background: linear-gradient(135deg, #D4AF37 0%, #B8860B 100%) !important; color: #08120E !important; font-weight: 700 !important; }
         #consultationRequestDetailsBody { padding: 1.5rem !important; color: #F8FAFC !important; }
+        .portal-sidebar .sidebar-footer .client-names .name,
+        .portal-sidebar .sidebar-footer .user-name,
+        .portal-sidebar .sidebar-footer .profile-name,
+        #userDisplayName { color: #FFFFFF !important; font-weight: 700 !important; }
+        .portal-sidebar .sidebar-footer .client-names .tier,
+        .portal-sidebar .sidebar-footer .user-role,
+        #userTierLabel { color: #FFDF73 !important; font-weight: 600 !important; }
     </style>
 </head>
 <body>
@@ -97,8 +104,8 @@
             <div class="client-info-pill">
                 <div class="client-avatar user-avatar profile-avatar" id="avatarInitial">C</div>
                 <div class="client-names">
-                    <div class="name user-name profile-name" id="userDisplayName">Consultant</div>
-                    <div class="tier user-role" id="userTierLabel">Senior Consultant</div>
+                    <div class="name user-name profile-name" id="userDisplayName" style="color: #FFFFFF !important;">Consultant</div>
+                    <div class="tier user-role" id="userTierLabel" style="color: #FFDF73 !important;">Senior Consultant</div>
                 </div>
             </div>
             <button class="logout-btn" onclick="logout()" title="Sign Out">
