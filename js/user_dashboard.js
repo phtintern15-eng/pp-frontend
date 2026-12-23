@@ -10,7 +10,7 @@
             if (currentUser) {
                 const displayName = `${currentUser.first_name || ''} ${currentUser.last_name || ''}`.trim() || currentUser.email || 'Valued Member';
                 document.getElementById('userDisplayName').textContent = displayName;
-                document.getElementById('avatarInitial').textContent = (currentUser.first_name ? currentUser.first_name.charAt(0) : 'U').toUpperCase();
+                renderSidebarAvatar(currentUser);
 
                 if (currentUser.is_admin || currentUser.user_type === 'admin') {
                     const adminLink = document.getElementById('adminSwitchLink');
@@ -254,6 +254,67 @@
             loadSavedProperties();
         }
 
+        function renderSidebarAvatar(user) {
+            const avEl = document.getElementById('avatarInitial');
+            if (!avEl) return;
+            const imgUrl = user && user.profile_image ? String(user.profile_image).trim() : '';
+            if (imgUrl) {
+                avEl.innerHTML = `<img src="${imgUrl.replace(/"/g, '&quot;')}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block;">`;
+            } else {
+                avEl.textContent = (user && user.first_name ? user.first_name.charAt(0) : 'U').toUpperCase();
+            }
+        }
+
+        function updateUserAvatarPreview(url) {
+            const img = document.getElementById('upAvatarPreviewImg');
+            const ph = document.getElementById('upAvatarPlaceholder');
+            const clean = String(url || '').trim();
+            if (img && ph) {
+                if (clean) {
+                    img.src = clean;
+                    img.style.display = 'block';
+                    ph.style.display = 'none';
+                } else {
+                    img.src = '';
+                    img.style.display = 'none';
+                    ph.style.display = 'block';
+                }
+            }
+        }
+
+        async function uploadUserProfileImage() {
+            const fileInput = document.getElementById('upProfileImageFile');
+            const errBox = document.getElementById('upErrorBox');
+            if (!fileInput || !fileInput.files || !fileInput.files.length) {
+                if (errBox) { errBox.textContent = 'Please select an image file first.'; errBox.style.display = 'block'; }
+                return;
+            }
+            const auth = window.authManager;
+            const token = auth ? auth.getToken() : '';
+            const fd = new FormData();
+            fd.append('file', fileInput.files[0]);
+            try {
+                const res = await fetch('/api/properties/upload-media', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: fd
+                });
+                if (!res.ok) throw new Error(`Upload failed (${res.status})`);
+                const data = await res.json();
+                if (data && data.url) {
+                    document.getElementById('upProfileImage').value = data.url;
+                    updateUserAvatarPreview(data.url);
+                    if (errBox) errBox.style.display = 'none';
+                }
+            } catch (e) {
+                if (errBox) { errBox.textContent = 'Failed to upload profile picture.'; errBox.style.display = 'block'; }
+            }
+        }
+
+        window.renderSidebarAvatar = renderSidebarAvatar;
+        window.updateUserAvatarPreview = updateUserAvatarPreview;
+        window.uploadUserProfileImage = uploadUserProfileImage;
+
         async function openUserProfileModal() {
             const modal = document.getElementById('editUserProfileModal');
             if (!modal) return;
@@ -276,6 +337,9 @@
                 document.getElementById('upEmail').value = user.email || '';
                 document.getElementById('upPhone').value = user.phone || '';
                 document.getElementById('upLocation').value = user.location || '';
+                const imgInput = document.getElementById('upProfileImage');
+                if (imgInput) imgInput.value = user.profile_image || '';
+                updateUserAvatarPreview(user.profile_image || '');
             }
             modal.style.display = 'flex';
         }
@@ -312,7 +376,8 @@
                         last_name: document.getElementById('upLastName').value.trim(),
                         email: document.getElementById('upEmail').value.trim(),
                         phone: document.getElementById('upPhone').value.trim(),
-                        location: document.getElementById('upLocation').value.trim()
+                        location: document.getElementById('upLocation').value.trim(),
+                        profile_image: (document.getElementById('upProfileImage')?.value || '').trim() || null
                     };
 
                     const origHtml = btn.innerHTML;
@@ -342,9 +407,8 @@
                         }
                         const displayName = `${updated.first_name || ''} ${updated.last_name || ''}`.trim() || updated.email || 'Valued Member';
                         const nameEl = document.getElementById('userDisplayName');
-                        const avEl = document.getElementById('avatarInitial');
                         if (nameEl) nameEl.textContent = displayName;
-                        if (avEl) avEl.textContent = (updated.first_name ? updated.first_name.charAt(0) : 'U').toUpperCase();
+                        renderSidebarAvatar(updated);
                         closeUserProfileModal();
                         const toast = document.createElement('div');
                         toast.className = 'nr-toast';
