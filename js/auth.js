@@ -488,8 +488,8 @@ function syncAuthUI() {
     const displayName = user ? (user.first_name || (user.email ? user.email.split('@')[0] : 'My Account')) : 'My Account';
     const profileImgUrl = user && user.profile_image ? String(user.profile_image).trim() : '';
     const navAvatarHtml = profileImgUrl
-        ? `<img src="${profileImgUrl.replace(/"/g, '&quot;')}" alt="${displayName}" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; object-position: top center; border: 2px solid #D4AF37; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22); flex-shrink: 0; display: block;">`
-        : `<i class="fas fa-user-circle" style="color: #FFDF73; font-size: 1.35rem;"></i>`;
+        ? `<img src="${profileImgUrl.replace(/"/g, '&quot;')}" alt="${displayName}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; object-position: top center; border: 2px solid #D4AF37; flex-shrink: 0; display: block;">`
+        : `<span style="width: 36px; height: 36px; border-radius: 50%; background: #162B22; border: 1.5px solid #D4AF37; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;"><i class="fas fa-user" style="color: #FFDF73; font-size: 0.95rem;"></i></span>`;
 
     // Sync any portal/sidebar avatar elements on the page
     if (isAuthed && user && profileImgUrl) {
@@ -507,8 +507,8 @@ function syncAuthUI() {
     } else if (navAuth) {
         if (isAuthed && user) {
             navAuth.innerHTML = `
-                <a href="${dashboardLink}" class="nav-link" style="font-weight: 700; color: #D4AF37; display: inline-flex; align-items: center; gap: 0.45rem;">
-                    ${navAvatarHtml} 
+                <a href="${dashboardLink}" class="nav-link" style="font-weight: 700; color: #FFDF73; background: #11221C; border: 1.5px solid rgba(212, 175, 55, 0.55); border-radius: 9999px; padding: 0.22rem 0.95rem 0.22rem 0.25rem; display: inline-flex; align-items: center; gap: 0.55rem; text-decoration: none; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);">
+                    ${navAvatarHtml}
                     <span>${displayName}</span>
                 </a>
                 <button type="button" onclick="logout()" class="direct-logout-btn" title="Logout of your account">
