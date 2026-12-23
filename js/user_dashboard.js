@@ -282,17 +282,28 @@
             }
         }
 
+        function previewSelectedProfileFile(input) {
+            if (input && input.files && input.files[0]) {
+                input.dataset.uploadedFor = '';
+                updateUserAvatarPreview(URL.createObjectURL(input.files[0]));
+            }
+        }
+
         async function uploadUserProfileImage() {
             const fileInput = document.getElementById('upProfileImageFile');
             const errBox = document.getElementById('upErrorBox');
             if (!fileInput || !fileInput.files || !fileInput.files.length) {
                 if (errBox) { errBox.textContent = 'Please select an image file first.'; errBox.style.display = 'block'; }
-                return;
+                return null;
+            }
+            const file = fileInput.files[0];
+            if (fileInput.dataset.uploadedFor === file.name && document.getElementById('upProfileImage')?.value) {
+                return document.getElementById('upProfileImage').value;
             }
             const auth = window.authManager;
             const token = auth ? auth.getToken() : '';
             const fd = new FormData();
-            fd.append('file', fileInput.files[0]);
+            fd.append('file', file);
             try {
                 const res = await fetch('/api/properties/upload-media', {
                     method: 'POST',
@@ -303,16 +314,20 @@
                 const data = await res.json();
                 if (data && data.url) {
                     document.getElementById('upProfileImage').value = data.url;
+                    fileInput.dataset.uploadedFor = file.name;
                     updateUserAvatarPreview(data.url);
                     if (errBox) errBox.style.display = 'none';
+                    return data.url;
                 }
             } catch (e) {
                 if (errBox) { errBox.textContent = 'Failed to upload profile picture.'; errBox.style.display = 'block'; }
             }
+            return null;
         }
 
         window.renderSidebarAvatar = renderSidebarAvatar;
         window.updateUserAvatarPreview = updateUserAvatarPreview;
+        window.previewSelectedProfileFile = previewSelectedProfileFile;
         window.uploadUserProfileImage = uploadUserProfileImage;
 
         async function openUserProfileModal() {
@@ -371,19 +386,23 @@
                     const token = auth ? auth.getToken() : '';
                     if (!token) return;
 
-                    const payload = {
-                        first_name: document.getElementById('upFirstName').value.trim(),
-                        last_name: document.getElementById('upLastName').value.trim(),
-                        email: document.getElementById('upEmail').value.trim(),
-                        phone: document.getElementById('upPhone').value.trim(),
-                        location: document.getElementById('upLocation').value.trim(),
-                        profile_image: (document.getElementById('upProfileImage')?.value || '').trim() || null
-                    };
-
                     const origHtml = btn.innerHTML;
                     btn.disabled = true;
                     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
                     try {
+                        const fileInput = document.getElementById('upProfileImageFile');
+                        if (fileInput && fileInput.files && fileInput.files.length > 0 && fileInput.dataset.uploadedFor !== fileInput.files[0].name) {
+                            const uploadedUrl = await uploadUserProfileImage();
+                            if (!uploadedUrl) return;
+                        }
+                        const payload = {
+                            first_name: document.getElementById('upFirstName').value.trim(),
+                            last_name: document.getElementById('upLastName').value.trim(),
+                            email: document.getElementById('upEmail').value.trim(),
+                            phone: document.getElementById('upPhone').value.trim(),
+                            location: document.getElementById('upLocation').value.trim(),
+                            profile_image: (document.getElementById('upProfileImage')?.value || '').trim() || null
+                        };
                         const res = await fetch('/api/users/me', {
                             method: 'PUT',
                             headers: {

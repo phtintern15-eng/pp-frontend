@@ -456,10 +456,10 @@
           <div style="flex: 1; display: flex; flex-direction: column; gap: 0.4rem;">
             <label for="upProfileImageFile" style="font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #E2E8F0 !important;">Profile Picture</label>
             <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-              <input type="file" id="upProfileImageFile" accept="image/*" style="flex: 1; min-width: 140px; font-size: 0.8rem; color: #CBD5E1;">
+              <input type="file" id="upProfileImageFile" accept="image/*" onchange="previewSelectedProfileFile(this)" style="flex: 1; min-width: 140px; font-size: 0.8rem; color: #CBD5E1;">
               <button type="button" onclick="uploadUserProfileImage()" style="padding: 0.42rem 0.85rem; border-radius: 8px; border: 1px solid rgba(212, 175, 55, 0.45); background: rgba(212, 175, 55, 0.15); color: #FFDF73 !important; font-size: 0.8rem; font-weight: 600; cursor: pointer;">Upload</button>
             </div>
-            <input type="url" id="upProfileImage" placeholder="Or paste profile image URL..." oninput="updateUserAvatarPreview(this.value)" style="width: 100%; box-sizing: border-box; background: #0B1914 !important; background-color: #0B1914 !important; color: #F8FAFC !important; border: 1px solid rgba(212, 175, 55, 0.35) !important; border-radius: 8px; padding: 0.45rem 0.7rem; font-size: 0.82rem; outline: none;">
+            <input type="hidden" id="upProfileImage" value="">
           </div>
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
@@ -496,7 +496,7 @@
     </div>
   </div>
 
-  <script src="/js/user_dashboard.js?v=20261223_profile_edit_02"></script>
+  <script src="/js/user_dashboard.js?v=20261223_profile_edit_03"></script>
   <script src="/js/new_request_modal.js?v=20261223_04"></script>
 
 </body>
