@@ -507,7 +507,7 @@ function syncAuthUI() {
     } else if (navAuth) {
         if (isAuthed && user) {
             navAuth.innerHTML = `
-                <a href="${dashboardLink}" class="nav-link" style="font-weight: 700; color: #FFDF73; background: #11221C; border: 1.5px solid rgba(212, 175, 55, 0.55); border-radius: 9999px; padding: 0.22rem 0.95rem 0.22rem 0.25rem; display: inline-flex; align-items: center; gap: 0.55rem; text-decoration: none; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);">
+                <a href="${dashboardLink}" class="nav-user-pill" style="font-weight: 700; color: #FFDF73; background: #11221C; border: 1.5px solid rgba(212, 175, 55, 0.55); border-radius: 9999px; padding: 0.22rem 0.95rem 0.22rem 0.25rem; display: inline-flex; align-items: center; gap: 0.55rem; text-decoration: none; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14); transition: none;">
                     ${navAvatarHtml}
                     <span>${displayName}</span>
                 </a>
