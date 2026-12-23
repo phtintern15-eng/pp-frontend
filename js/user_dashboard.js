@@ -253,3 +253,110 @@
             localStorage.setItem('prime_saved_properties', JSON.stringify([]));
             loadSavedProperties();
         }
+
+        async function openUserProfileModal() {
+            const modal = document.getElementById('editUserProfileModal');
+            if (!modal) return;
+            const errBox = document.getElementById('upErrorBox');
+            if (errBox) errBox.style.display = 'none';
+
+            const auth = window.authManager;
+            let user = auth ? auth.getUser() : null;
+            if (auth && auth.getToken()) {
+                try {
+                    const res = await fetch('/api/users/me', {
+                        headers: { 'Authorization': `Bearer ${auth.getToken()}` }
+                    });
+                    if (res.ok) user = await res.json();
+                } catch (e) {}
+            }
+            if (user) {
+                document.getElementById('upFirstName').value = user.first_name || '';
+                document.getElementById('upLastName').value = user.last_name || '';
+                document.getElementById('upEmail').value = user.email || '';
+                document.getElementById('upPhone').value = user.phone || '';
+                document.getElementById('upLocation').value = user.location || '';
+            }
+            modal.style.display = 'flex';
+        }
+
+        function closeUserProfileModal() {
+            const modal = document.getElementById('editUserProfileModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        window.openUserProfileModal = openUserProfileModal;
+        window.closeUserProfileModal = closeUserProfileModal;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const modal = document.getElementById('editUserProfileModal');
+            if (modal) {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) closeUserProfileModal();
+                });
+            }
+            const form = document.getElementById('editUserProfileForm');
+            if (form) {
+                form.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const errBox = document.getElementById('upErrorBox');
+                    const btn = document.getElementById('upSubmitBtn');
+                    if (errBox) errBox.style.display = 'none';
+
+                    const auth = window.authManager;
+                    const token = auth ? auth.getToken() : '';
+                    if (!token) return;
+
+                    const payload = {
+                        first_name: document.getElementById('upFirstName').value.trim(),
+                        last_name: document.getElementById('upLastName').value.trim(),
+                        email: document.getElementById('upEmail').value.trim(),
+                        phone: document.getElementById('upPhone').value.trim(),
+                        location: document.getElementById('upLocation').value.trim()
+                    };
+
+                    const origHtml = btn.innerHTML;
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+                    try {
+                        const res = await fetch('/api/users/me', {
+                            method: 'PUT',
+                            headers: {
+                                'Authorization': `Bearer ${token}`,
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify(payload)
+                        });
+                        if (!res.ok) {
+                            let msg = `Failed to update profile (HTTP ${res.status}).`;
+                            try {
+                                const d = await res.json();
+                                if (d && (d.detail || d.message)) msg = d.detail || d.message;
+                            } catch (_) {}
+                            if (errBox) { errBox.textContent = msg; errBox.style.display = 'block'; }
+                            return;
+                        }
+                        const updated = await res.json();
+                        if (auth && auth.setAuthData) {
+                            auth.setAuthData(token, updated);
+                        }
+                        const displayName = `${updated.first_name || ''} ${updated.last_name || ''}`.trim() || updated.email || 'Valued Member';
+                        const nameEl = document.getElementById('userDisplayName');
+                        const avEl = document.getElementById('avatarInitial');
+                        if (nameEl) nameEl.textContent = displayName;
+                        if (avEl) avEl.textContent = (updated.first_name ? updated.first_name.charAt(0) : 'U').toUpperCase();
+                        closeUserProfileModal();
+                        const toast = document.createElement('div');
+                        toast.className = 'nr-toast';
+                        toast.innerHTML = '<i class="fas fa-check-circle" style="color: #FFDF73;"></i><span>Profile updated successfully.</span>';
+                        document.body.appendChild(toast);
+                        setTimeout(() => toast.remove(), 3500);
+                    } catch (err) {
+                        if (errBox) { errBox.textContent = 'Network error updating profile.'; errBox.style.display = 'block'; }
+                    } finally {
+                        btn.disabled = false;
+                        btn.innerHTML = origHtml;
+                    }
+                });
+            }
+        });

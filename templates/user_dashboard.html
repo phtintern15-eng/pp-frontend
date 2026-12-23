@@ -86,6 +86,14 @@
 
             </a>
 
+            <a href="javascript:void(0)" id="sidebarEditProfileLink" class="nav-item" onclick="event.preventDefault(); event.stopPropagation(); if (window.openUserProfileModal) { window.openUserProfileModal(); } return false;">
+
+                <i class="fas fa-user-edit"></i>
+
+                <span>Edit Profile</span>
+
+            </a>
+
 
 
             <div class="nav-label">Direct Portals</div>
@@ -128,7 +136,7 @@
 
         <div class="sidebar-footer">
 
-            <div class="client-info-pill">
+            <div class="client-info-pill" style="cursor: pointer;" title="Edit Profile" onclick="if (window.openUserProfileModal) window.openUserProfileModal();">
 
                 <div class="client-avatar" id="avatarInitial">U</div>
 
@@ -426,7 +434,55 @@
 
     </main>
 
-  <script src="/js/user_dashboard.js?v=20261223_saved_01"></script>
+  <!-- Edit User Profile Modal (matching New Service Request dark-emerald & gold template) -->
+  <div id="editUserProfileModal" role="dialog" aria-modal="true" style="display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(4, 10, 8, 0.78); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 1rem;">
+    <div style="width: 100%; max-width: 540px; background: linear-gradient(160deg, #0F211B 0%, #091511 100%) !important; border: 1px solid rgba(212, 175, 55, 0.45) !important; border-radius: 18px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6); overflow: hidden; color: #F8FAFC !important; font-family: 'Plus Jakarta Sans', sans-serif;">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 1.5rem; border-bottom: 1px solid rgba(212, 175, 55, 0.22); background: rgba(212, 175, 55, 0.08) !important;">
+        <h3 style="margin: 0; font-size: 1.25rem; font-weight: 700; color: #FFDF73 !important; display: flex; align-items: center; gap: 0.6rem;">
+          <i class="fas fa-user-edit" style="color: #FFDF73 !important;"></i>
+          <span style="color: #FFDF73 !important;">Edit Profile</span>
+        </h3>
+        <button type="button" onclick="closeUserProfileModal()" aria-label="Close modal" style="width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(212, 175, 55, 0.35); background: rgba(255, 255, 255, 0.06); color: #F8FAFC; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <form id="editUserProfileForm" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 0.95rem;">
+        <div id="upErrorBox" style="display: none; padding: 0.7rem 0.9rem; border-radius: 10px; background: rgba(231, 76, 60, 0.16); border: 1px solid rgba(231, 76, 60, 0.45); color: #FECACA; font-size: 0.88rem;"></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+            <label for="upFirstName" style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #E2E8F0 !important;">First Name *</label>
+            <input type="text" id="upFirstName" required style="width: 100%; box-sizing: border-box; background: #0B1914 !important; background-color: #0B1914 !important; color: #F8FAFC !important; border: 1px solid rgba(212, 175, 55, 0.4) !important; border-radius: 10px; padding: 0.7rem 0.85rem; font-size: 0.92rem; outline: none;">
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+            <label for="upLastName" style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #E2E8F0 !important;">Last Name *</label>
+            <input type="text" id="upLastName" required style="width: 100%; box-sizing: border-box; background: #0B1914 !important; background-color: #0B1914 !important; color: #F8FAFC !important; border: 1px solid rgba(212, 175, 55, 0.4) !important; border-radius: 10px; padding: 0.7rem 0.85rem; font-size: 0.92rem; outline: none;">
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+          <label for="upEmail" style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #E2E8F0 !important;">Email Address *</label>
+          <input type="email" id="upEmail" required style="width: 100%; box-sizing: border-box; background: #0B1914 !important; background-color: #0B1914 !important; color: #F8FAFC !important; border: 1px solid rgba(212, 175, 55, 0.4) !important; border-radius: 10px; padding: 0.7rem 0.85rem; font-size: 0.92rem; outline: none;">
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+            <label for="upPhone" style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #E2E8F0 !important;">Phone Number</label>
+            <input type="tel" id="upPhone" placeholder="+91 98765 43210" style="width: 100%; box-sizing: border-box; background: #0B1914 !important; background-color: #0B1914 !important; color: #F8FAFC !important; border: 1px solid rgba(212, 175, 55, 0.4) !important; border-radius: 10px; padding: 0.7rem 0.85rem; font-size: 0.92rem; outline: none;">
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+            <label for="upLocation" style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #E2E8F0 !important;">Location</label>
+            <input type="text" id="upLocation" placeholder="e.g. Bengaluru, India" style="width: 100%; box-sizing: border-box; background: #0B1914 !important; background-color: #0B1914 !important; color: #F8FAFC !important; border: 1px solid rgba(212, 175, 55, 0.4) !important; border-radius: 10px; padding: 0.7rem 0.85rem; font-size: 0.92rem; outline: none;">
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; padding-top: 1rem; border-top: 1px solid rgba(212, 175, 55, 0.16); margin-top: 0.35rem;">
+          <button type="button" onclick="closeUserProfileModal()" style="padding: 0.65rem 1.2rem; border-radius: 10px; border: 1px solid rgba(203, 213, 225, 0.35) !important; background: rgba(255, 255, 255, 0.06) !important; color: #F8FAFC !important; font-weight: 600; cursor: pointer;">Cancel</button>
+          <button type="submit" id="upSubmitBtn" style="padding: 0.65rem 1.35rem; border-radius: 10px; border: none !important; background: linear-gradient(135deg, #D4AF37 0%, #B8860B 100%) !important; color: #08120E !important; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem;">
+            <i class="fas fa-save"></i> Save Profile
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/user_dashboard.js?v=20261223_profile_edit_01"></script>
   <script src="/js/new_request_modal.js?v=20261223_04"></script>
 
 </body>
