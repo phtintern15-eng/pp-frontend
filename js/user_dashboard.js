@@ -39,11 +39,46 @@
             }
         });
 
+        function formatDashboardPrice(price) {
+            const num = Number(price || 0);
+            if (!Number.isFinite(num) || num <= 0) return 'Price on Request';
+            if (num >= 10000000) {
+                return `₹${(num / 10000000).toFixed(2).replace(/\.00$/, '')} Cr`;
+            }
+            if (num >= 100000) {
+                return `₹${(num / 100000).toFixed(2).replace(/\.00$/, '')} Lakh`;
+            }
+            return `₹${Math.round(num).toLocaleString('en-IN')}`;
+        }
+
+        function buildPropertySpecs(p) {
+            const specs = [];
+            const typeStr = String(p.property_type || '').toUpperCase();
+            const isNonResidential = /OFFICE|COMMERCIAL|RETAIL|WAREHOUSE|PLOT|LAND|SHOWROOM/.test(typeStr);
+            const beds = Number(p.bedrooms || 0);
+            const baths = Number(p.bathrooms || 0);
+            const area = Number(p.square_feet || p.area_sqft || 0);
+
+            if (!isNonResidential && beds > 0) {
+                specs.push(`<span><i class="fas fa-bed"></i> ${beds} Beds</span>`);
+            }
+            if (baths > 0) {
+                specs.push(`<span><i class="fas fa-bath"></i> ${baths} Baths</span>`);
+            }
+            if (area > 0) {
+                specs.push(`<span><i class="fas fa-vector-square"></i> ${Math.round(area).toLocaleString('en-IN')} sqft</span>`);
+            }
+            if (specs.length === 0) {
+                specs.push(`<span><i class="fas fa-building"></i> ${p.property_type || 'Prime Listing'}</span>`);
+            }
+            return specs.join('');
+        }
+
         function renderSummary(data) {
             if (data.stats) {
-                document.getElementById('statCuratedCount').textContent = data.stats.available_properties || '12+';
-                document.getElementById('statInquiryCount').textContent = data.stats.active_inquiries || '0';
-                document.getElementById('statServiceCount').textContent = data.stats.service_requests || '0';
+                document.getElementById('statCuratedCount').textContent = data.stats.available_properties ?? '0';
+                document.getElementById('statInquiryCount').textContent = data.stats.active_inquiries ?? '0';
+                document.getElementById('statServiceCount').textContent = data.stats.service_requests ?? '0';
                 if (data.stats.portfolio_status) {
                     document.getElementById('statClientTier').textContent = data.stats.portfolio_status;
                 }
@@ -52,57 +87,73 @@
             // Render Curated Listings
             const grid = document.getElementById('curatedListingsGrid');
             if (data.curated_listings && data.curated_listings.length > 0) {
-                grid.innerHTML = data.curated_listings.slice(0, 4).map(p => `
-                    <div class="user-prop-card">
+                grid.innerHTML = data.curated_listings.slice(0, 4).map(p => {
+                    const thumb = p.featured_image || (p.images && p.images[0] && (p.images[0].image_url || p.images[0].url)) || '/images/hero_luxury_villa.jpg';
+                    const locationText = [p.city, p.state].filter(Boolean).join(', ') || 'Prime Location';
+                    const safeTitle = String(p.title || 'Luxury Property').replace(/"/g, '&quot;');
+                    return `
+                    <div class="user-prop-card" style="cursor: pointer;" onclick="window.location.href='/property?id=${encodeURIComponent(p.id)}'">
                         <div class="prop-thumb-frame">
-                            <img src="${p.featured_image || '/images/hero_luxury_villa.jpg'}" alt="${p.title}">
+                            <img src="${thumb}" alt="${safeTitle}">
                             <div class="prop-badge">${p.property_type || 'Luxury Estate'}</div>
                         </div>
                         <div class="prop-body">
-                            <div class="prop-title" title="${p.title}">${p.title}</div>
-                            <div class="prop-loc"><i class="fas fa-map-marker-alt"></i> ${p.city || 'Prime Location'}, ${p.state || 'Global'}</div>
-                            <div class="prop-price">$${Number(p.price || 0).toLocaleString()}</div>
+                            <div class="prop-title" title="${safeTitle}">${p.title || 'Luxury Property'}</div>
+                            <div class="prop-loc"><i class="fas fa-map-marker-alt"></i> ${locationText}</div>
+                            <div class="prop-price">${formatDashboardPrice(p.price)}</div>
                             <div class="prop-specs">
-                                <span><i class="fas fa-bed"></i> ${p.bedrooms || 3} Beds</span>
-                                <span><i class="fas fa-bath"></i> ${p.bathrooms || 2} Baths</span>
-                                <span><i class="fas fa-vector-square"></i> ${p.square_feet || 2400} sqft</span>
+                                ${buildPropertySpecs(p)}
                             </div>
                         </div>
                     </div>
-                `).join('');
+                `;
+                }).join('');
             } else {
                 grid.innerHTML = `<div style="grid-column: 1 / -1; padding: 2rem; text-align: center; color: var(--text-muted);">No listings available currently.</div>`;
             }
 
-            // Render Inquiries / Consultations
+            // Render Inquiries & Service Requests
             const tableBody = document.getElementById('userInquiriesBody');
-            if (data.recent_consultations && data.recent_consultations.length > 0) {
-                tableBody.innerHTML = data.recent_consultations.map(c => `
-                    <tr>
-                        <td style="font-weight: 600; color: #D4AF37;">#CS-${c.id}</td>
-                        <td>${c.company || 'Private Acquisition'}</td>
-                        <td><span class="badge-status ${c.status.toLowerCase().includes('active') || c.status.toLowerCase().includes('review') ? 'active' : 'pending'}">${c.status}</span></td>
-                    </tr>
-                `).join('');
-            } else if (data.recent_service_requests && data.recent_service_requests.length > 0) {
-                tableBody.innerHTML = data.recent_service_requests.map(r => `
-                    <tr>
-                        <td style="font-weight: 600; color: #D4AF37;">#SR-${r.id}</td>
-                        <td>${r.service_type || 'Concierge'}</td>
-                        <td><span class="badge-status active">${r.status || 'Received'}</span></td>
-                    </tr>
-                `).join('');
+            const rows = [];
+            if (Array.isArray(data.recent_consultations)) {
+                data.recent_consultations.forEach(c => {
+                    const st = String(c.status || 'In Review');
+                    const badgeCls = st.toLowerCase().includes('active') || st.toLowerCase().includes('review') ? 'active' : 'pending';
+                    rows.push(`
+                        <tr>
+                            <td style="font-weight: 600; color: #D4AF37;">#CS-${c.id}</td>
+                            <td>${c.company || 'Private Acquisition'}</td>
+                            <td><span class="badge-status ${badgeCls}">${st}</span></td>
+                        </tr>
+                    `);
+                });
+            }
+            if (Array.isArray(data.recent_service_requests)) {
+                data.recent_service_requests.forEach(r => {
+                    const st = String(r.status || 'Received');
+                    const badgeCls = st.toLowerCase().includes('completed') || st.toLowerCase().includes('active') ? 'active' : 'pending';
+                    rows.push(`
+                        <tr>
+                            <td style="font-weight: 600; color: #D4AF37;">#SR-${r.id}</td>
+                            <td>${r.service_type || 'Concierge'}</td>
+                            <td><span class="badge-status ${badgeCls}">${st}</span></td>
+                        </tr>
+                    `);
+                });
+            }
+            if (rows.length > 0) {
+                tableBody.innerHTML = rows.join('');
             }
         }
 
         async function loadFallbackProperties() {
             try {
-                const res = await fetch('/api/properties?limit=4');
+                const res = await fetch('/api/properties?limit=100');
                 if (res.ok) {
                     const props = await res.json();
                     renderSummary({
-                        stats: { available_properties: props.length, active_inquiries: 0, service_requests: 0 },
-                        curated_listings: props
+                        stats: { available_properties: Array.isArray(props) ? props.length : 0, active_inquiries: 0, service_requests: 0 },
+                        curated_listings: Array.isArray(props) ? props.slice(0, 4) : []
                     });
                 }
             } catch (e) {
