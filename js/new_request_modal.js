@@ -32,12 +32,12 @@
             #${MODAL_ID} .nr-dialog {
                 width: 100%;
                 max-width: 560px;
-                background: linear-gradient(160deg, #0F211B 0%, #091511 100%);
-                border: 1px solid rgba(212, 175, 55, 0.42);
+                background: linear-gradient(160deg, #0F211B 0%, #091511 100%) !important;
+                border: 1px solid rgba(212, 175, 55, 0.45) !important;
                 border-radius: 18px;
                 box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
                 overflow: hidden;
-                color: #F8FAFC;
+                color: #F8FAFC !important;
                 font-family: 'Plus Jakarta Sans', sans-serif;
             }
             #${MODAL_ID} .nr-header {
@@ -46,9 +46,10 @@
                 justify-content: space-between;
                 padding: 1.25rem 1.5rem;
                 border-bottom: 1px solid rgba(212, 175, 55, 0.22);
-                background: rgba(212, 175, 55, 0.06);
+                background: rgba(212, 175, 55, 0.08) !important;
             }
-            #${MODAL_ID} .nr-title {
+            #${MODAL_ID} .nr-title,
+            #${MODAL_ID} h3.nr-title {
                 margin: 0;
                 font-size: 1.25rem;
                 font-weight: 700;
@@ -56,6 +57,9 @@
                 display: flex;
                 align-items: center;
                 gap: 0.6rem;
+            }
+            #${MODAL_ID} .nr-title i {
+                color: #FFDF73 !important;
             }
             #${MODAL_ID} .nr-close {
                 width: 34px;
@@ -95,11 +99,12 @@
                 flex-direction: column;
                 gap: 0.4rem;
             }
-            #${MODAL_ID} .nr-label {
+            #${MODAL_ID} .nr-label,
+            #${MODAL_ID} label.nr-label {
                 font-size: 0.8rem;
                 font-weight: 600;
-                letter-spacing: 0.03em;
-                color: #CBD5E1;
+                letter-spacing: 0.04em;
+                color: #E2E8F0 !important;
                 text-transform: uppercase;
             }
             #${MODAL_ID} .nr-input,
@@ -107,15 +112,25 @@
             #${MODAL_ID} .nr-textarea {
                 width: 100%;
                 box-sizing: border-box;
-                background: rgba(6, 14, 11, 0.85);
-                border: 1px solid rgba(212, 175, 55, 0.3);
+                background: #0B1914 !important;
+                background-color: #0B1914 !important;
+                border: 1px solid rgba(212, 175, 55, 0.38) !important;
                 border-radius: 10px;
                 padding: 0.7rem 0.85rem;
-                color: #F8FAFC;
+                color: #F8FAFC !important;
                 font-size: 0.92rem;
                 font-family: inherit;
                 outline: none;
+                color-scheme: dark;
                 transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            }
+            #${MODAL_ID} .nr-select option {
+                background: #0B1914 !important;
+                color: #F8FAFC !important;
+            }
+            #${MODAL_ID} .nr-input::placeholder,
+            #${MODAL_ID} .nr-textarea::placeholder {
+                color: #94A3B8 !important;
             }
             #${MODAL_ID} .nr-input:focus,
             #${MODAL_ID} .nr-select:focus,
@@ -146,18 +161,18 @@
             #${MODAL_ID} .nr-btn-cancel {
                 padding: 0.65rem 1.2rem;
                 border-radius: 10px;
-                border: 1px solid rgba(203, 213, 225, 0.28);
-                background: transparent;
-                color: #E2E8F0;
+                border: 1px solid rgba(203, 213, 225, 0.35) !important;
+                background: rgba(255, 255, 255, 0.06) !important;
+                color: #F8FAFC !important;
                 font-weight: 600;
                 cursor: pointer;
             }
             #${MODAL_ID} .nr-btn-submit {
                 padding: 0.65rem 1.35rem;
                 border-radius: 10px;
-                border: none;
-                background: linear-gradient(135deg, #D4AF37 0%, #B8860B 100%);
-                color: #08120E;
+                border: none !important;
+                background: linear-gradient(135deg, #D4AF37 0%, #B8860B 100%) !important;
+                color: #08120E !important;
                 font-weight: 700;
                 cursor: pointer;
                 display: inline-flex;
