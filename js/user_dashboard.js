@@ -259,7 +259,8 @@
             if (!avEl) return;
             const imgUrl = user && user.profile_image ? String(user.profile_image).trim() : '';
             if (imgUrl) {
-                avEl.innerHTML = `<img src="${imgUrl.replace(/"/g, '&quot;')}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block;">`;
+                avEl.style.overflow = 'hidden';
+                avEl.innerHTML = `<img src="${imgUrl.replace(/"/g, '&quot;')}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; object-position: top center; border-radius: 50%; display: block;">`;
             } else {
                 avEl.textContent = (user && user.first_name ? user.first_name.charAt(0) : 'U').toUpperCase();
             }

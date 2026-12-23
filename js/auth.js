@@ -488,14 +488,14 @@ function syncAuthUI() {
     const displayName = user ? (user.first_name || (user.email ? user.email.split('@')[0] : 'My Account')) : 'My Account';
     const profileImgUrl = user && user.profile_image ? String(user.profile_image).trim() : '';
     const navAvatarHtml = profileImgUrl
-        ? `<img src="${profileImgUrl.replace(/"/g, '&quot;')}" alt="${displayName}" style="width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 1.5px solid #D4AF37;">`
-        : `<i class="fas fa-user-circle" style="color: #FFDF73; font-size: 1.1rem;"></i>`;
+        ? `<img src="${profileImgUrl.replace(/"/g, '&quot;')}" alt="${displayName}" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; object-position: top center; border: 2px solid #D4AF37; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22); flex-shrink: 0; display: block;">`
+        : `<i class="fas fa-user-circle" style="color: #FFDF73; font-size: 1.35rem;"></i>`;
 
     // Sync any portal/sidebar avatar elements on the page
     if (isAuthed && user && profileImgUrl) {
         document.querySelectorAll('#avatarInitial, .client-avatar, .user-avatar, .profile-avatar').forEach(el => {
             el.style.overflow = 'hidden';
-            el.innerHTML = `<img src="${profileImgUrl.replace(/"/g, '&quot;')}" alt="${displayName}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block;">`;
+            el.innerHTML = `<img src="${profileImgUrl.replace(/"/g, '&quot;')}" alt="${displayName}" style="width: 100%; height: 100%; object-fit: cover; object-position: top center; border-radius: 50%; display: block;">`;
         });
     }
 
