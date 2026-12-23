@@ -1452,3 +1452,16 @@
         .fade-in-up {
             animation: fadeInUp 0.6s ease forwards;
         }
+
+        /* Confirm Delete Modal High-Contrast Dark Theme Text */
+        #deleteUserModal .modal-body p.delete-confirm-msg {
+            color: #E2E8F0 !important;
+        }
+
+        #deleteUserModal #deleteUserName {
+            color: #FFDF73 !important;
+        }
+
+        #deleteUserModal .modal-body p.delete-confirm-warning {
+            color: #FECACA !important;
+        }

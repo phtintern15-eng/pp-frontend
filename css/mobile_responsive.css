@@ -1790,9 +1790,9 @@ body:not(.dark-dashboard) .modal-header h3:not(.login-modal *):not(.register-mod
   font-weight: 800 !important;
 }
 
-.modal-subtitle:not(.login-modal *):not(.register-modal *):not(#loginModal *):not(#registerModal *),
-.modal-header p:not(.login-modal *):not(.register-modal *):not(#loginModal *):not(#registerModal *),
-.modal-body p:not(.login-modal *):not(.register-modal *):not(#loginModal *):not(#registerModal *) {
+body:not(.dark-dashboard) .modal-subtitle:not(.login-modal *):not(.register-modal *):not(#loginModal *):not(#registerModal *),
+body:not(.dark-dashboard) .modal-header p:not(.login-modal *):not(.register-modal *):not(#loginModal *):not(#registerModal *),
+body:not(.dark-dashboard) .modal-body p:not(.login-modal *):not(.register-modal *):not(#loginModal *):not(#registerModal *) {
   color: #1E293B !important;
   font-weight: 500 !important;
 }
