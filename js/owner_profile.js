@@ -1257,14 +1257,6 @@
                     </div>
                     <div class="property-info">
                         <div class="property-name">${property.title}</div>
-                        <div class="property-address">${property.address}, ${property.city}</div>
-                        <div class="property-details">
-                            <span class="property-type">${property.property_type}</span>
-                            <span class="property-price">₹${Math.round(property.price).toLocaleString('en-IN')}</span>
-                        </div>
-                    </div>
-                    <div class="property-status ${property.is_available ? 'status-vacant' : 'status-occupied'}">
-                        ${property.is_available ? 'Available' : 'Occupied'}
                     </div>
                 </div>
             `;

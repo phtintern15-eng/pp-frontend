@@ -2485,8 +2485,8 @@ nav .nav-links li a.active,
 
 #propertyPortfolioList .property-item {
   display: flex !important;
-  flex-wrap: wrap !important;
-  align-items: flex-start !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
   gap: 0.85rem !important;
   overflow: hidden !important;
 }
