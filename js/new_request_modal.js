@@ -216,7 +216,7 @@
         modal.innerHTML = `
             <div class="nr-dialog">
                 <div class="nr-header">
-                    <h3 class="nr-title"><i class="fas fa-plus-circle"></i> New Service Request</h3>
+                    <h3 class="nr-title" style="color: #FFDF73 !important;"><i class="fas fa-plus-circle" style="color: #FFDF73 !important;"></i> <span style="color: #FFDF73 !important;">New Service Request</span></h3>
                     <button type="button" class="nr-close" id="nrCloseBtn" aria-label="Close modal">
                         <i class="fas fa-times"></i>
                     </button>
@@ -226,8 +226,8 @@
                         <div class="nr-error" id="nrErrorBox"></div>
                         <div class="nr-row">
                             <div class="nr-field">
-                                <label class="nr-label" for="nrServiceType">Service Type *</label>
-                                <select id="nrServiceType" class="nr-select" required>
+                                <label class="nr-label" for="nrServiceType" style="color: #E2E8F0 !important;">Service Type *</label>
+                                <select id="nrServiceType" class="nr-select" required style="background: #0B1914 !important; background-color: #0B1914 !important; color: #F8FAFC !important; border: 1px solid rgba(212, 175, 55, 0.4) !important;">
                                     <option value="plumbing">Plumbing</option>
                                     <option value="electrical">Electrical</option>
                                     <option value="hvac">HVAC &amp; Cooling</option>
@@ -241,8 +241,8 @@
                                 </select>
                             </div>
                             <div class="nr-field">
-                                <label class="nr-label" for="nrUrgency">Urgency</label>
-                                <select id="nrUrgency" class="nr-select">
+                                <label class="nr-label" for="nrUrgency" style="color: #E2E8F0 !important;">Urgency</label>
+                                <select id="nrUrgency" class="nr-select" style="background: #0B1914 !important; background-color: #0B1914 !important; color: #F8FAFC !important; border: 1px solid rgba(212, 175, 55, 0.4) !important;">
                                     <option value="low">Low</option>
                                     <option value="medium" selected>Medium</option>
                                     <option value="high">High</option>
@@ -252,19 +252,19 @@
                         </div>
                         <div class="nr-row">
                             <div class="nr-field">
-                                <label class="nr-label" for="nrPropertyId">Property (Optional)</label>
-                                <select id="nrPropertyId" class="nr-select">
+                                <label class="nr-label" for="nrPropertyId" style="color: #E2E8F0 !important;">Property (Optional)</label>
+                                <select id="nrPropertyId" class="nr-select" style="background: #0B1914 !important; background-color: #0B1914 !important; color: #F8FAFC !important; border: 1px solid rgba(212, 175, 55, 0.4) !important;">
                                     <option value="">-- No specific property --</option>
                                 </select>
                             </div>
                             <div class="nr-field">
-                                <label class="nr-label" for="nrScheduledDate">Scheduled Date (Optional)</label>
-                                <input type="datetime-local" id="nrScheduledDate" class="nr-input" />
+                                <label class="nr-label" for="nrScheduledDate" style="color: #E2E8F0 !important;">Scheduled Date (Optional)</label>
+                                <input type="datetime-local" id="nrScheduledDate" class="nr-input" style="background: #0B1914 !important; background-color: #0B1914 !important; color: #F8FAFC !important; border: 1px solid rgba(212, 175, 55, 0.4) !important;" />
                             </div>
                         </div>
                         <div class="nr-field">
-                            <label class="nr-label" for="nrDescription">Description *</label>
-                            <textarea id="nrDescription" class="nr-textarea" placeholder="Describe the service or maintenance requirement..." required></textarea>
+                            <label class="nr-label" for="nrDescription" style="color: #E2E8F0 !important;">Description *</label>
+                            <textarea id="nrDescription" class="nr-textarea" placeholder="Describe the service or maintenance requirement..." required style="background: #0B1914 !important; background-color: #0B1914 !important; color: #F8FAFC !important; border: 1px solid rgba(212, 175, 55, 0.4) !important;"></textarea>
                         </div>
                     </div>
                     <div class="nr-footer">
