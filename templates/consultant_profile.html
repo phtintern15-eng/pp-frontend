@@ -1,934 +1,261 @@
-﻿<!DOCTYPE html>
-
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Consultant Profile - Prime Property</title>
-
+    <title>Consultant Portal - Prime Property</title>
     <link rel="icon" type="image/png" href="/images/prime_logo.png">
-
-    <link rel="stylesheet" href="/css/index.css?v=20261026_obsidian_gold_02">
-
+    <link rel="stylesheet" href="/css/index.css?v=20261028_dark_noir_01">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
-
-    <script src="/js/auth.js?v=20261216_login_fix_08"></script>
-
-    <script src="/js/page-transition.js?v=20261016_02"></script>
-
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+    <script src="/js/auth.js?v=20261223_keep_session_01"></script>
+    <script src="/js/page-transition.js?v=20261015_13"></script>
     <script src="/js/navigation.js"></script>
-
-  <link rel="stylesheet" href="/css/consultant_profile.css?v=20261204_ivory_modal_03">
-
-  <link rel="stylesheet" href="/css/mobile_responsive.css?v=20261216_mobile_all_04">
-
+    <link rel="stylesheet" href="/css/user_dashboard.css?v=20261204_contrast_fix">
+    <link rel="stylesheet" href="/css/dashboard_luxury_cream.css?v=20261030_cream_01">
+    <style>
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+        .consultant-info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+        @media (max-width: 768px) { .consultant-info-grid { grid-template-columns: 1fr; } }
+        .info-tile { background: #F8F7F2; border: 1px solid #EAE5DC; border-radius: 14px; padding: 1rem 1.15rem; }
+        .info-tile .info-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #64748B; margin-bottom: 0.3rem; }
+        .info-tile .info-value, .info-tile .contact-value, .info-tile .professional-value { font-size: 1rem; font-weight: 700; color: #243023; word-break: break-word; }
+        .professional-value.positive { color: #15803D; }
+        .panel-actions-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
+        .btn { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.65rem 1.25rem; border-radius: 9999px; font-weight: 700; font-size: 0.88rem; cursor: pointer; border: none; text-decoration: none; }
+        .btn-primary { background: linear-gradient(135deg, #D4AF37 0%, #B8860B 100%); color: #08120E; }
+        .btn-secondary { background: #F3F5EE; color: #243023; border: 1px solid #D5D0C5; }
+        .edit-profile-btn { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 1.15rem; border-radius: 9999px; background: #11221C; color: #FFDF73; font-weight: 700; font-size: 0.85rem; text-decoration: none; cursor: pointer; }
+        .lead-item, .client-item, .consultation-item { background: #F8F7F2; border: 1px solid #EAE5DC; border-radius: 14px; padding: 1rem 1.2rem; margin-bottom: 0.85rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
+        /* Modals matching dark-emerald & gold theme */
+        .modal { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(4, 10, 8, 0.78); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 1rem; overflow-y: auto; }
+        .modal-content { width: 100%; max-width: 560px; background: linear-gradient(160deg, #0F211B 0%, #091511 100%); border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 18px; padding: 1.5rem; color: #F8FAFC; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6); margin: auto; }
+        .modal-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(212, 175, 55, 0.22); padding-bottom: 0.9rem; margin-bottom: 1.15rem; }
+        .modal-header h2, .modal-title { margin: 0; font-size: 1.25rem; color: #FFDF73 !important; font-family: 'Playfair Display', Georgia, serif; }
+        .close-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(212,175,55,0.35); color: #F8FAFC; width: 34px; height: 34px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #E2E8F0 !important; margin-bottom: 0.35rem; }
+        .form-input { width: 100%; box-sizing: border-box; background: #0B1914 !important; color: #F8FAFC !important; border: 1px solid rgba(212, 175, 55, 0.38) !important; border-radius: 10px; padding: 0.65rem 0.85rem; font-size: 0.92rem; }
+        .form-actions { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.25rem; }
+    </style>
 </head>
-
-<body class="dark-dashboard">
-
-
-
-    <!-- Luxury Hero Background Slider (Matching Home Page) -->
-
-    <div class="consultant-hero-bg">
-
-      <div class="consultant-hero-slide active" style="background-image: url(/images/hero_luxury_villa.jpg);"></div>
-
-      <div class="consultant-hero-slide" style="background-image: url(/images/hero_architecture.jpg);"></div>
-
-      <div class="consultant-hero-slide" style="background-image: url(/images/hero_penthouse.jpg);"></div>
-
-      <div class="consultant-hero-slide" style="background-image: url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2000&q=85');"></div>
-
-      <div class="consultant-hero-slide" style="background-image: url('https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=2000&q=85');"></div>
-
-      <div class="consultant-hero-overlay"></div>
-
-    </div>
-
-
-
-    <!-- ================= Top Announcement Bar ================= -->
-
-    <aside class="top-bar">
-
-      <div class="container top-bar-inner">
-
-        <div class="top-bar-left">
-
-          <div class="top-bar-item">
-
-            <i class="fas fa-phone-alt"></i>
-
-            <span>Advisory Concierge: +1 (800) 555-PRIME</span>
-
-          </div>
-
-          <div class="top-bar-item">
-
-            <i class="fas fa-envelope"></i>
-
-            <span><a href="mailto:consultants@primeproperties.com" class="top-bar-link">consultants@primeproperties.com</a></span>
-
-          </div>
-
-        </div>
-
-        <div class="top-bar-right">
-
-          <div class="top-bar-item">
-
-            <i class="fas fa-shield-alt" style="color: var(--color-gold);"></i>
-
-            <span>Verified Consultant Portal</span>
-
-          </div>
-
-          <div class="top-bar-item">
-
-            <span class="currency-badge">INR (₹)</span>
-
-          </div>
-
-        </div>
-
-      </div>
-
-    </aside>
-
-
-
-    <!-- ================= Navigation Header ================= -->
-
-    <header class="site-header" id="navbar">
-
-      <div class="container nav-container">
-
-        <a href="/" class="brand-logo" aria-label="Prime Property Real Estate">
-
-          <img src="/images/prime_logo.png" alt="Prime Property Real Estate" class="brand-main-logo">
-
+<body>
+    <aside class="portal-sidebar" id="portalSidebar">
+        <a href="/" class="sidebar-brand">
+            <img src="/images/prime_logo.png" alt="Prime Property">
+            <span>Prime Property</span>
         </a>
 
+        <div class="sidebar-nav">
+            <div class="nav-label">Consultant Portal</div>
+            <a href="javascript:void(0)" class="nav-item active" data-tab="leads" onclick="switchConsultantTab('leads', this)">
+                <i class="fas fa-user-plus"></i>
+                <span>Leads Management</span>
+            </a>
+            <a href="javascript:void(0)" class="nav-item" data-tab="clients" onclick="switchConsultantTab('clients', this)">
+                <i class="fas fa-users"></i>
+                <span>Active Clients</span>
+            </a>
+            <a href="javascript:void(0)" class="nav-item" data-tab="consultations" onclick="switchConsultantTab('consultations', this)">
+                <i class="fas fa-handshake"></i>
+                <span>Consultation Requests</span>
+            </a>
+            <a href="javascript:void(0)" class="nav-item" data-tab="profile" onclick="switchConsultantTab('profile', this)">
+                <i class="fas fa-id-card"></i>
+                <span>Profile &amp; Contact</span>
+            </a>
+            <a href="javascript:void(0)" class="nav-item" data-tab="analytics" onclick="switchConsultantTab('analytics', this)">
+                <i class="fas fa-chart-line"></i>
+                <span>Performance &amp; Metrics</span>
+            </a>
 
-
-        <nav aria-label="Main Navigation">
-
-          <ul class="nav-links" id="navLinks">
-
-            <li><a href="/" class="nav-link">Home</a></li>
-
-            <li><a href="/property" class="nav-link">Properties</a></li>
-
-            <li><a href="/foreign_investors.html" class="nav-link" style="color: #FFDF73; font-weight: 700;"><i class="fas fa-passport" style="margin-right: 0.35rem;"></i>Foreign Buyers</a></li>
-
-            <li><a href="/templates/investment_dashboard.html" class="nav-link"><i class="fas fa-chart-pie" style="margin-right: 0.35rem;"></i>Investments</a></li>
-
-            <li><a href="/service.html" class="nav-link">Services</a></li>
-
-            <li><a href="/about.html" class="nav-link">About Us</a></li>
-
-            <li><a href="/pricing.html" class="nav-link">Pricing</a></li>
-
-            <li><a href="/#contact" class="nav-link">Contact</a></li>
-
-          </ul>
-
-        </nav>
-
-
-
-        <div class="nav-actions" style="display: flex; align-items: center; gap: 1rem;">
-
-          <!-- User Profile & Dropdown -->
-
-          <div class="user-profile-menu-wrapper" style="position: relative;">
-
-            <div class="user-profile" id="userProfileDropdown" style="cursor: pointer; display: flex; align-items: center; gap: 0.75rem; background: rgba(212, 175, 55, 0.08); padding: 0.45rem 1rem; border-radius: 999px; border: 1px solid var(--color-gold-border); transition: all 0.3s ease;">
-
-              <div class="user-avatar" style="width: 34px; height: 34px; border-radius: 50%; background: var(--gradient-gold); color: #06080B; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; font-weight: 700;">
-
-                <i class="fas fa-user-tie"></i>
-
-              </div>
-
-              <div class="user-info" style="display: flex; flex-direction: column; text-align: left;">
-
-                <div class="user-name" style="font-size: 0.85rem; font-weight: 600; color: #FFFFFF;">Loading...</div>
-
-                <div class="user-role" style="font-size: 0.7rem; color: var(--color-gold-light); text-transform: uppercase; letter-spacing: 0.5px;">Property Consultant</div>
-
-              </div>
-
-              
-
-            </div>
-
-            
-
-            
-
-
-
-                <!-- Direct Top Nav Logout Button -->
-
-                <button type="button" class="direct-logout-btn" onclick="logout()" title="Logout of your account" style="margin-left: 0.75rem;">
-
-                    <i class="fas fa-sign-out-alt"></i>
-
-                    <span>Logout</span>
-
-                </button>
-
-          </div>
-
-
-
-          <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle navigation menu">
-
-            <i class="fas fa-bars"></i>
-
-          </button>
-
+            <div class="nav-label">Direct Portals</div>
+            <a href="/property" class="nav-item">
+                <i class="fas fa-search-location"></i>
+                <span>Explore Properties</span>
+            </a>
+            <a href="/" class="nav-item">
+                <i class="fas fa-home"></i>
+                <span>Return to Website</span>
+            </a>
         </div>
 
-      </div>
-
-    </header>
-
-
-
-    <!-- Main Content -->
-
-    <div class="main-content">
-
-        <!-- Profile Header -->
-
-        <div class="profile-header animate-on-scroll">
-
-            <div class="profile-header-content">
-
-                <div class="profile-avatar">
-
-                    <i class="fas fa-user-tie"></i>
-
+        <div class="sidebar-footer">
+            <div class="client-info-pill">
+                <div class="client-avatar user-avatar profile-avatar" id="avatarInitial">C</div>
+                <div class="client-names">
+                    <div class="name user-name profile-name" id="userDisplayName">Consultant</div>
+                    <div class="tier user-role" id="userTierLabel">Senior Consultant</div>
                 </div>
+            </div>
+            <button class="logout-btn" onclick="logout()" title="Sign Out">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </div>
+    </aside>
 
-                <div class="profile-info">
+    <main class="portal-workspace">
+        <header class="top-status-header">
+            <button class="mobile-menu-toggle" id="mobileSidebarToggle" aria-label="Toggle Menu" style="margin-right: 1rem;"><i class="fas fa-bars"></i></button>
+            <div class="header-title">
+                <h1>Consultant <span class="script-font">Workspace</span></h1>
+                <p>Manage luxury buyer leads, active client mandates, consultation requests, and advisory metrics.</p>
+            </div>
+            <div class="header-actions">
+                <button type="button" class="gold-pill-btn" onclick="openAddLeadModal()">
+                    <i class="fas fa-plus"></i> Add New Lead
+                </button>
+                <button type="button" class="outline-pill-btn" onclick="openAddClientModal()">
+                    <i class="fas fa-user-plus"></i> Add New Client
+                </button>
+            </div>
+        </header>
 
-                    <h1 class="profile-name">Loading... <span class="script-font">User</span></h1>
-
-                    <p class="profile-title">Property Consultant & Real Estate Agent</p>
-
-                    <div class="profile-stats">
-
-                        <div class="profile-stat">
-
-                            <div class="profile-stat-number">0</div>
-
-                            <div class="profile-stat-label">Active Clients</div>
-
-                        </div>
-
-                        <div class="profile-stat">
-
-                            <div class="profile-stat-number">0</div>
-
-                            <div class="profile-stat-label">Properties Sold</div>
-
-                        </div>
-
-                        <div class="profile-stat">
-
-                            <div class="profile-stat-number">0</div>
-
-                            <div class="profile-stat-label">Years Experience</div>
-
-                        </div>
-
-                        <div class="profile-stat">
-
-                            <div class="profile-stat-number">0/5</div>
-
-                            <div class="profile-stat-label">Client Rating</div>
-
-                        </div>
-
-                    </div>
-
+        <!-- Metric Cards (matching user_dashboard.html) -->
+        <section class="metric-cards-row">
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span>Active Clients</span>
+                    <div class="metric-icon-wrap"><i class="fas fa-users"></i></div>
                 </div>
-
+                <div class="metric-value profile-stat-number">0</div>
+                <div class="metric-subtext"><i class="fas fa-check-circle"></i> Current client portfolio</div>
             </div>
 
-        </div>
-
-
-
-        <!-- Interactive Workspace Tabs -->
-
-        <div class="workspace-tabs-wrapper">
-
-            <div class="workspace-tabs" role="tablist">
-
-                <button type="button" class="tab-btn active" data-tab="tab-leads">
-
-                    <i class="fas fa-bullseye"></i>
-
-                    <span>Buyer & Leads</span>
-
-                </button>
-
-                <button type="button" class="tab-btn" data-tab="tab-clients">
-
-                    <i class="fas fa-users"></i>
-
-                    <span>Client Portfolio</span>
-
-                </button>
-
-                <button type="button" class="tab-btn" data-tab="tab-consultations">
-
-                    <i class="fas fa-comments"></i>
-
-                    <span>Consultations</span>
-
-                </button>
-
-                <button type="button" class="tab-btn" data-tab="tab-profile">
-
-                    <i class="fas fa-id-card"></i>
-
-                    <span>Profile & Contact</span>
-
-                </button>
-
-                <button type="button" class="tab-btn" data-tab="tab-analytics">
-
-                    <i class="fas fa-chart-line"></i>
-
-                    <span>Performance</span>
-
-                </button>
-
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span>Total Sales</span>
+                    <div class="metric-icon-wrap"><i class="fas fa-building"></i></div>
+                </div>
+                <div class="metric-value profile-stat-number">0</div>
+                <div class="metric-subtext"><i class="fas fa-award"></i> Closed transactions</div>
             </div>
 
-        </div>
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span>Years Experience</span>
+                    <div class="metric-icon-wrap"><i class="fas fa-briefcase"></i></div>
+                </div>
+                <div class="metric-value profile-stat-number">0</div>
+                <div class="metric-subtext"><i class="fas fa-clock"></i> Advisory tenure</div>
+            </div>
 
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span>Client Rating</span>
+                    <div class="metric-icon-wrap"><i class="fas fa-star"></i></div>
+                </div>
+                <div class="metric-value profile-stat-number">0%</div>
+                <div class="metric-subtext"><i class="fas fa-gem"></i> Satisfaction score</div>
+            </div>
+        </section>
 
-
-        <!-- TAB 1: Buyer & Leads Management -->
-
+        <!-- Tab 1: Leads Management -->
         <div id="tab-leads" class="tab-panel active">
-
-            <div class="buyer-management-section">
-
-                <div class="section-header">
-
-                    <h2 class="section-title">Buyer & Lead Management</h2>
-
-                    <p class="section-subtitle">Real-time prospect pipeline & conversion tracking</p>
-
+            <section class="panel-box" style="margin-bottom: 1.5rem;">
+                <div class="panel-header">
+                    <h2 class="panel-title"><i class="fas fa-user-plus"></i> Leads Management</h2>
+                    <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-primary" onclick="openAddLeadModal()"><i class="fas fa-plus"></i> Add New Lead</button>
+                        <button type="button" class="btn btn-secondary" onclick="exportLeads()"><i class="fas fa-download"></i> Export Leads</button>
+                    </div>
                 </div>
-
-                
-
-                <div class="buyer-stats">
-
-                    <div class="stat-card">
-
-                        <div class="stat-icon">
-
-                            <i class="fas fa-users"></i>
-
-                        </div>
-
-                        <div class="stat-content">
-
-                            <div class="stat-number">0</div>
-
-                            <div class="stat-label">Active Leads</div>
-
-                        </div>
-
-                    </div>
-
-                    <div class="stat-card">
-
-                        <div class="stat-icon">
-
-                            <i class="fas fa-handshake"></i>
-
-                        </div>
-
-                        <div class="stat-content">
-
-                            <div class="stat-number">0</div>
-
-                            <div class="stat-label">Converted This Month</div>
-
-                        </div>
-
-                    </div>
-
-                    <div class="stat-card">
-
-                        <div class="stat-icon">
-
-                            <i class="fas fa-chart-line"></i>
-
-                        </div>
-
-                        <div class="stat-content">
-
-                            <div class="stat-number">0%</div>
-
-                            <div class="stat-label">Conversion Rate</div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-                
-
                 <div class="leads-list" id="leadsList">
-
-                    <!-- Leads will be dynamically loaded here -->
-
-                    <div class="loading-leads">
-
-                        <i class="fas fa-spinner fa-spin"></i>
-
-                        <span>Loading leads...</span>
-
-                    </div>
-
+                    <div style="padding: 1.5rem; text-align: center; color: var(--text-muted);">Loading leads...</div>
                 </div>
-
-                
-
-                <div class="buyer-actions">
-
-                    <button class="btn btn-primary" onclick="openAddLeadModal()">
-
-                        <i class="fas fa-plus"></i>
-
-                        Add New Lead
-
-                    </button>
-
-                    <button class="btn btn-secondary" onclick="exportLeads()">
-
-                        <i class="fas fa-download"></i>
-
-                        Export Leads
-
-                    </button>
-
-                </div>
-
-            </div>
-
+            </section>
         </div>
 
-
-
-        <!-- TAB 2: Client Portfolio -->
-
+        <!-- Tab 2: Active Clients -->
         <div id="tab-clients" class="tab-panel">
-
-            <div class="profile-card">
-
-                <div class="card-header">
-
-                    <div class="card-header-content">
-
-                        <i class="fas fa-users card-icon"></i>
-
-                        <h3 class="card-title">Client Portfolio & Relationships</h3>
-
-                    </div>
-
+            <section class="panel-box" style="margin-bottom: 1.5rem;">
+                <div class="panel-header">
+                    <h2 class="panel-title"><i class="fas fa-users"></i> Active Clients</h2>
+                    <a href="javascript:void(0)" class="edit-profile-btn" onclick="openAddClientModal()"><i class="fas fa-plus"></i> Add New Client</a>
                 </div>
-
-                <div class="card-content">
-
-                    <div class="client-list">
-
-                        <div class="client-item">
-
-                            <div class="client-avatar">
-
-                                <i class="fas fa-user"></i>
-
-                            </div>
-
-                            <div class="client-info">
-
-                                <div class="client-name">Sarah Johnson</div>
-
-                                <div class="client-type">Property Owner</div>
-
-                            </div>
-
-                            <div class="client-status status-active">Active</div>
-
-                        </div>
-
-                        <div class="client-item">
-
-                            <div class="client-avatar">
-
-                                <i class="fas fa-user"></i>
-
-                            </div>
-
-                            <div class="client-info">
-
-                                <div class="client-name">Robert Martinez</div>
-
-                                <div class="client-type">Investor</div>
-
-                            </div>
-
-                            <div class="client-status status-active">Active</div>
-
-                        </div>
-
-                        <div class="client-item">
-
-                            <div class="client-avatar">
-
-                                <i class="fas fa-user"></i>
-
-                            </div>
-
-                            <div class="client-info">
-
-                                <div class="client-name">Emily Davis</div>
-
-                                <div class="client-type">First-time Buyer</div>
-
-                            </div>
-
-                            <div class="client-status status-prospect">Prospect</div>
-
-                        </div>
-
-                        <div class="client-item">
-
-                            <div class="client-avatar">
-
-                                <i class="fas fa-user"></i>
-
-                            </div>
-
-                            <div class="client-info">
-
-                                <div class="client-name">David Wilson</div>
-
-                                <div class="client-type">Commercial Client</div>
-
-                            </div>
-
-                            <div class="client-status status-closed">Closed</div>
-
-                        </div>
-
-                    </div>
-
-                    <a href="javascript:void(0)" class="edit-profile-btn" onclick="openAddClientModal()">
-
-                        <i class="fas fa-plus"></i>
-
-                        Add New Client
-
-                    </a>
-
+                <div class="client-list">
+                    <div style="padding: 1.5rem; text-align: center; color: var(--text-muted);">Loading clients...</div>
                 </div>
-
-            </div>
-
+            </section>
         </div>
 
-
-
-        <!-- TAB 3: Consultation Requests -->
-
+        <!-- Tab 3: Consultation Requests -->
         <div id="tab-consultations" class="tab-panel">
-
-            <div class="profile-card">
-
-                <div class="card-header">
-
-                    <div class="card-header-content">
-
-                        <i class="fas fa-comments card-icon"></i>
-
-                        <h3 class="card-title">Client Consultation Requests</h3>
-
+            <section class="panel-box" style="margin-bottom: 1.5rem;">
+                <div class="panel-header">
+                    <h2 class="panel-title"><i class="fas fa-handshake"></i> Consultation Requests</h2>
+                    <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-primary" onclick="openConsultationRequestModal()"><i class="fas fa-plus"></i> New Request</button>
+                        <button type="button" class="btn btn-secondary" onclick="refreshConsultationRequests()"><i class="fas fa-sync-alt"></i> Refresh</button>
                     </div>
-
                 </div>
-
-                <div class="card-content">
-
-                    <div class="consultation-requests-list" id="consultationRequestsList">
-
-                        <!-- Consultation requests will be dynamically loaded here -->
-
-                        <div class="loading-requests">
-
-                            <i class="fas fa-spinner fa-spin"></i>
-
-                            <span>Loading consultation requests...</span>
-
-                        </div>
-
-                    </div>
-
-                    <div class="consultation-actions" style="display: flex; gap: 1rem; margin-top: 1.5rem; justify-content: center; flex-wrap: wrap;">
-
-                        <button class="btn btn-primary" onclick="openConsultationRequestModal()">
-
-                            <i class="fas fa-plus"></i>
-
-                            Request Consultation
-
-                        </button>
-
-                        <button class="btn btn-secondary" onclick="refreshConsultationRequests()">
-
-                            <i class="fas fa-sync"></i>
-
-                            Refresh
-
-                        </button>
-
-                    </div>
-
+                <div class="consultation-requests-list" id="consultationRequestsList">
+                    <div style="padding: 1.5rem; text-align: center; color: var(--text-muted);">Loading consultation requests...</div>
                 </div>
-
-            </div>
-
+            </section>
         </div>
 
-
-
-        <!-- TAB 4: Profile & Contact Information (Side-by-side grid) -->
-
+        <!-- Tab 4: Profile & Contact -->
         <div id="tab-profile" class="tab-panel">
-
-            <div class="panel-grid-2">
-
-                <!-- Personal Information Card -->
-
-                <div class="profile-card">
-
-                    <div class="card-header">
-
-                        <div class="card-header-content">
-
-                            <i class="fas fa-user card-icon"></i>
-
-                            <h3 class="card-title">Personal Information</h3>
-
-                        </div>
-
+            <section class="portal-grid-split" style="margin-bottom: 1.5rem;">
+                <div class="panel-box">
+                    <div class="panel-header">
+                        <h2 class="panel-title"><i class="fas fa-user"></i> Personal Information</h2>
+                        <a href="#" class="edit-profile-btn" onclick="openEditModal(event)"><i class="fas fa-edit"></i> Edit</a>
                     </div>
-
-                    <div class="card-content">
-
-                        <div class="info-list">
-
-                            <div class="info-item">
-
-                                <div class="info-icon">
-
-                                    <i class="fas fa-id-card"></i>
-
-                                </div>
-
-                                <div class="info-content">
-
-                                    <div class="info-label">Full Name</div>
-
-                                    <div class="info-value">Loading...</div>
-
-                                </div>
-
-                            </div>
-
-                            <div class="info-item">
-
-                                <div class="info-icon">
-
-                                    <i class="fas fa-envelope"></i>
-
-                                </div>
-
-                                <div class="info-content">
-
-                                    <div class="info-label">Email Address</div>
-
-                                    <div class="info-value">Loading...</div>
-
-                                </div>
-
-                            </div>
-
-                            <div class="info-item">
-
-                                <div class="info-icon">
-
-                                    <i class="fas fa-phone"></i>
-
-                                </div>
-
-                                <div class="info-content">
-
-                                    <div class="info-label">Phone Number</div>
-
-                                    <div class="info-value">Loading...</div>
-
-                                </div>
-
-                            </div>
-
-                            <div class="info-item">
-
-                                <div class="info-icon">
-
-                                    <i class="fas fa-map-marker-alt"></i>
-
-                                </div>
-
-                                <div class="info-content">
-
-                                    <div class="info-label">Location</div>
-
-                                    <div class="info-value">Loading...</div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                        <a href="#" class="edit-profile-btn" onclick="openEditModal(event)">
-
-                            <i class="fas fa-edit"></i>
-
-                            Edit Personal Info
-
-                        </a>
-
+                    <div class="consultant-info-grid">
+                        <div class="info-tile"><div class="info-label">Full Name</div><div class="info-value profile-name">Loading...</div></div>
+                        <div class="info-tile"><div class="info-label">Email Address</div><div class="info-value profile-email">Loading...</div></div>
+                        <div class="info-tile"><div class="info-label">Phone Number</div><div class="info-value">Loading...</div></div>
+                        <div class="info-tile"><div class="info-label">Location</div><div class="info-value">Loading...</div></div>
                     </div>
-
                 </div>
 
-
-
-                <!-- Contact Information Card -->
-
-                <div class="profile-card">
-
-                    <div class="card-header">
-
-                        <div class="card-header-content">
-
-                            <i class="fas fa-address-book card-icon"></i>
-
-                            <h3 class="card-title">Contact Channels</h3>
-
-                        </div>
-
+                <div class="panel-box">
+                    <div class="panel-header">
+                        <h2 class="panel-title"><i class="fas fa-address-book"></i> Contact Information</h2>
+                        <a href="#" class="edit-profile-btn" onclick="openContactModal(event)"><i class="fas fa-edit"></i> Edit</a>
                     </div>
-
-                    <div class="card-content">
-
-                        <div class="contact-list">
-
-                            <div class="contact-item">
-
-                                <div class="contact-icon">
-
-                                    <i class="fas fa-envelope"></i>
-
-                                </div>
-
-                                <div class="contact-content">
-
-                                    <div class="contact-label">Primary Email</div>
-
-                                    <div class="contact-value">Loading...</div>
-
-                                </div>
-
-                            </div>
-
-                            <div class="contact-item">
-
-                                <div class="contact-icon">
-
-                                    <i class="fas fa-phone"></i>
-
-                                </div>
-
-                                <div class="contact-content">
-
-                                    <div class="contact-label">Primary Phone</div>
-
-                                    <div class="contact-value">Loading...</div>
-
-                                </div>
-
-                            </div>
-
-                            <div class="contact-item">
-
-                                <div class="contact-icon">
-
-                                    <i class="fas fa-mobile-alt"></i>
-
-                                </div>
-
-                                <div class="contact-content">
-
-                                    <div class="contact-label">Mobile Phone</div>
-
-                                    <div class="contact-value">Loading...</div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                        <a href="#" class="edit-profile-btn" onclick="openContactModal(event)">
-
-                            <i class="fas fa-edit"></i>
-
-                            Update Contact Info
-
-                        </a>
-
+                    <div class="consultant-info-grid">
+                        <div class="info-tile"><div class="info-label">Primary Email</div><div class="contact-value">Loading...</div></div>
+                        <div class="info-tile"><div class="info-label">Primary Phone</div><div class="contact-value">Loading...</div></div>
+                        <div class="info-tile"><div class="info-label">Mobile Phone</div><div class="contact-value">Loading...</div></div>
                     </div>
-
                 </div>
-
-            </div>
-
+            </section>
         </div>
 
-
-
-        <!-- TAB 5: Professional Metrics & Performance -->
-
+        <!-- Tab 5: Performance & Metrics -->
         <div id="tab-analytics" class="tab-panel">
-
-            <div class="profile-card">
-
-                <div class="card-header">
-
-                    <div class="card-header-content">
-
-                        <i class="fas fa-briefcase card-icon"></i>
-
-                        <h3 class="card-title">Professional Certification & Volume</h3>
-
-                    </div>
-
+            <section class="panel-box" style="margin-bottom: 1.5rem;">
+                <div class="panel-header">
+                    <h2 class="panel-title"><i class="fas fa-chart-line"></i> Professional &amp; Performance Metrics</h2>
+                    <a href="#" class="edit-profile-btn" onclick="openProfessionalModal(event)"><i class="fas fa-edit"></i> Edit Professional Info</a>
                 </div>
-
-                <div class="card-content">
-
-                    <div class="professional-info">
-
-                        <div class="professional-item">
-
-                            <span class="professional-label">License Number</span>
-
-                            <span class="professional-value" id="licenseNumber">Loading...</span>
-
-                        </div>
-
-                        <div class="professional-item">
-
-                            <span class="professional-label">Years Experience</span>
-
-                            <span class="professional-value" id="yearsExperience">Loading...</span>
-
-                        </div>
-
-                        <div class="professional-item">
-
-                            <span class="professional-label">Specialization</span>
-
-                            <span class="professional-value" id="specialization">Loading...</span>
-
-                        </div>
-
-                        <div class="professional-item">
-
-                            <span class="professional-label">Total Sales Volume</span>
-
-                            <span class="professional-value positive" id="totalSalesVolume">Loading...</span>
-
-                        </div>
-
-                        <div class="professional-item">
-
-                            <span class="professional-label">Properties Sold</span>
-
-                            <span class="professional-value positive" id="propertiesSold">Loading...</span>
-
-                        </div>
-
-                        <div class="professional-item">
-
-                            <span class="professional-label">Average Sale Price</span>
-
-                            <span class="professional-value positive" id="averageSalePrice">Loading...</span>
-
-                        </div>
-
-                        <div class="professional-item">
-
-                            <span class="professional-label">Client Satisfaction</span>
-
-                            <span class="professional-value positive" id="clientSatisfaction">Loading...</span>
-
-                        </div>
-
-                    </div>
-
-                    <a href="#" class="edit-profile-btn" onclick="openProfessionalModal(event)">
-
-                        <i class="fas fa-edit"></i>
-
-                        Update Professional Info
-
-                    </a>
-
+                <div class="consultant-info-grid">
+                    <div class="info-tile"><div class="info-label">License Number</div><span class="professional-value" id="licenseNumber">Loading...</span></div>
+                    <div class="info-tile"><div class="info-label">Years Experience</div><span class="professional-value" id="yearsExperience">Loading...</span></div>
+                    <div class="info-tile"><div class="info-label">Specialization</div><span class="professional-value" id="specialization">Loading...</span></div>
+                    <div class="info-tile"><div class="info-label">Total Sales Volume</div><span class="professional-value positive" id="totalSalesVolume">Loading...</span></div>
+                    <div class="info-tile"><div class="info-label">Properties Sold</div><span class="professional-value positive" id="propertiesSold">Loading...</span></div>
+                    <div class="info-tile"><div class="info-label">Average Sale Price</div><span class="professional-value positive" id="averageSalePrice">Loading...</span></div>
+                    <div class="info-tile"><div class="info-label">Client Satisfaction</div><span class="professional-value positive" id="clientSatisfaction">Loading...</span></div>
                 </div>
-
-            </div>
-
+            </section>
         </div>
 
-    </div>
-
-
-
-    <!-- Edit Personal Information Modal -->
+        <!-- Concierge Banner (matching user_dashboard.html) -->
+        <section class="concierge-card">
+            <div class="concierge-details">
+                <h3 style="color: #FFFFFF !important;">Prime Property Advisory Desk</h3>
+                <p style="color: #E2E8F0 !important;">Explore curated residential, villa, and private office inventory to match with your active buyer mandates.</p>
+            </div>
+            <a href="/property" class="gold-pill-btn">
+                <i class="fas fa-compass"></i> Browse Full Catalog
+            </a>
+        </section>
+    </main>
 
     <div id="editPersonalModal" class="modal">
 
@@ -1556,9 +883,29 @@
 
     </div>
 
-  <script src="/js/consultant_profile.js"></script>
+  
 
+    <script>
+        function switchConsultantTab(tabName, linkEl) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById('tab-' + tabName);
+            if (target) target.classList.add('active');
+            document.querySelectorAll('.sidebar-nav .nav-item[data-tab]').forEach(a => a.classList.remove('active'));
+            if (linkEl) linkEl.classList.add('active');
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            const auth = window.authManager;
+            if (auth && auth.getUser) {
+                const u = auth.getUser();
+                if (u) {
+                    const nameEl = document.getElementById('userDisplayName');
+                    const avEl = document.getElementById('avatarInitial');
+                    if (nameEl) nameEl.textContent = `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.email || 'Consultant';
+                    if (avEl) avEl.textContent = (u.first_name ? u.first_name.charAt(0) : 'C').toUpperCase();
+                }
+            }
+        });
+    </script>
+    <script src="/js/consultant_profile.js"></script>
 </body>
-
 </html>
-
