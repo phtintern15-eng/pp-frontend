@@ -412,6 +412,15 @@
             byId.dataset.nrBound = 'true';
             byId.addEventListener('click', openModal);
         }
+        const sidebarLink = document.getElementById('sidebarServiceRequestLink');
+        if (sidebarLink && !sidebarLink.dataset.nrBound) {
+            sidebarLink.dataset.nrBound = 'true';
+            sidebarLink.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                openModal();
+            });
+        }
         document.querySelectorAll('button.action-btn.btn-primary').forEach(btn => {
             if (!btn.dataset.nrBound && /new\s+request/i.test(btn.textContent || '')) {
                 btn.dataset.nrBound = 'true';

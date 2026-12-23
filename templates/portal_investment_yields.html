@@ -37,7 +37,7 @@
                 <i class="fas fa-search-location"></i>
                 <span>Explore Properties</span>
             </a>
-            <a href="/service" id="sidebarServiceRequestLink" class="nav-item" onclick="if (window.openNewRequestModal) { event.preventDefault(); window.openNewRequestModal(); }">
+            <a href="javascript:void(0)" id="sidebarServiceRequestLink" class="nav-item" onclick="event.preventDefault(); event.stopPropagation(); if (window.openNewRequestModal) { window.openNewRequestModal(); } return false;">
                 <i class="fas fa-concierge-bell"></i>
                 <span>Service Requests</span>
             </a>
