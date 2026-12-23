@@ -20,6 +20,7 @@
             }
 
             await refreshUserDashboardSummary();
+            await loadSavedProperties();
         });
 
         async function refreshUserDashboardSummary() {
@@ -178,4 +179,77 @@
 
         function openConsultationModal() {
             window.location.href = '/service';
+        }
+
+        function getSavedPropertyIds() {
+            try {
+                const raw = JSON.parse(localStorage.getItem('prime_saved_properties') || '[]');
+                return Array.isArray(raw) ? raw.map(id => String(id)) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        async function loadSavedProperties() {
+            const grid = document.getElementById('savedPropertiesGrid');
+            const badge = document.getElementById('savedPortalCountBadge');
+            if (!grid) return;
+
+            const savedIds = getSavedPropertyIds();
+            if (badge) badge.textContent = `(${savedIds.length})`;
+
+            if (savedIds.length === 0) {
+                grid.innerHTML = `<div style="grid-column: 1 / -1; padding: 1.75rem; text-align: center; color: var(--text-muted);">No saved properties yet. Tap the bookmark or heart icon on any listing to save it here.</div>`;
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/properties?limit=100');
+                if (!res.ok) throw new Error('Failed to load properties');
+                const allProps = await res.json();
+                const savedList = (Array.isArray(allProps) ? allProps : []).filter(p => savedIds.includes(String(p.id)));
+
+                if (savedList.length === 0) {
+                    grid.innerHTML = `<div style="grid-column: 1 / -1; padding: 1.75rem; text-align: center; color: var(--text-muted);">Saved properties could not be found in active listings.</div>`;
+                    return;
+                }
+
+                grid.innerHTML = savedList.map(p => {
+                    const thumb = p.featured_image || (p.images && p.images[0] && (p.images[0].image_url || p.images[0].url)) || '/images/hero_luxury_villa.jpg';
+                    const locationText = [p.city, p.state].filter(Boolean).join(', ') || 'Prime Location';
+                    const safeTitle = String(p.title || 'Luxury Property').replace(/"/g, '&quot;');
+                    return `
+                    <div class="user-prop-card" style="position: relative;">
+                        <div class="prop-thumb-frame" style="cursor: pointer;" onclick="window.location.href='/property?id=${encodeURIComponent(p.id)}'">
+                            <img src="${thumb}" alt="${safeTitle}">
+                            <div class="prop-badge">${p.property_type || 'Luxury Estate'}</div>
+                        </div>
+                        <div class="prop-body">
+                            <div class="prop-title" title="${safeTitle}" style="cursor: pointer;" onclick="window.location.href='/property?id=${encodeURIComponent(p.id)}'">${p.title || 'Luxury Property'}</div>
+                            <div class="prop-loc"><i class="fas fa-map-marker-alt"></i> ${locationText}</div>
+                            <div class="prop-price">${formatDashboardPrice(p.price)}</div>
+                            <div class="prop-specs">${buildPropertySpecs(p)}</div>
+                            <div style="display: flex; gap: 0.5rem; margin-top: 0.75rem;">
+                                <a href="/property?id=${encodeURIComponent(p.id)}" class="gold-pill-btn" style="flex: 1; justify-content: center; padding: 0.45rem 0.75rem; font-size: 0.8rem;">View Details</a>
+                                <button type="button" onclick="removeSavedProperty('${p.id}')" style="background: rgba(220, 38, 38, 0.1); border: 1px solid rgba(220, 38, 38, 0.3); color: #DC2626; border-radius: 999px; padding: 0.45rem 0.75rem; font-size: 0.8rem; font-weight: 600; cursor: pointer;">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                }).join('');
+            } catch (e) {
+                console.error('Error loading saved properties:', e);
+                grid.innerHTML = `<div style="grid-column: 1 / -1; padding: 1.5rem; text-align: center; color: #DC2626;">Unable to load saved properties right now.</div>`;
+            }
+        }
+
+        function removeSavedProperty(id) {
+            const next = getSavedPropertyIds().filter(x => x !== String(id));
+            localStorage.setItem('prime_saved_properties', JSON.stringify(next));
+            loadSavedProperties();
+        }
+
+        function clearAllSavedProperties() {
+            localStorage.setItem('prime_saved_properties', JSON.stringify([]));
+            loadSavedProperties();
         }

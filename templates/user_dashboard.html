@@ -70,6 +70,14 @@
 
             </a>
 
+            <a href="#savedPropertiesSection" class="nav-item">
+
+                <i class="fas fa-bookmark"></i>
+
+                <span>Saved Properties</span>
+
+            </a>
+
             <a href="/service" id="sidebarServiceRequestLink" class="nav-item" onclick="if (window.openNewRequestModal) { event.preventDefault(); window.openNewRequestModal(); }">
 
                 <i class="fas fa-concierge-bell"></i>
@@ -360,6 +368,42 @@
 
 
 
+        <!-- Saved Properties Section -->
+
+        <section class="panel-box" id="savedPropertiesSection" style="margin-bottom: 1.5rem;">
+
+            <div class="panel-header">
+
+                <h2 class="panel-title">
+
+                    <i class="fas fa-bookmark"></i> Saved Properties <span id="savedPortalCountBadge" style="margin-left: 0.45rem; font-size: 0.85rem; color: #9C6C38;">(0)</span>
+
+                </h2>
+
+                <div style="display: flex; align-items: center; gap: 1rem;">
+
+                    <button type="button" onclick="clearAllSavedProperties()" style="background: transparent; border: 1px solid rgba(220, 38, 38, 0.35); color: #DC2626; padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; cursor: pointer;">Clear All</button>
+
+                    <a href="/property" class="panel-link">Explore More &rarr;</a>
+
+                </div>
+
+            </div>
+
+            <div class="properties-scroll-grid" id="savedPropertiesGrid">
+
+                <div style="grid-column: 1 / -1; padding: 1.5rem; text-align: center; color: var(--text-muted);">
+
+                    Loading saved properties...
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
         <!-- Concierge Escort Banner -->
 
         <section class="concierge-card">
@@ -382,7 +426,7 @@
 
     </main>
 
-  <script src="/js/user_dashboard.js?v=20261223_fixes_02"></script>
+  <script src="/js/user_dashboard.js?v=20261223_saved_01"></script>
   <script src="/js/new_request_modal.js?v=20261223_02"></script>
 
 </body>
