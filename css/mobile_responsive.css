@@ -6779,8 +6779,8 @@ body.dark-dashboard .stat-change.positive {
 }
 
 .brand-logo .brand-main-logo {
-  height: 44px !important;
-  width: 44px !important;
+  height: 60px !important;
+  width: 60px !important;
   padding: 4px !important;
   border-radius: 10px !important;
   background: #FFFFFF !important;
@@ -7243,8 +7243,8 @@ html, body {
   }
 
   .brand-logo .brand-main-logo {
-    width: 34px !important;
-    height: 34px !important;
+    width: 44px !important;
+    height: 44px !important;
     padding: 3px !important;
   }
 
