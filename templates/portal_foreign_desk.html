@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foreign Buyer Desk - Client Portal | Prime Property</title>
+    <link rel="icon" type="image/png" href="/images/prime_logo.png">
+    <link rel="stylesheet" href="/css/index.css?v=20261028_dark_noir_01">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+    <script src="/js/auth.js?v=20261223_keep_session_01"></script>
+    <script src="/js/page-transition.js?v=20261015_13"></script>
+    <script src="/js/navigation.js"></script>
+    <link rel="stylesheet" href="/css/user_dashboard.css?v=20261204_contrast_fix">
+    <link rel="stylesheet" href="/css/dashboard_luxury_cream.css?v=20261030_cream_01">
+    <style>
+        .portal-info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem; }
+        @media (max-width: 900px) { .portal-info-grid { grid-template-columns: 1fr; } }
+        .portal-feature-card { background: #F8F7F2; border: 1px solid #EAE5DC; border-radius: 16px; padding: 1.35rem; }
+        .portal-feature-card h3 { margin: 0 0 0.6rem; color: #243023; font-family: 'Playfair Display', Georgia, serif; font-size: 1.15rem; display: flex; align-items: center; gap: 0.55rem; }
+        .portal-feature-card h3 i { color: #9C6C38; }
+        .portal-feature-card p, .portal-feature-card li { color: #475569; font-size: 0.92rem; line-height: 1.55; }
+        .portal-feature-card ul { margin: 0.5rem 0 0; padding-left: 1.15rem; }
+        .calc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+        @media (max-width: 768px) { .calc-grid { grid-template-columns: 1fr; } }
+        .calc-field label { display: block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; margin-bottom: 0.35rem; }
+        .calc-field input, .calc-field select, .calc-field textarea { width: 100%; box-sizing: border-box; padding: 0.65rem 0.85rem; border-radius: 10px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #0F172A; font-size: 0.92rem; }
+        .calc-result-box { background: #11221C; color: #F8FAFC; border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 14px; padding: 1.15rem 1.35rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+        @media (max-width: 768px) { .calc-result-box { grid-template-columns: 1fr; } }
+        .calc-res-item span { display: block; font-size: 0.75rem; text-transform: uppercase; color: #CBD5E1; letter-spacing: 0.04em; }
+        .calc-res-item strong { font-size: 1.25rem; color: #FFDF73; font-family: 'Playfair Display', Georgia, serif; }
+    </style>
+</head>
+<body>
+    <aside class="portal-sidebar" id="portalSidebar">
+        <a href="/" class="sidebar-brand">
+            <img src="/images/prime_logo.png" alt="Prime Property">
+            <span>Prime Property</span>
+        </a>
+        <div class="sidebar-nav">
+            <div class="nav-label">Client Portal</div>
+            <a href="/user-dashboard" class="nav-item">
+                <i class="fas fa-chart-pie"></i>
+                <span>Portfolio Overview</span>
+            </a>
+            <a href="/property" class="nav-item">
+                <i class="fas fa-search-location"></i>
+                <span>Explore Properties</span>
+            </a>
+            <a href="/service" id="sidebarServiceRequestLink" class="nav-item" onclick="if (window.openNewRequestModal) { event.preventDefault(); window.openNewRequestModal(); }">
+                <i class="fas fa-concierge-bell"></i>
+                <span>Service Requests</span>
+            </a>
+            <div class="nav-label">Direct Portals</div>
+            <a href="/portal/foreign-desk" class="nav-item active">
+                <i class="fas fa-passport"></i>
+                <span>Foreign Buyer Desk</span>
+            </a>
+            <a href="/portal/investment-yields" class="nav-item">
+                <i class="fas fa-chart-line"></i>
+                <span>Investment Yields</span>
+            </a>
+            <a href="/admin-dashboard" class="nav-item" id="adminSwitchLink" style="display: none;">
+                <i class="fas fa-user-shield" style="color: #FFDF73;"></i>
+                <span style="color: #FFDF73; font-weight: 700;">Admin Console</span>
+            </a>
+            <a href="/" class="nav-item">
+                <i class="fas fa-home"></i>
+                <span>Return to Website</span>
+            </a>
+        </div>
+        <div class="sidebar-footer">
+            <div class="client-info-pill">
+                <div class="client-avatar" id="avatarInitial">U</div>
+                <div class="client-names">
+                    <div class="name" id="userDisplayName">Valued Member</div>
+                    <div class="tier" id="userTierLabel">Private Client</div>
+                </div>
+            </div>
+            <button class="logout-btn" onclick="handlePortalLogout()" title="Sign Out">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </div>
+    </aside>
+
+    <main class="portal-workspace">
+        <header class="top-status-header">
+            <button class="mobile-menu-toggle" id="mobileSidebarToggle" aria-label="Toggle Menu" style="margin-right: 1rem;"><i class="fas fa-bars"></i></button>
+            <div class="header-title">
+                <h1>Foreign <span class="script-font">Buyer Desk</span></h1>
+                <p>FEMA &amp; RBI compliance, NRI/OCI acquisition guidelines, repatriation rules, and cross-border advisory.</p>
+            </div>
+            <div class="header-actions">
+                <a href="/property" class="gold-pill-btn">
+                    <i class="fas fa-globe"></i> NRI-Eligible Listings
+                </a>
+                <a href="/user-dashboard" class="outline-pill-btn">
+                    <i class="fas fa-arrow-left"></i> Back to Overview
+                </a>
+            </div>
+        </header>
+
+        <section class="metric-cards-row">
+            <div class="metric-card">
+                <div class="metric-header"><span>Repatriation Limit</span><div class="metric-icon-wrap"><i class="fas fa-exchange-alt"></i></div></div>
+                <div class="metric-value">$1M / FY</div>
+                <div class="metric-subtext"><i class="fas fa-check-circle"></i> Per NRO account under FEMA</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-header"><span>Eligible Buyers</span><div class="metric-icon-wrap"><i class="fas fa-passport"></i></div></div>
+                <div class="metric-value">NRI &amp; OCI</div>
+                <div class="metric-subtext"><i class="fas fa-shield-alt"></i> Automatic RBI route</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-header"><span>Permissible Assets</span><div class="metric-icon-wrap"><i class="fas fa-building"></i></div></div>
+                <div class="metric-value" style="font-size: 1.35rem; padding-top: 0.35rem;">Residential &amp; Commercial</div>
+                <div class="metric-subtext"><i class="fas fa-info-circle"></i> Agricultural land restricted</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-header"><span>Banking Channels</span><div class="metric-icon-wrap"><i class="fas fa-university"></i></div></div>
+                <div class="metric-value" style="font-size: 1.35rem; padding-top: 0.35rem;">NRE / NRO / FCNR</div>
+                <div class="metric-subtext"><i class="fas fa-lock"></i> Inward remittance compliant</div>
+            </div>
+        </section>
+
+        <div class="panel-box" style="margin-bottom: 1.5rem;">
+            <div class="panel-header">
+                <h2 class="panel-title"><i class="fas fa-balance-scale"></i> FEMA &amp; RBI Regulatory Framework</h2>
+            </div>
+            <div class="portal-info-grid">
+                <div class="portal-feature-card">
+                    <h3><i class="fas fa-user-check"></i> Who Can Buy Without Prior RBI Approval</h3>
+                    <ul>
+                        <li><strong>NRIs (Non-Resident Indians)</strong> holding an Indian passport.</li>
+                        <li><strong>OCIs (Overseas Citizens of India)</strong> holding a valid OCI card.</li>
+                        <li><strong>Foreign Nationals</strong> residing in India for 182+ days in the preceding financial year (subject to FEMA residency rules).</li>
+                    </ul>
+                </div>
+                <div class="portal-feature-card">
+                    <h3><i class="fas fa-landmark"></i> Permitted Payment &amp; Repatriation</h3>
+                    <ul>
+                        <li>Funds must arrive via normal banking channels from abroad or through <strong>NRE / NRO / FCNR(B)</strong> accounts.</li>
+                        <li>Sale proceeds of up to <strong>2 residential properties</strong> purchased via NRE/FCNR funds can be freely repatriated.</li>
+                        <li>NRO account repatriation is permitted up to <strong>USD 1 Million per financial year</strong> after applicable taxes.</li>
+                    </ul>
+                </div>
+                <div class="portal-feature-card">
+                    <h3><i class="fas fa-file-contract"></i> Essential Documentation Checklist</h3>
+                    <ul>
+                        <li>Valid Passport &amp; OCI/PIO Card (if applicable)</li>
+                        <li>Indian PAN Card (mandatory for property registration &amp; TDS)</li>
+                        <li>NRE / NRO Bank Account details &amp; inward remittance certificates (FIRC)</li>
+                        <li>Registered Power of Attorney (if signing remotely via Indian Embassy/Consulate)</li>
+                    </ul>
+                </div>
+                <div class="portal-feature-card">
+                    <h3><i class="fas fa-percentage"></i> Tax &amp; Stamp Duty Overview</h3>
+                    <ul>
+                        <li><strong>TDS on Purchase from NRI Seller:</strong> 12.5% + surcharge &amp; cess on LTCG (or lower deduction certificate via Form 13).</li>
+                        <li><strong>Capital Gains Exemptions:</strong> Sections 54 / 54EC available on qualifying reinvestments.</li>
+                        <li><strong>DTAA Benefits:</strong> Double Taxation Avoidance Agreements reduce withholding with valid TRC.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel-box" style="margin-bottom: 1.5rem;">
+            <div class="panel-header">
+                <h2 class="panel-title"><i class="fas fa-calculator"></i> NRI Acquisition &amp; Stamp Duty Estimator</h2>
+            </div>
+            <div class="calc-grid">
+                <div class="calc-field">
+                    <label for="fdPrice">Property Value (INR ₹)</label>
+                    <input type="number" id="fdPrice" value="25000000" min="100000" step="100000">
+                </div>
+                <div class="calc-field">
+                    <label for="fdState">State / Stamp Duty</label>
+                    <select id="fdState">
+                        <option value="0.056">Karnataka (5.6%)</option>
+                        <option value="0.06">Maharashtra (6.0%)</option>
+                        <option value="0.07">Tamil Nadu (7.0%)</option>
+                        <option value="0.06">Delhi NCR (6.0%)</option>
+                        <option value="0.055">Telangana (5.5%)</option>
+                    </select>
+                </div>
+                <div class="calc-field">
+                    <label for="fdFxRate">USD / INR Rate</label>
+                    <input type="number" id="fdFxRate" value="84.5" min="1" step="0.1">
+                </div>
+            </div>
+            <div class="calc-result-box">
+                <div class="calc-res-item"><span>Est. Stamp Duty &amp; Reg. (1%)</span><strong id="fdStampOut">₹16,50,000</strong></div>
+                <div class="calc-res-item"><span>Total Acquisition Outlay</span><strong id="fdTotalInrOut">₹2,66,50,000</strong></div>
+                <div class="calc-res-item"><span>Approx. USD Equivalent</span><strong id="fdUsdOut">$315,385</strong></div>
+            </div>
+        </div>
+
+        <section class="concierge-card">
+            <div class="concierge-details">
+                <h3 style="color: #FFFFFF !important;">Need Cross-Border FEMA or Legal Assistance?</h3>
+                <p style="color: #E2E8F0 !important;">Submit a service request or connect with our Foreign Buyer Desk for remote Power of Attorney, PAN/NRE setup, and verified NRI-eligible listings.</p>
+            </div>
+            <button type="button" class="gold-pill-btn" onclick="if (window.openNewRequestModal) window.openNewRequestModal();" style="border:none; cursor:pointer;">
+                <i class="fas fa-concierge-bell"></i> Request NRI Desk Support
+            </button>
+        </section>
+    </main>
+
+    <script src="/js/new_request_modal.js?v=20261223_02"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const auth = window.authManager;
+            if (!auth || !auth.isAuthenticated()) { window.location.href = '/'; return; }
+            const u = auth.getUser();
+            if (u) {
+                document.getElementById('userDisplayName').textContent = `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.email || 'Valued Member';
+                document.getElementById('avatarInitial').textContent = (u.first_name ? u.first_name.charAt(0) : 'U').toUpperCase();
+                if (u.is_admin || u.user_type === 'admin') {
+                    const adminLink = document.getElementById('adminSwitchLink');
+                    if (adminLink) adminLink.style.display = 'flex';
+                    document.getElementById('userTierLabel').textContent = 'Administrator';
+                }
+            }
+            const priceEl = document.getElementById('fdPrice');
+            const stateEl = document.getElementById('fdState');
+            const fxEl = document.getElementById('fdFxRate');
+            function recalc() {
+                const price = Number(priceEl.value || 0);
+                const stampRate = Number(stateEl.value || 0.056) + 0.01;
+                const fx = Math.max(1, Number(fxEl.value || 84.5));
+                const stamp = Math.round(price * stampRate);
+                const total = price + stamp;
+                document.getElementById('fdStampOut').textContent = '₹' + stamp.toLocaleString('en-IN');
+                document.getElementById('fdTotalInrOut').textContent = '₹' + total.toLocaleString('en-IN');
+                document.getElementById('fdUsdOut').textContent = '$' + Math.round(total / fx).toLocaleString('en-US');
+            }
+            [priceEl, stateEl, fxEl].forEach(el => el.addEventListener('input', recalc));
+            stateEl.addEventListener('change', recalc);
+            recalc();
+        });
+        function handlePortalLogout() {
+            if (window.authManager) window.authManager.logout();
+            else window.location.href = '/';
+        }
+    </script>
+</body>
+</html>

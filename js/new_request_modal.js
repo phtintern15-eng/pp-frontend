@@ -394,6 +394,9 @@
             if (typeof window.loadMaintenanceRequests === 'function') {
                 window.loadMaintenanceRequests();
             }
+            if (typeof window.refreshUserDashboardSummary === 'function') {
+                window.refreshUserDashboardSummary();
+            }
         } catch (err) {
             console.error('Error creating service request:', err);
             showError('Network error while creating request. Please try again.');

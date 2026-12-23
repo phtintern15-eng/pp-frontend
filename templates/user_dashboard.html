@@ -70,7 +70,7 @@
 
             </a>
 
-            <a href="/service" class="nav-item">
+            <a href="/service" id="sidebarServiceRequestLink" class="nav-item" onclick="if (window.openNewRequestModal) { event.preventDefault(); window.openNewRequestModal(); }">
 
                 <i class="fas fa-concierge-bell"></i>
 
@@ -82,7 +82,7 @@
 
             <div class="nav-label">Direct Portals</div>
 
-            <a href="/foreign-investors" class="nav-item">
+            <a href="/portal/foreign-desk" class="nav-item">
 
                 <i class="fas fa-passport"></i>
 
@@ -90,7 +90,7 @@
 
             </a>
 
-            <a href="/investment-dashboard" class="nav-item">
+            <a href="/portal/investment-yields" class="nav-item">
 
                 <i class="fas fa-chart-line"></i>
 
@@ -382,7 +382,8 @@
 
     </main>
 
-  <script src="/js/user_dashboard.js?v=20261223_fixes_01"></script>
+  <script src="/js/user_dashboard.js?v=20261223_fixes_02"></script>
+  <script src="/js/new_request_modal.js?v=20261223_02"></script>
 
 </body>
 

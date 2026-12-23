@@ -394,7 +394,9 @@ const ACCOUNT_PORTAL_PATHS = new Set([
     '/templates/settings', '/settings',
     '/templates/security', '/security',
     '/backup',
-    '/templates/service_requests', '/service_requests', '/service-requests'
+    '/templates/service_requests', '/service_requests', '/service-requests',
+    '/portal/foreign-desk', '/portal/investment-yields',
+    '/templates/portal_foreign_desk', '/templates/portal_investment_yields'
 ]);
 
 const PORTAL_BROWSABLE_PATHS = new Set([

@@ -19,7 +19,12 @@
                 }
             }
 
-            // Fetch live dashboard summary
+            await refreshUserDashboardSummary();
+        });
+
+        async function refreshUserDashboardSummary() {
+            const auth = window.authManager;
+            if (!auth || !auth.isAuthenticated()) return;
             try {
                 const token = auth.getToken();
                 const response = await fetch('/api/user/dashboard-summary', {
@@ -30,14 +35,14 @@
                     const data = await response.json();
                     renderSummary(data);
                 } else {
-                    // Fallback to public listings
                     loadFallbackProperties();
                 }
             } catch (err) {
                 console.error('Error fetching dashboard summary:', err);
                 loadFallbackProperties();
             }
-        });
+        }
+        window.refreshUserDashboardSummary = refreshUserDashboardSummary;
 
         function formatDashboardPrice(price) {
             const num = Number(price || 0);
